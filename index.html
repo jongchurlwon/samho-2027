@@ -186,6 +186,28 @@ body[data-theme="dark"] .nc-more{color:#8fb0e6}
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .nc-sub{font-size:11px;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
+.ycard{margin:12px 16px 0;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.yt-video{display:block;text-decoration:none;color:inherit;border-radius:10px;overflow:hidden;border:1px solid var(--line);background:var(--paper)}
+.yt-video:active{filter:brightness(.96)}
+.yt-thumb-wrap{position:relative;width:100%;aspect-ratio:16/9;background:#111;overflow:hidden}
+.yt-thumb{display:block;width:100%;height:100%;object-fit:cover}
+.yt-play{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:48px;height:48px;border-radius:999px;
+  background:rgba(220,38,38,.92);color:#fff;display:grid;place-items:center;box-shadow:0 6px 18px rgba(0,0,0,.35)}
+.yt-play svg{width:20px;height:20px;margin-left:2px}
+.yt-info{padding:10px 12px}
+.yt-title{font-size:13px;font-weight:600;line-height:1.45;color:var(--ink);
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.yt-meta{font-size:11px;color:var(--muted);margin-top:4px}
+.qlinks{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.qlink{display:flex;align-items:center;justify-content:center;gap:6px;height:40px;border-radius:10px;
+  border:1px solid var(--line);background:var(--paper);color:var(--ink);font-size:12.5px;font-weight:600;text-decoration:none}
+.qlink:active{background:var(--paper-2)}
+.sv-links{display:flex;flex-direction:column;gap:8px;margin-bottom:16px}
+.sv-link-row{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;border-radius:12px;
+  border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:13.5px;font-weight:500;text-decoration:none}
+.sv-link-row span:last-child{font-size:12px;color:var(--muted)}
+.sv-link-row:active{background:var(--paper-2)}
+
 /* ── 성경 ───────────────────────────────── */
 #view-bible{background:#ffffff;color:#111111;
   font-family:"Pretendard",-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif}
@@ -472,6 +494,29 @@ body[data-theme="dark"] .tabbar button.on{color:#8fb0e6}
         </div>
         <div class="nc-list" id="hv-notices"></div>
       </div>
+
+      <div class="ycard">
+        <div class="nc-head">
+          <span class="nc-title">삼호교회TV · 최신 영상</span>
+          <a class="nc-more" href="https://www.youtube.com/@TV-gu9xm" target="_blank" rel="noopener" style="text-decoration:none">채널 가기 ›</a>
+        </div>
+        <a class="yt-video" id="yt-video-link" href="https://www.youtube.com/watch?v=U20BH6221sY" target="_blank" rel="noopener">
+          <div class="yt-thumb-wrap">
+            <img class="yt-thumb" id="yt-video-thumb" src="yt-latest.jpg" alt="삼호교회TV 최신 영상" />
+            <div class="yt-play" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+            </div>
+          </div>
+          <div class="yt-info">
+            <div class="yt-title" id="yt-video-title">† 영광, 즐거움, 기쁨, 존귀함을 주신다(에 8:1~17) ㅣ 안철웅 담임목사 ㅣ 26.12.9. 삼호교회 수요예배</div>
+            <div class="yt-meta" id="yt-video-meta">삼호교회TV · 눌러서 유튜브로 보기</div>
+          </div>
+        </a>
+        <div class="qlinks">
+          <a class="qlink" href="https://www.youtube.com/@TV-gu9xm" target="_blank" rel="noopener">▶ 삼호교회TV</a>
+          <a class="qlink" href="http://samho.or.kr/" target="_blank" rel="noopener">🌐 교회 홈페이지</a>
+        </div>
+      </div>
     </div>
   </section>
 
@@ -515,6 +560,16 @@ body[data-theme="dark"] .tabbar button.on{color:#8fb0e6}
         <button data-speed="1">1.0x</button>
         <button data-speed="1.2">1.2x</button>
         <button data-speed="1.4">1.4x</button>
+      </div>
+
+      <div class="sv-label">삼호교회 바로가기</div>
+      <div class="sv-links">
+        <a class="sv-link-row" href="http://samho.or.kr/" target="_blank" rel="noopener">
+          <span>🌐 삼호교회 홈페이지</span><span>samho.or.kr ›</span>
+        </a>
+        <a class="sv-link-row" href="https://www.youtube.com/@TV-gu9xm" target="_blank" rel="noopener">
+          <span>▶ 삼호교회TV 유튜브</span><span>@TV-gu9xm ›</span>
+        </a>
       </div>
 
       <div class="sv-card">
@@ -1865,8 +1920,27 @@ const BIBLE = {"translation":"개역한글 (성경전서 개역한글판, 대한
     booted = true;
     showTab("home");
     paintPlayer();
-    showPopupNotice(false);
+    showPopupNotice();
+    refreshLatestYoutube();
   })();
+
+  function refreshLatestYoutube() {
+    try {
+      if (typeof window.fetch !== "function") return;
+      var rss = "https://www.youtube.com/feeds/videos.xml?channel_id=UCylciDvxuVADcakL9boEsXg";
+      var api = "https://api.rss2json.com/v1/api.json?rss_url=" + encodeURIComponent(rss);
+      window.fetch(api).then(function (r) { return r.ok ? r.json() : null; }).then(function (data) {
+        if (!data || !data.items || !data.items.length) return;
+        var item = data.items[0];
+        if (!item.link || !item.title) return;
+        var a = $("yt-video-link"), t = $("yt-video-title"), img = $("yt-video-thumb");
+        if (a) a.href = item.link;
+        if (t) t.textContent = item.title;
+        var m = String(item.link).match(/[?&]v=([^&]+)/);
+        if (img && m && m[1]) img.src = "https://i.ytimg.com/vi/" + m[1] + "/hqdefault.jpg";
+      }).catch(function () { });
+    } catch (e) { }
+  }
 
   /* 테스트용 노출 (브라우저 콘솔에서 확인할 때만 씁니다) */
   window.__app = {
