@@ -415,8 +415,10 @@ body[data-theme="dark"] .tabbar button.on{color:#8fb0e6}
 .popup-badge{display:inline-block;font-size:11px;font-weight:600;padding:3px 9px;border-radius:999px;background:var(--seal-soft);color:var(--seal);margin-bottom:8px}
 .popup-title{margin:0 0 7px;font-size:16px;font-weight:700;line-height:1.4;color:var(--ink)}
 .popup-text{margin:0;font-size:13.5px;line-height:1.7;color:var(--ink-soft)}
-.popup-foot{display:flex;border-top:1px solid var(--line);background:var(--paper)}
-.popup-foot button{flex:1;height:46px;font-size:13.5px;font-weight:600;color:var(--muted)}
+.popup-foot{display:flex;align-items:center;justify-content:space-between;padding:0 14px;height:48px;border-top:1px solid var(--line);background:var(--paper)}
+.popup-chk{display:flex;align-items:center;gap:7px;font-size:13px;color:var(--ink-soft);cursor:pointer;user-select:none}
+.popup-chk input{width:16px;height:16px;accent-color:var(--header);margin:0}
+.popup-foot button{padding:8px 14px;font-size:13.5px;font-weight:700;color:var(--header);border-radius:8px}
 .popup-foot button + button{border-left:1px solid var(--line);color:var(--header)}
 .popup-foot button:active{background:var(--paper-2)}
 
@@ -580,7 +582,7 @@ body[data-theme="dark"] .tabbar button.on{color:#8fb0e6}
         <p><b>삼호교회 2027 — 사복음서 1년 4독</b> 앱의 동작하는 시제품입니다. 화면과 흐름을 확인하기 위한 것이며 실제 서비스가 아닙니다.</p>
         <p>365일 = 하루 1장씩 356일(89장 × 4독)입니다.</p>
         <p>본문은 개역한글(대한성서공회, 1961) 사복음서 전문 3,779절입니다. 개역개정은 저작권이 있어 넣지 않았습니다.</p>
-        <p class="fine">도장과 설정은 이 기기 브라우저에만 저장됩니다. 로그인·서버·알림은 아직 없습니다. (버전 2026.12.10.1140)</p>
+        <p class="fine">도장과 설정은 이 기기 브라우저에만 저장됩니다. 로그인·서버·알림은 아직 없습니다. (버전 2026.12.10.1150)</p>
       </div>
     </div>
   </section>
@@ -638,7 +640,8 @@ body[data-theme="dark"] .tabbar button.on{color:#8fb0e6}
         <p class="popup-text" id="popup-text"></p>
       </div>
       <div class="popup-foot">
-        <button type="button" id="popup-close" style="color:var(--header)">확인</button>
+        <label class="popup-chk"><input type="checkbox" id="popup-hide-chk"> 오늘 그만 보기</label>
+        <button type="button" id="popup-close">확인</button>
       </div>
     </div>
   </div>
@@ -929,6 +932,11 @@ const BIBLE = {"translation":"개역한글 (성경전서 개역한글판, 대한
   function showPopupNotice() {
     var wrap = $("popup-wrap");
     if (!wrap || !POPUP_NOTICE) return;
+    try {
+      if (window.localStorage.getItem("popup:hide:" + POPUP_NOTICE.id) === toISO(new Date())) return;
+    } catch (e) { }
+    var chk = $("popup-hide-chk");
+    if (chk) chk.checked = false;
     var img = $("popup-img");
     if (img && POPUP_NOTICE.img) img.src = POPUP_NOTICE.img;
     if ($("popup-badge")) $("popup-badge").textContent = POPUP_NOTICE.badge || "공지";
@@ -939,6 +947,10 @@ const BIBLE = {"translation":"개역한글 (성경전서 개역한글판, 대한
 
   function closePopupNotice() {
     var wrap = $("popup-wrap");
+    var chk = $("popup-hide-chk");
+    if (chk && chk.checked && POPUP_NOTICE) {
+      try { window.localStorage.setItem("popup:hide:" + POPUP_NOTICE.id, toISO(new Date())); } catch (e) { }
+    }
     if (wrap) wrap.hidden = true;
   }
 
@@ -1929,7 +1941,7 @@ const BIBLE = {"translation":"개역한글 (성경전서 개역한글판, 대한
     checkAppUpdate();
   })();
 
-  var APP_VERSION = "2026.12.10.1140";
+  var APP_VERSION = "2026.12.10.1150";
   function checkAppUpdate() {
     try {
       if (typeof window.fetch !== "function") return;
@@ -1947,7 +1959,10 @@ const BIBLE = {"translation":"개역한글 (성경전서 개역한글판, 대한
     } catch (e) { }
   }
   document.addEventListener("visibilitychange", function () {
-    if (document.visibilityState === "visible") checkAppUpdate();
+    if (document.visibilityState === "visible") {
+      checkAppUpdate();
+      showPopupNotice();
+    }
   });
 
   function refreshLatestYoutube() {
