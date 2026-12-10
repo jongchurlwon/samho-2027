@@ -1,0 +1,15 @@
+{
+  "name": "삼호교회 2027 — 사복음서 1년 4독",
+  "short_name": "삼호교회 2027",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#f7f2e6",
+  "theme_color": "#1d4e9e",
+  "icons": [
+    {
+      "src": "app-icon.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

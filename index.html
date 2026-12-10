@@ -6,7 +6,11 @@
 <meta name="theme-color" content="#1d4e9e" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#132c53" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
 <title>삼호교회 2027 — 사복음서 1년 4독</title>
+<link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" href="app-icon.png">
 <link rel="apple-touch-icon" href="app-icon.png">
 <style>
@@ -576,7 +580,7 @@ body[data-theme="dark"] .tabbar button.on{color:#8fb0e6}
         <p><b>삼호교회 2027 — 사복음서 1년 4독</b> 앱의 동작하는 시제품입니다. 화면과 흐름을 확인하기 위한 것이며 실제 서비스가 아닙니다.</p>
         <p>365일 = 하루 1장씩 356일(89장 × 4독)입니다.</p>
         <p>본문은 개역한글(대한성서공회, 1961) 사복음서 전문 3,779절입니다. 개역개정은 저작권이 있어 넣지 않았습니다.</p>
-        <p class="fine">도장과 설정은 이 기기 브라우저에만 저장됩니다. 로그인·서버·알림은 아직 없습니다.</p>
+        <p class="fine">도장과 설정은 이 기기 브라우저에만 저장됩니다. 로그인·서버·알림은 아직 없습니다. (버전 2026.12.10.1140)</p>
       </div>
     </div>
   </section>
@@ -1922,7 +1926,29 @@ const BIBLE = {"translation":"개역한글 (성경전서 개역한글판, 대한
     paintPlayer();
     showPopupNotice();
     refreshLatestYoutube();
+    checkAppUpdate();
   })();
+
+  var APP_VERSION = "2026.12.10.1140";
+  function checkAppUpdate() {
+    try {
+      if (typeof window.fetch !== "function") return;
+      if (window.location.protocol !== "http:" && window.location.protocol !== "https:") return;
+      window.fetch("version.json?t=" + Date.now(), { cache: "no-store" })
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (data) {
+          if (!data || !data.v || data.v === APP_VERSION) return;
+          try {
+            if (window.sessionStorage.getItem("reloaded_v") === data.v) return;
+            window.sessionStorage.setItem("reloaded_v", data.v);
+          } catch (e) { }
+          window.location.replace(window.location.pathname + "?v=" + encodeURIComponent(data.v) + window.location.hash);
+        }).catch(function () { });
+    } catch (e) { }
+  }
+  document.addEventListener("visibilitychange", function () {
+    if (document.visibilityState === "visible") checkAppUpdate();
+  });
 
   function refreshLatestYoutube() {
     try {
