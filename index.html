@@ -579,8 +579,7 @@ body[data-theme="dark"] .tabbar button.on{color:#8fb0e6}
         <p class="popup-text" id="popup-text"></p>
       </div>
       <div class="popup-foot">
-        <button type="button" id="popup-hide-today">오늘 그만 보기</button>
-        <button type="button" id="popup-close">확인</button>
+        <button type="button" id="popup-close" style="color:var(--header)">확인</button>
       </div>
     </div>
   </div>
@@ -868,14 +867,9 @@ const BIBLE = {"translation":"개역한글 (성경전서 개역한글판, 대한
     text: "2027년 삼호교회 영성훈련은 하루 1장씩 예수님의 발자취를 따라가는 사복음서 1년 4독입니다. 바쁜 일상 속에서도 매일 말씀 한 장과 함께 은혜가 쌓이는 한 해를 만들어 가요."
   };
 
-  function showPopupNotice(force) {
+  function showPopupNotice() {
     var wrap = $("popup-wrap");
     if (!wrap || !POPUP_NOTICE) return;
-    if (!force) {
-      try {
-        if (window.localStorage.getItem("popup:hide:" + POPUP_NOTICE.id) === todayISO) return;
-      } catch (e) { }
-    }
     var img = $("popup-img");
     if (img && POPUP_NOTICE.img) img.src = POPUP_NOTICE.img;
     if ($("popup-badge")) $("popup-badge").textContent = POPUP_NOTICE.badge || "공지";
@@ -884,17 +878,13 @@ const BIBLE = {"translation":"개역한글 (성경전서 개역한글판, 대한
     wrap.hidden = false;
   }
 
-  function closePopupNotice(hideToday) {
+  function closePopupNotice() {
     var wrap = $("popup-wrap");
-    if (hideToday && POPUP_NOTICE) {
-      try { window.localStorage.setItem("popup:hide:" + POPUP_NOTICE.id, todayISO); } catch (e) { }
-    }
     if (wrap) wrap.hidden = true;
   }
 
-  if ($("popup-close")) $("popup-close").addEventListener("click", function () { closePopupNotice(false); });
-  if ($("popup-hide-today")) $("popup-hide-today").addEventListener("click", function () { closePopupNotice(true); });
-  if ($("popup-wrap")) $("popup-wrap").addEventListener("click", function (e) { if (e.target === $("popup-wrap")) closePopupNotice(false); });
+  if ($("popup-close")) $("popup-close").addEventListener("click", function () { closePopupNotice(); });
+  if ($("popup-wrap")) $("popup-wrap").addEventListener("click", function (e) { if (e.target === $("popup-wrap")) closePopupNotice(); });
 
   var CHURCH_NOTICES = [
     { tag: "공지", isAd: false, title: "2027년 영성훈련 · 사복음서 1년 4독 캠프 안내", sub: "1월 1일 시작 · 하루 1장씩 함께 읽어요", body: "삼호교회 온 성도가 2027년 한 해 동안 마태·마가·누가·요한복음(89장)을 4번 완독하는 영성훈련 캠프입니다. 매일 1장씩 읽고 말씀 끝의 '읽음 도장'을 눌러 주세요." },
