@@ -381,6 +381,19 @@ body[data-theme="dark"] .tabbar button.on{color:#8fb0e6}
   opacity:0;transition:opacity .25s ease,transform .25s ease;pointer-events:none;white-space:nowrap;max-width:88%;z-index:60}
 .toast.on{opacity:.96;transform:translate(-50%,0)}
 
+.popup-wrap{position:fixed;inset:0;z-index:80;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(0,0,0,.52);backdrop-filter:blur(2px)}
+.popup-wrap[hidden]{display:none !important}
+.popup-card{width:100%;max-width:340px;background:var(--card);color:var(--ink);border-radius:16px;overflow:hidden;box-shadow:0 18px 44px rgba(0,0,0,.28);border:1px solid var(--line)}
+.popup-img{display:block;width:100%;aspect-ratio:16/10;object-fit:cover;background:var(--paper-2)}
+.popup-body{padding:16px 18px 14px}
+.popup-badge{display:inline-block;font-size:11px;font-weight:600;padding:3px 9px;border-radius:999px;background:var(--seal-soft);color:var(--seal);margin-bottom:8px}
+.popup-title{margin:0 0 7px;font-size:16px;font-weight:700;line-height:1.4;color:var(--ink)}
+.popup-text{margin:0;font-size:13.5px;line-height:1.7;color:var(--ink-soft)}
+.popup-foot{display:flex;border-top:1px solid var(--line);background:var(--paper)}
+.popup-foot button{flex:1;height:46px;font-size:13.5px;font-weight:600;color:var(--muted)}
+.popup-foot button + button{border-left:1px solid var(--line);color:var(--header)}
+.popup-foot button:active{background:var(--paper-2)}
+
 @media (prefers-reduced-motion: reduce){
   .stamp.on{animation:none;opacity:.86;transform:rotate(-11deg) scale(1)}
   *{transition:none !important}
@@ -554,6 +567,21 @@ body[data-theme="dark"] .tabbar button.on{color:#8fb0e6}
     <div class="sheet" role="dialog" aria-modal="true">
       <div class="sheet-head"><b id="sheet-title"></b><button id="sheet-close">닫기</button></div>
       <div class="sheet-body" id="sheet-body"></div>
+    </div>
+  </div>
+
+  <div class="popup-wrap" id="popup-wrap" hidden>
+    <div class="popup-card" role="dialog" aria-modal="true" aria-labelledby="popup-title">
+      <img class="popup-img" id="popup-img" src="notice-2027.png" alt="2027년 영성훈련 사복음서 1년 4독 안내" />
+      <div class="popup-body">
+        <span class="popup-badge" id="popup-badge">2027년 영성훈련 공지</span>
+        <h3 class="popup-title" id="popup-title"></h3>
+        <p class="popup-text" id="popup-text"></p>
+      </div>
+      <div class="popup-foot">
+        <button type="button" id="popup-hide-today">오늘 그만 보기</button>
+        <button type="button" id="popup-close">확인</button>
+      </div>
     </div>
   </div>
 </div>
@@ -832,8 +860,44 @@ const BIBLE = {"translation":"개역한글 (성경전서 개역한글판, 대한
     renderNotices();
   }
 
+  var POPUP_NOTICE = {
+    id: "2027-spiritual-training-01",
+    badge: "2027년 영성훈련 공지",
+    img: "notice-2027.png",
+    title: "사복음서 1년 4독, 함께 걸어요!",
+    text: "2027년 삼호교회 영성훈련은 하루 1장씩 예수님의 발자취를 따라가는 사복음서 1년 4독입니다. 바쁜 일상 속에서도 매일 말씀 한 장과 함께 은혜가 쌓이는 한 해를 만들어 가요."
+  };
+
+  function showPopupNotice(force) {
+    var wrap = $("popup-wrap");
+    if (!wrap || !POPUP_NOTICE) return;
+    if (!force) {
+      try {
+        if (window.localStorage.getItem("popup:hide:" + POPUP_NOTICE.id) === todayISO) return;
+      } catch (e) { }
+    }
+    var img = $("popup-img");
+    if (img && POPUP_NOTICE.img) img.src = POPUP_NOTICE.img;
+    if ($("popup-badge")) $("popup-badge").textContent = POPUP_NOTICE.badge || "공지";
+    if ($("popup-title")) $("popup-title").textContent = POPUP_NOTICE.title || "";
+    if ($("popup-text")) $("popup-text").textContent = POPUP_NOTICE.text || "";
+    wrap.hidden = false;
+  }
+
+  function closePopupNotice(hideToday) {
+    var wrap = $("popup-wrap");
+    if (hideToday && POPUP_NOTICE) {
+      try { window.localStorage.setItem("popup:hide:" + POPUP_NOTICE.id, todayISO); } catch (e) { }
+    }
+    if (wrap) wrap.hidden = true;
+  }
+
+  if ($("popup-close")) $("popup-close").addEventListener("click", function () { closePopupNotice(false); });
+  if ($("popup-hide-today")) $("popup-hide-today").addEventListener("click", function () { closePopupNotice(true); });
+  if ($("popup-wrap")) $("popup-wrap").addEventListener("click", function (e) { if (e.target === $("popup-wrap")) closePopupNotice(false); });
+
   var CHURCH_NOTICES = [
-    { tag: "공지", isAd: false, title: "2027년 사복음서 1년 4독 캠프 안내", sub: "1월 1일 시작 · 하루 1장씩 함께 읽어요", body: "삼호교회 온 성도가 2027년 한 해 동안 마태·마가·누가·요한복음(89장)을 4번 완독하는 영적 훈련 캠프입니다. 매일 1장씩 읽고 말씀 끝의 '읽음 도장'을 눌러 주세요." },
+    { tag: "공지", isAd: false, title: "2027년 영성훈련 · 사복음서 1년 4독 캠프 안내", sub: "1월 1일 시작 · 하루 1장씩 함께 읽어요", body: "삼호교회 온 성도가 2027년 한 해 동안 마태·마가·누가·요한복음(89장)을 4번 완독하는 영성훈련 캠프입니다. 매일 1장씩 읽고 말씀 끝의 '읽음 도장'을 눌러 주세요." },
     { tag: "알림", isAd: true, title: "각 독 완료 시 목사님께 카톡 보고하기", sub: "도전!일독 탭에서 완독 보고를 보낼 수 있어요", body: "1독·2독·3독·4독(각 89장)을 마칠 때마다 '도전!일독' 화면에서 목사님께 완독 보고 카톡을 보내 주세요. 구역별 진행 현황도 함께 응원합니다." }
   ];
 
@@ -1811,6 +1875,7 @@ const BIBLE = {"translation":"개역한글 (성경전서 개역한글판, 대한
     booted = true;
     showTab("home");
     paintPlayer();
+    showPopupNotice(false);
   })();
 
   /* 테스트용 노출 (브라우저 콘솔에서 확인할 때만 씁니다) */
