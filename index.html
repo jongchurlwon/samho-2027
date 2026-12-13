@@ -1770,11 +1770,15 @@ const BIBLE = {"translation":"개역한글 (성경전서 개역한글판, 대한
     if (idx < 0) { toast("그 장은 일정에 없습니다"); return; }
     renderDay(idx);
     showTab("bible");
-    if (verse) scrollToVerse(verse);
+    if (verse) scrollToVerse(verse, c, b);
   }
 
-  function scrollToVerse(vnum) {
-    var k = currentVerses.findIndex(function (x) { return x.verse === vnum; });
+  function scrollToVerse(vnum, cnum, bnum) {
+    var k = -1;
+    for (var i = 0; i < currentVerses.length; i++) {
+      var x = currentVerses[i];
+      if (x.verse === vnum && (cnum == null || x.chapter === cnum) && (bnum == null || x.book === bnum)) { k = i; break; }
+    }
     if (k < 0) return;
     var el = verseEls[k], pageBox = $("page");
     if (!el || !pageBox) return;
