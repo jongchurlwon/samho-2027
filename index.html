@@ -201,7 +201,9 @@ body[data-theme="dark"] .nc-more{color:#8fb0e6}
 .yt-play{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:48px;height:48px;border-radius:999px;
   background:rgba(220,38,38,.92);color:#fff;display:grid;place-items:center;box-shadow:0 6px 18px rgba(0,0,0,.35)}
 .yt-play svg{width:20px;height:20px;margin-left:2px}
-.yt-info{padding:10px 12px}
+.yt-thumb-hit{position:absolute;inset:0;display:block;z-index:2;-webkit-tap-highlight-color:transparent}
+.yt-frame{position:absolute;inset:0;width:100%;height:100%;border:0;display:block;background:#000}
+.yt-info{padding:10px 12px;display:block;text-decoration:none;color:inherit}
 .yt-title{font-size:13px;font-weight:600;line-height:1.45;color:var(--ink);
   display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .yt-meta{font-size:11px;color:var(--muted);margin-top:4px}
@@ -514,18 +516,19 @@ body[data-theme="dark"] .tabbar button.on{color:#8fb0e6}
           <span class="nc-title">삼호교회TV · 최신 영상</span>
           <a class="nc-more" href="https://www.youtube.com/@TV-gu9xm" target="_blank" rel="noopener" style="text-decoration:none">채널 가기 ›</a>
         </div>
-        <a class="yt-video" id="yt-video-link" href="https://www.youtube.com/watch?v=U20BH6221sY" target="_blank" rel="noopener">
-          <div class="yt-thumb-wrap">
+        <div class="yt-video" id="yt-video">
+          <div class="yt-thumb-wrap" id="yt-thumb-wrap">
             <img class="yt-thumb" id="yt-video-thumb" src="yt-latest.jpg" alt="삼호교회TV 최신 영상" />
             <div class="yt-play" aria-hidden="true">
               <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
             </div>
+            <a class="yt-thumb-hit" id="yt-thumb-link" href="https://www.youtube.com/watch?v=U20BH6221sY" target="_blank" rel="noopener" aria-label="삼호교회TV 최신 영상을 유튜브에서 보기"></a>
           </div>
-          <div class="yt-info">
+          <a class="yt-info" id="yt-video-link" href="https://www.youtube.com/watch?v=U20BH6221sY" target="_blank" rel="noopener">
             <div class="yt-title" id="yt-video-title">† 영광, 즐거움, 기쁨, 존귀함을 주신다(에 8:1~17) ㅣ 안철웅 담임목사 ㅣ 26.12.9. 삼호교회 수요예배</div>
             <div class="yt-meta" id="yt-video-meta">삼호교회TV · 눌러서 유튜브로 보기</div>
-          </div>
-        </a>
+          </a>
+        </div>
         <div class="qlinks">
           <a class="qlink" href="https://www.youtube.com/@TV-gu9xm" target="_blank" rel="noopener">▶ 삼호교회TV</a>
           <a class="qlink" href="http://samho.or.kr/" target="_blank" rel="noopener">🌐 교회 홈페이지</a>
@@ -590,7 +593,7 @@ body[data-theme="dark"] .tabbar button.on{color:#8fb0e6}
         <p><b>삼호교회 2027 — 사복음서 1년 12독</b> 앱의 동작하는 시제품입니다. 화면과 흐름을 확인하기 위한 것이며 실제 서비스가 아닙니다.</p>
         <p>365일 = 한 달 1독씩 12독입니다. 하루 2~4장(대부분 3장)씩 달마다 마태복음 1장에서 요한복음 21장까지 89장을 읽고, 1년에 1,068장(3,779절 × 12)을 읽습니다.</p>
         <p>본문은 개역한글(대한성서공회, 1961) 사복음서 전문 3,779절입니다. 개역개정은 저작권이 있어 넣지 않았습니다.</p>
-        <p class="fine">도장과 설정은 이 기기 브라우저에만 저장됩니다. 로그인·서버·알림은 아직 없습니다. (버전 2026.12.14.0656)</p>
+        <p class="fine">도장과 설정은 이 기기 브라우저에만 저장됩니다. 로그인·서버·알림은 아직 없습니다. (버전 2026.12.14.0722)</p>
       </div>
     </div>
   </section>
@@ -1861,6 +1864,7 @@ const BIBLE = {"translation":"개역한글 (성경전서 개역한글판, 대한
     $("toolbar").hidden = name !== "bible";
     if (name === "challenge") renderChallenge();
     if (name !== "bible") { stopSpeaking(); }
+    ytPlayerCommand(name === "home" ? "playVideo" : "pauseVideo");
     if (name === "bible") {
       paintPlayer();
       if (pendingScroll > 0 && $("page")) {
@@ -2013,10 +2017,11 @@ const BIBLE = {"translation":"개역한글 (성경전서 개역한글판, 대한
     paintPlayer();
     showPopupNotice();
     refreshLatestYoutube();
+    mountYoutubeIfPossible();
     checkAppUpdate();
   })();
 
-  var APP_VERSION = "2026.12.14.0656";
+  var APP_VERSION = "2026.12.14.0722";
   function checkAppUpdate() {
     try {
       if (typeof window.fetch !== "function") return;
@@ -2046,6 +2051,77 @@ const BIBLE = {"translation":"개역한글 (성경전서 개역한글판, 대한
     }
   });
 
+  /* ── 삼호교회TV 최신 영상 ─────────────────────
+     웹(GitHub Pages)·PWA: 음소거 자동재생(iframe) — 모바일 브라우저는 소리 켠 자동재생을 막으므로
+     autoplay=1&mute=1&playsinline=1 로 넣고, 소리는 플레이어에서 켜게 한다.
+     피클 미니앱: 외부 네트워크가 막히므로 썸네일 + “누르면 유튜브로 보기”가 그대로 남는다. */
+  var YT_VIDEO_ID = "U20BH6221sY";
+  var ytEmbedded = false;
+
+  function ytEmbedUrl(id) {
+    var u = "https://www.youtube.com/embed/" + encodeURIComponent(id) +
+      "?autoplay=1&mute=1&playsinline=1&rel=0&controls=1&enablejsapi=1";
+    try {
+      if (window.location.protocol === "http:" || window.location.protocol === "https:") {
+        u += "&origin=" + encodeURIComponent(window.location.origin);
+      }
+    } catch (e) { }
+    return u;
+  }
+
+  function ytPlayerCommand(func) {
+    if (!ytEmbedded) return;
+    try {
+      var f = $("yt-embed");
+      if (!f || !f.contentWindow || typeof f.contentWindow.postMessage !== "function") return;
+      f.contentWindow.postMessage(JSON.stringify({ event: "command", func: func, args: [] }), "*");
+    } catch (e) { }
+  }
+
+  function mountYoutubeEmbed(id) {
+    var wrap = $("yt-thumb-wrap");
+    if (!wrap || ytEmbedded || !id) return;
+    if (typeof document.createElement !== "function") return;
+    var f = document.createElement("iframe");
+    f.id = "yt-embed";
+    f.className = "yt-frame";
+    f.src = ytEmbedUrl(id);
+    f.title = "삼호교회TV 최신 영상";
+    f.setAttribute("frameborder", "0");
+    f.setAttribute("allow", "autoplay; encrypted-media; gyroscope; picture-in-picture; web-share");
+    f.setAttribute("allowfullscreen", "");
+    while (wrap.firstChild) wrap.removeChild(wrap.firstChild);
+    wrap.appendChild(f);
+    ytEmbedded = true;
+    var meta = $("yt-video-meta");
+    if (meta) meta.textContent = "삼호교회TV · 자동 재생 · 소리는 플레이어에서 켜기";
+  }
+
+  /* 유툽 이미지가 실제로 열리는 곳에서만 임베드를 넣는다(프로브).
+     막힌 곳에서는 onerror/시간 초과로 아무것도 바꾸지 않는다. */
+  function mountYoutubeIfPossible() {
+    try {
+      if (ytEmbedded) return;
+      if (typeof window.Image !== "function") return;
+      var settled = false;
+      var timer = setTimeout(function () { settled = true; }, 8000);
+      var probe = new window.Image();
+      probe.onload = function () {
+        if (settled) return;
+        settled = true;
+        clearTimeout(timer);
+        mountYoutubeEmbed(YT_VIDEO_ID);
+      };
+      probe.onerror = function () {
+        if (settled) return;
+        settled = true;
+        clearTimeout(timer);
+      };
+      probe.referrerPolicy = "no-referrer";
+      probe.src = "https://i.ytimg.com/vi/" + encodeURIComponent(YT_VIDEO_ID) + "/hqdefault.jpg?probe=" + Date.now();
+    } catch (e) { }
+  }
+
   function refreshLatestYoutube() {
     try {
       if (typeof window.fetch !== "function") return;
@@ -2056,10 +2132,26 @@ const BIBLE = {"translation":"개역한글 (성경전서 개역한글판, 대한
         var item = data.items[0];
         if (!item.link || !item.title) return;
         var a = $("yt-video-link"), t = $("yt-video-title"), img = $("yt-video-thumb");
+        var hit = $("yt-thumb-link");
         if (a) a.href = item.link;
+        if (hit) hit.href = item.link;
         if (t) t.textContent = item.title;
         var m = String(item.link).match(/[?&]v=([^&]+)/);
-        if (img && m && m[1]) img.src = "https://i.ytimg.com/vi/" + m[1] + "/hqdefault.jpg";
+        if (m && m[1]) {
+          YT_VIDEO_ID = m[1];
+          if (ytEmbedded) {
+            var f = $("yt-embed");
+            if (f) f.src = ytEmbedUrl(m[1]);
+          } else {
+            /* 썸네일은 받아진 뒤에만 바꿔 끼운다(막힌 곳에서 깨진 그림이 보이지 않게) */
+            if (img && typeof window.Image === "function") {
+              var pre = new window.Image();
+              pre.onload = function () { img.src = pre.src; };
+              pre.src = "https://i.ytimg.com/vi/" + m[1] + "/hqdefault.jpg";
+            }
+            mountYoutubeIfPossible();
+          }
+        }
       }).catch(function () { });
     } catch (e) { }
   }
@@ -2070,6 +2162,7 @@ const BIBLE = {"translation":"개역한글 (성경전서 개역한글판, 대한
     renderChallenge: renderChallenge, showTab: showTab, gotoChapter: gotoChapter, goToday: goToday,
     openIntro: openIntro, openJump: openJump, openSearch: openSearch, openSpeed: openSpeed,
     settings: settings, isRead: isRead, setRead: setRead, nextLine: nextLine,
+    ytEmbedUrl: ytEmbedUrl, mountYoutube: mountYoutubeEmbed,
     state: function () {
       return { viewIdx: viewIdx, tab: tabId, today: todayISO, target: targetIdx, rest: isRest(LIST[viewIdx]) };
     }
