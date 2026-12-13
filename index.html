@@ -139,6 +139,7 @@ input,select{font:inherit;color:inherit}
 .btn-check:active{background:var(--paper-2)}
 .btn-check.checked{background:transparent;color:var(--seal);border-color:var(--seal)}
 .daycard.has-stamp .dc-top{padding-right:74px}
+.daycard.has-stamp .dc-ref{padding-right:66px}
 .daycard.has-stamp .dc-next{padding-right:76px}
 .stamp{position:absolute;right:14px;top:12px;width:68px;height:68px;border:2.5px solid var(--seal);border-radius:50%;
   display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;text-align:center;
@@ -167,7 +168,7 @@ body[data-theme="dark"] .stamp{mix-blend-mode:screen}
 .pc-sub b{color:var(--ink);font-weight:600}
 .pc-rounds{margin-top:12px;display:flex;flex-direction:column;gap:7px}
 .pcr{display:flex;align-items:center;gap:9px;font-size:11px;color:var(--muted)}
-.pcr span.n{width:34px;flex:none;letter-spacing:.04em}
+.pcr span.n{flex:none;min-width:54px;letter-spacing:.02em;white-space:nowrap}
 .pcr .b{flex:1;height:3px;border-radius:99px;background:var(--line);overflow:hidden}
 .pcr .b i{display:block;height:100%;background:var(--muted);width:0}
 .pcr em{flex:none;font-style:normal;font-variant-numeric:tabular-nums;font-size:10.5px}
@@ -712,6 +713,15 @@ const BIBLE = {"translation":"개역한글 (성경전서 개역한글판, 대한
 
   function isRest(day) { return day.type === "rest"; }
 
+  /* 회독 이름: 12독 = 12개 달이므로 달과 회독을 함께 적는다 (1월 1독, 2월 2독 …) */
+  function roundLabel(round) {
+    var spans = (PLAN && PLAN.roundSpans) || [], i, m = 0;
+    for (i = 0; i < spans.length; i++) {
+      if (spans[i].round === round) { m = Number(String(spans[i].from).slice(5, 7)) || 0; break; }
+    }
+    return (m ? m + "월 " : "") + round + "독";
+  }
+
   function dayVerses(day) {
     var out = [];
     if (isRest(day)) return out;
@@ -840,11 +850,12 @@ const BIBLE = {"translation":"개역한글 (성경전서 개역한글판, 대한
   /* ── 공통: 머리글·플레이어 ───────────────── */
   function paintTopbar() {
     var d = LIST[viewIdx];
-    $("tb-book-label").textContent = isRest(d) ? d.round + "회독 보충일" : d.chapterLabel;
+    $("tb-book-label").textContent = isRest(d) ? roundLabel(d.round) + " 보충일" : d.chapterLabel;
   }
 
   function paintStamp(read, iso) {
     var st = $("stamp");
+    st.hidden = !read;
     st.querySelector("small").textContent = fmtMD(iso);
     $("daycard").classList.toggle("has-stamp", !!read);
     if (read) {
@@ -882,18 +893,18 @@ const BIBLE = {"translation":"개역한글 (성경전서 개역한글판, 대한
   /* ── 홈 ─────────────────────────────────── */
   function renderHome() {
     var d = LIST[viewIdx], iso = d.date, rest = isRest(d);
-    $("round-badge").innerHTML = "<b>" + d.round + "회독</b> / " + PLAN.rounds;
+    $("round-badge").innerHTML = "<b>" + roundLabel(d.round) + "</b> / " + PLAN.rounds;
 
     if (rest) {
       $("portion-count").textContent = d.restKind;
-      $("portion-ref").textContent = d.round + "회독 " + d.restKind;
+      $("portion-ref").textContent = roundLabel(d.round) + " " + d.restKind;
       $("btn-open").textContent = "밀린 장 보기";
     } else {
       $("portion-count").textContent = "약 " + d.minutes + "분";
       $("portion-ref").textContent = d.chapterLabel;
       $("btn-open").textContent = "말씀 읽기";
     }
-    var meta = fmtFull(iso) + " · " + d.round + "회독 " + d.roundDay + "일째";
+    var meta = fmtFull(iso) + " · " + roundLabel(d.round) + " " + d.roundDay + "일째";
     if (isRead(iso)) meta += ' · <span class="ok">읽음</span>';
     if (rest) meta += " · 새 분량 없음";
     $("portion-meta").innerHTML = meta;
@@ -920,7 +931,7 @@ const BIBLE = {"translation":"개역한글 (성경전서 개역한글판, 대한
         .reduce(function (s, x) { return s + (x.chapters || 1); }, 0);
       var row = document.createElement("div");
       row.className = "pcr";
-      row.innerHTML = '<span class="n">' + rs.round + "독</span>" +
+      row.innerHTML = '<span class="n">' + roundLabel(rs.round) + "</span>" +
         '<div class="b"><i style="width:' + (done / rs.chapters * 100) + '%"></i></div>' +
         "<em>" + done + "/" + rs.chapters + "</em>";
       host.appendChild(row);
@@ -1140,13 +1151,13 @@ const BIBLE = {"translation":"개역한글 (성경전서 개역한글판, 대한
     if (day.restKind === "연말 감사 묵상일") {
       lead.innerHTML = "<b>365일의 마지막 날입니다.</b> 사복음서를 열두 번 읽었습니다. 오늘은 열두 번의 회독을 돌아보며 감사가 남은 장 한 곳을 다시 펴 보는 날입니다.";
     } else {
-      lead.innerHTML = "<b>" + day.round + "회독 " + readDaysList.length + "장을 마쳤습니다.</b> 오늘은 밀린 장을 따라 읽거나, 이 회독에서 마음에 남은 장을 다시 펴 보는 날입니다.";
+      lead.innerHTML = "<b>" + roundLabel(day.round) + " " + readDaysList.length + "장을 마쳤습니다.</b> 오늘은 밀린 장을 따라 읽거나, 이 회독에서 마음에 남은 장을 다시 펴 보는 날입니다.";
     }
     box.appendChild(lead);
 
     var stat = document.createElement("p");
     stat.className = "rest-stat";
-    stat.innerHTML = day.round + "회독 " + readDaysList.length + "장 중 <b>" + done.length + "장</b> 읽음 · " +
+    stat.innerHTML = roundLabel(day.round) + " " + readDaysList.length + "장 중 <b>" + done.length + "장</b> 읽음 · " +
       (missed.length ? "<b>" + missed.length + "장</b> 남음" : "밀린 장 없음");
     box.appendChild(stat);
 
@@ -1204,7 +1215,7 @@ const BIBLE = {"translation":"개역한글 (성경전서 개역한글판, 대한
     var name = "";
     try { name = localStorage.getItem("userName") || ""; } catch (e) { }
     var who = name ? name + " 성도" : "성도";
-    return "[삼호교회 2027] " + who + " 사복음서 " + roundNum + "독 완료 보고드립니다!\n" +
+    return "[삼호교회 2027] " + who + " 사복음서 " + roundLabel(roundNum) + " 완료 보고드립니다!\n" +
       "· 진행: " + doneCount + " / " + totalChapters + "장\n" +
       "· 완료일: " + todayISO;
   }
@@ -1213,7 +1224,7 @@ const BIBLE = {"translation":"개역한글 (성경전서 개역한글판, 대한
     var msg = buildRoundMsg(roundNum, doneCount, totalChapters);
     try { localStorage.setItem("round_sent:" + roundNum, todayISO); } catch (e) { }
     if (navigator.share) {
-      navigator.share({ title: "삼호교회 2027 " + roundNum + "독 완료 보고", text: msg })
+      navigator.share({ title: "삼호교회 2027 " + roundLabel(roundNum) + " 완료 보고", text: msg })
         .then(function () {
           toast("공유 창에서 카카오톡으로 목사님께 보내 주세요");
           if (tabId === "challenge") renderChallenge();
@@ -1227,11 +1238,11 @@ const BIBLE = {"translation":"개역한글 (성경전서 개역한글판, 대한
   function openRoundShare(roundNum, doneCount, totalChapters) {
     var isDone = doneCount >= totalChapters;
     var msg = buildRoundMsg(roundNum, doneCount, totalChapters);
-    openSheet(isDone ? "🎉 " + roundNum + "독 완료! 목사님께 카톡 전송" : roundNum + "독 완료 보고 미리보기", function (body) {
+    openSheet(isDone ? "🎉 " + roundLabel(roundNum) + " 완료! 목사님께 카톡 전송" : roundLabel(roundNum) + " 완료 보고 미리보기", function (body) {
       var note = document.createElement("p");
       note.className = "share-note";
       note.textContent = isDone
-        ? roundNum + "독 " + totalChapters + "장을 모두 읽었습니다. 아래 버튼을 누르면 카카오톡 공유 창이 열립니다."
+        ? roundLabel(roundNum) + " " + totalChapters + "장을 모두 읽었습니다. 아래 버튼을 누르면 카카오톡 공유 창이 열립니다."
         : "아직 " + (totalChapters - doneCount) + "장이 남아 있어요. 완독 후 누르시면 아래 메시지가 목사님께 보낼 수 있게 열립니다.";
       body.appendChild(note);
 
@@ -1280,7 +1291,7 @@ const BIBLE = {"translation":"개역한글 (성경전서 개역한글판, 대한
 
       var head = document.createElement("div");
       head.className = "rb-head";
-      head.innerHTML = '<div><div class="rb-title"><span>' + rs.round + "회독</span> · " + rs.chapters + "장</div>" +
+      head.innerHTML = '<div><div class="rb-title"><span>' + roundLabel(rs.round) + "</span> · " + rs.chapters + "장</div>" +
         '<div class="rb-sub">' + fmtMD(rs.from) + " – " + fmtMD(rs.to) + " · " + rs.fromChapter + " → " + rs.toChapter + "</div></div>" +
         '<div class="rb-pct">' + done + " / " + rs.chapters + "장</div>";
       block.appendChild(head);
@@ -1345,8 +1356,8 @@ const BIBLE = {"translation":"개역한글 (성경전서 개역한글판, 대한
       kbtn.type = "button";
       kbtn.className = "kakao-btn" + (isDone ? (sentDate ? " sent" : " ready") : "");
       kbtn.textContent = isDone
-        ? (sentDate ? "✓ " + rs.round + "독 완료 카톡 전송됨 (" + sentDate + ")" : "💬 " + rs.round + "독 완료 · 목사님께 카톡 전송")
-        : "💬 " + rs.round + "독 완료 후 목사님께 카톡 전송 (" + done + "/" + rs.chapters + "장)";
+        ? (sentDate ? "✓ " + roundLabel(rs.round) + " 완료 카톡 전송됨 (" + sentDate + ")" : "💬 " + roundLabel(rs.round) + " 완료 · 목사님께 카톡 전송")
+        : "💬 " + roundLabel(rs.round) + " 완료 후 목사님께 카톡 전송 (" + done + "/" + rs.chapters + "장)";
       kbtn.addEventListener("click", function () {
         openRoundShare(rs.round, done, rs.chapters);
       });
@@ -1930,7 +1941,7 @@ const BIBLE = {"translation":"개역한글 (성경전서 개역한글판, 대한
         viewIdx = DAYS - 1;
       }
       notice.innerHTML = msg;
-      notice.hidden = true;
+      notice.hidden = !(todayISO < START_ISO);
     } else {
       notice.hidden = true;
     }
@@ -1955,7 +1966,7 @@ const BIBLE = {"translation":"개역한글 (성경전서 개역한글판, 대한
     checkAppUpdate();
   })();
 
-  var APP_VERSION = "2026.12.13.2240";
+  var APP_VERSION = "2026.12.13.2310";
   function checkAppUpdate() {
     try {
       if (typeof window.fetch !== "function") return;
