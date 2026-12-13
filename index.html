@@ -898,6 +898,9 @@ const BIBLE = {"translation":"개역한글 (성경전서 개역한글판, 대한
     if (rest) meta += " · 새 분량 없음";
     $("portion-meta").innerHTML = meta;
     $("portion-next").textContent = nextLine(viewIdx);
+    $("portion-count").hidden = false;
+    $("portion-meta").hidden = false;
+    $("portion-next").hidden = false;
 
     paintStamp(isRead(iso), iso);
     paintCheckButton(isRead(iso), rest);
