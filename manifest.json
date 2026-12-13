@@ -1,6 +1,7 @@
 {
-  "name": "삼호교회 2027 — 사복음서 1년 4독",
+  "name": "삼호교회 2027 — 사복음서 1년 12독",
   "short_name": "삼호교회 2027",
+  "description": "한 달에 한 번, 사복음서 1년 12독 — 하루 2~4장씩 읽고 도장을 찍는 읽기 앱",
   "start_url": "./",
   "display": "standalone",
   "background_color": "#f7f2e6",
