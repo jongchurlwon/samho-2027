@@ -482,7 +482,7 @@ body[data-theme="dark"] .tabbar button.on{color:#8fb0e6}
         <div class="dc-next" id="portion-next" hidden></div>
         <div class="dc-actions">
           <button class="btn-primary" id="btn-open">말씀 읽기</button>
-          <button class="btn-check" id="btn-check" hidden><span id="btn-check-label">읽음 도장</span></button>
+          <button class="btn-check" id="btn-check"><span id="btn-check-label">읽음 도장 찍기</span></button>
         </div>
         <div class="stamp" id="stamp" hidden>참<br>잘했어요!<small></small></div>
       </div>
@@ -869,15 +869,19 @@ const BIBLE = {"translation":"개역한글 (성경전서 개역한글판, 대한
 
   function paintCheckButton(read, rest) {
     var btn = $("btn-check");
-      var label = rest
-      ? (read ? "묵상 완료 · 취소" : "보충·묵상 완료")
-      : (read ? "참 잘했어요! ✓ (취소)" : "읽음 도장 찍기");
+    // 홈 카드 버튼은 '말씀 읽기'와 반씩 나눠 쓰므로 짧은 문구를 쓴다.
+    var shortLabel = rest
+      ? (read ? "묵상 취소" : "보충·묵상 완료")
+      : (read ? "도장 취소" : "읽음 도장 찍기");
     btn.classList.toggle("checked", !!read);
-    $("btn-check-label").textContent = label;
+    $("btn-check-label").textContent = shortLabel;
     var b2 = document.getElementById("btn-check-bible");
     if (b2) {
+      // 성경 본문 끝 버튼은 폭이 넓어 긴 문구를 그대로 쓴다.
       b2.classList.toggle("checked", !!read);
-      b2.textContent = label;
+      b2.textContent = rest
+        ? (read ? "묵상 완료 · 취소" : "보충·묵상 완료")
+        : (read ? "참 잘했어요! ✓ (취소)" : "읽음 도장 찍기");
     }
   }
 
@@ -1966,7 +1970,7 @@ const BIBLE = {"translation":"개역한글 (성경전서 개역한글판, 대한
     checkAppUpdate();
   })();
 
-  var APP_VERSION = "2026.12.13.2310";
+  var APP_VERSION = "2026.12.13.2331";
   function checkAppUpdate() {
     try {
       if (typeof window.fetch !== "function") return;
