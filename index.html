@@ -522,10 +522,10 @@ body[data-theme="dark"] .tabbar button.on{color:#8fb0e6}
             <div class="yt-play" aria-hidden="true">
               <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
             </div>
-            <a class="yt-thumb-hit" id="yt-thumb-link" href="https://www.youtube.com/watch?v=U20BH6221sY" target="_blank" rel="noopener" aria-label="삼호교회TV 최신 영상을 유튜브에서 보기"></a>
+            <a class="yt-thumb-hit" id="yt-thumb-link" href="https://www.youtube.com/watch?v=RlD4XeoLnl8" target="_blank" rel="noopener" aria-label="삼호교회TV 최신 영상을 유튜브에서 보기"></a>
           </div>
-          <a class="yt-info" id="yt-video-link" href="https://www.youtube.com/watch?v=U20BH6221sY" target="_blank" rel="noopener">
-            <div class="yt-title" id="yt-video-title">† 영광, 즐거움, 기쁨, 존귀함을 주신다(에 8:1~17) ㅣ 안철웅 담임목사 ㅣ 26.12.9. 삼호교회 수요예배</div>
+          <a class="yt-info" id="yt-video-link" href="https://www.youtube.com/watch?v=RlD4XeoLnl8" target="_blank" rel="noopener">
+            <div class="yt-title" id="yt-video-title">† 아름답고 빛나는 메신저(삼하 18:19~33) ㅣ 신정운 목사 ㅣ 26.12.14. 삼호교회 새벽예배</div>
             <div class="yt-meta" id="yt-video-meta">삼호교회TV · 눌러서 유튜브로 보기</div>
           </a>
         </div>
@@ -593,7 +593,7 @@ body[data-theme="dark"] .tabbar button.on{color:#8fb0e6}
         <p><b>삼호교회 2027 — 사복음서 1년 12독</b> 앱의 동작하는 시제품입니다. 화면과 흐름을 확인하기 위한 것이며 실제 서비스가 아닙니다.</p>
         <p>365일 = 한 달 1독씩 12독입니다. 하루 2~4장(대부분 3장)씩 달마다 마태복음 1장에서 요한복음 21장까지 89장을 읽고, 1년에 1,068장(3,779절 × 12)을 읽습니다.</p>
         <p>본문은 개역한글(대한성서공회, 1961) 사복음서 전문 3,779절입니다. 개역개정은 저작권이 있어 넣지 않았습니다.</p>
-        <p class="fine">도장과 설정은 이 기기 브라우저에만 저장됩니다. 로그인·서버·알림은 아직 없습니다. (버전 2026.12.14.0722)</p>
+        <p class="fine">도장과 설정은 이 기기 브라우저에만 저장됩니다. 로그인·서버·알림은 아직 없습니다. (버전 2026.12.14.0855)</p>
       </div>
     </div>
   </section>
@@ -2021,7 +2021,7 @@ const BIBLE = {"translation":"개역한글 (성경전서 개역한글판, 대한
     checkAppUpdate();
   })();
 
-  var APP_VERSION = "2026.12.14.0722";
+  var APP_VERSION = "2026.12.14.0855";
   function checkAppUpdate() {
     try {
       if (typeof window.fetch !== "function") return;
@@ -2055,8 +2055,44 @@ const BIBLE = {"translation":"개역한글 (성경전서 개역한글판, 대한
      웹(GitHub Pages)·PWA: 음소거 자동재생(iframe) — 모바일 브라우저는 소리 켠 자동재생을 막으므로
      autoplay=1&mute=1&playsinline=1 로 넣고, 소리는 플레이어에서 켜게 한다.
      피클 미니앱: 외부 네트워크가 막히므로 썸네일 + “누르면 유튜브로 보기”가 그대로 남는다. */
-  var YT_VIDEO_ID = "U20BH6221sY";
+  /* 기본값: 최신 정상 영상. 인터넷이 막힌 피클 미니앱에서는 이 값과 yt-latest.jpg 가 그대로 쓰인다. */
+  var YT_FALLBACK_ID = "RlD4XeoLnl8";
+  var YT_MAX_CANDS = 8;      /* RSS에서 살펴볼 후보 수 */
+  var YT_GUARD_MS = 3800;    /* 임베드 후 재생이 시작되기를 기다리는 시간 */
+  var YT_VIDEO_ID = YT_FALLBACK_ID;
   var ytEmbedded = false;
+  var ytCands = [];          /* [{id, link, title}] — RSS 최신 순 */
+  var ytCandIdx = -1;        /* 지금 걸려 있는 후보 위치 (-1 = 기본 영상) */
+  var ytGuardTimer = null, ytGuardStart = 0, ytListenTimer = null, ytListenBeats = 0;
+  var ytFrameEl = null;      /* 지금 걸린 iframe */
+  var ytLast = { state: null, time: 0, duration: 0, error: false, heard: false };
+  var ytRssDone = false;
+
+  function ytTimer(fn, ms) {
+    try { if (window.setTimeout) return window.setTimeout(fn, ms); } catch (e) { }
+    return null;
+  }
+  function ytNow() { try { return Date.now(); } catch (e) { return 0; } }
+
+  /* 유튜브 임베드가 보내는 상태 메시지(playerState·재생 시간·오류)를 받아 둔다 */
+  function ytOnMessage(e) {
+    var d = e && e.data;
+    if (typeof d === "string") { try { d = JSON.parse(d); } catch (err) { return; } }
+    if (!d || typeof d !== "object") return;
+    var ev = d.event;
+    if (ev === "onStateChange") {
+      ytLast.state = Number(d.info); ytLast.heard = true;
+    } else if (ev === "onError") {
+      ytLast.error = true; ytLast.heard = true;
+    } else if (ev === "onReady" || ev === "infoDelivery" || ev === "initialDelivery") {
+      var info = d.info || {};
+      if (typeof info.playerState === "number") { ytLast.state = info.playerState; ytLast.heard = true; }
+      if (typeof info.currentTime === "number") ytLast.time = info.currentTime;
+      if (typeof info.duration === "number") ytLast.duration = info.duration;
+      if (info.errorCode) ytLast.error = true;
+    }
+  }
+  try { if (window.addEventListener) window.addEventListener("message", ytOnMessage); } catch (e) { }
 
   function ytEmbedUrl(id) {
     var u = "https://www.youtube.com/embed/" + encodeURIComponent(id) +
@@ -2069,32 +2105,58 @@ const BIBLE = {"translation":"개역한글 (성경전서 개역한글판, 대한
     return u;
   }
 
-  function ytPlayerCommand(func) {
+  function ytPost(payload) {
     if (!ytEmbedded) return;
     try {
-      var f = $("yt-embed");
+      var f = ytFrameEl;
       if (!f || !f.contentWindow || typeof f.contentWindow.postMessage !== "function") return;
-      f.contentWindow.postMessage(JSON.stringify({ event: "command", func: func, args: [] }), "*");
+      f.contentWindow.postMessage(JSON.stringify(payload), "*");
     } catch (e) { }
   }
+  function ytPlayerCommand(func) { ytPost({ event: "command", func: func, args: [] }); }
 
-  function mountYoutubeEmbed(id) {
+  /* Iframe API 는 'listening' 을 받아야 상태를 보내 준다. 준비될 때까지 몇 번 더 보낸다. */
+  function ytListenLoop() {
+    ytPost({ event: "listening", id: "yt-embed" });
+    if (ytListenTimer) return;
+    var beat = function () {
+      ytListenTimer = null;
+      if (!ytEmbedded || ytListenBeats >= 8) return;
+      ytListenBeats++;
+      ytPost({ event: "listening", id: "yt-embed" });
+      ytListenTimer = ytTimer(beat, 900);
+    };
+    ytListenTimer = ytTimer(beat, 900);
+  }
+
+  function mountYoutubeEmbed(id, force) {
     var wrap = $("yt-thumb-wrap");
-    if (!wrap || ytEmbedded || !id) return;
+    if (!wrap || !id) return;
+    if (ytEmbedded && !force) return;
     if (typeof document.createElement !== "function") return;
-    var f = document.createElement("iframe");
-    f.id = "yt-embed";
-    f.className = "yt-frame";
+    var f = ytEmbedded ? ytFrameEl : null;
+    if (!f) {
+      f = document.createElement("iframe");
+      f.id = "yt-embed";
+      f.className = "yt-frame";
+      f.title = "삼호교회TV 최신 영상";
+      f.setAttribute("frameborder", "0");
+      f.setAttribute("allow", "autoplay; encrypted-media; gyroscope; picture-in-picture; web-share");
+      f.setAttribute("allowfullscreen", "");
+      while (wrap.firstChild) wrap.removeChild(wrap.firstChild);
+      wrap.appendChild(f);
+    }
+    ytFrameEl = f;
     f.src = ytEmbedUrl(id);
-    f.title = "삼호교회TV 최신 영상";
-    f.setAttribute("frameborder", "0");
-    f.setAttribute("allow", "autoplay; encrypted-media; gyroscope; picture-in-picture; web-share");
-    f.setAttribute("allowfullscreen", "");
-    while (wrap.firstChild) wrap.removeChild(wrap.firstChild);
-    wrap.appendChild(f);
     ytEmbedded = true;
     var meta = $("yt-video-meta");
     if (meta) meta.textContent = "삼호교회TV · 자동 재생 · 소리는 플레이어에서 켜기";
+    /* 새 영상으로 갈아 끼웠으니 상태를 다시 세고 감시를 건다 */
+    ytLast = { state: null, time: 0, duration: 0, error: false, heard: false };
+    ytGuardStart = ytNow();
+    ytListenBeats = 0;
+    ytListenLoop();
+    ytGuardTick();
   }
 
   /* 유툽 이미지가 실제로 열리는 곳에서만 임베드를 넣는다(프로브).
@@ -2122,37 +2184,86 @@ const BIBLE = {"translation":"개역한글 (성경전서 개역한글판, 대한
     } catch (e) { }
   }
 
+  /* 카드의 링크·제목·썸네일을 이 영상으로 맞춘다 */
+  function ytApplyMeta(c) {
+    if (!c || !c.id) return;
+    var link = c.link || ("https://www.youtube.com/watch?v=" + c.id);
+    var a = $("yt-video-link"), t = $("yt-video-title"), hit = $("yt-thumb-link"), img = $("yt-video-thumb");
+    if (a) a.href = link;
+    if (hit) hit.href = link;
+    if (t && c.title) t.textContent = c.title;
+    /* 썸네일은 받아진 뒤에만 바꿔 끼운다(막힌 곳에서 깨진 그림이 보이지 않게) */
+    if (img && typeof window.Image === "function") {
+      var pre = new window.Image();
+      pre.referrerPolicy = "no-referrer";
+      pre.onload = function () { img.src = pre.src; };
+      pre.src = "https://i.ytimg.com/vi/" + encodeURIComponent(c.id) + "/hqdefault.jpg";
+    }
+  }
+
+  function ytPlaying() {
+    return ytLast.state === 1 || (ytLast.state === 3 && ytLast.time > 0);
+  }
+
+  /* 재생이 시작되지 않은 임베드(오프라인 실시간 스트림 등)를 다음 후보로 넘긴다 */
+  function ytSkip() {
+    var next = ytCandIdx + 1;
+    if (next < 0 || next >= ytCands.length) { ytGuardTimer = null; return; }   /* 넘겨 볼 후보가 더 없다 */
+    ytCandIdx = next;
+    var c = ytCands[ytCandIdx];
+    YT_VIDEO_ID = c.id;
+    ytApplyMeta(c);
+    if (ytEmbedded) mountYoutubeEmbed(c.id, true);
+    else mountYoutubeIfPossible();
+  }
+
+  function ytGuardTick() {
+    if (ytGuardTimer) return;
+    var step = function () {
+      ytGuardTimer = null;
+      if (!ytEmbedded) return;
+      /* 다른 탭으로 가서 멈춘 것은 실패가 아니다 — 홈 탭일 때만 살핀다 */
+      if (tabId !== "home") { ytGuardTimer = ytTimer(step, 1200); return; }
+      if (ytPlaying()) return;                              /* 재생 시작 — 감시 끝 */
+      if (ytLast.error) { ytSkip(); return; }              /* onError — 곧바로 다음 영상 */
+      if (ytLast.state === 2) return;                      /* 사용자가 멈춘 경우는 그대로 둔다 */
+      if (ytLast.state === 5 && ytLast.duration > 0) return; /* 준비된 영상(자동재생만 막힘)도 그대로 */
+      if (ytNow() - ytGuardStart >= YT_GUARD_MS) { ytSkip(); return; }
+      ytGuardTimer = ytTimer(step, 700);
+    };
+    ytGuardTimer = ytTimer(step, 1600);
+  }
+
   function refreshLatestYoutube() {
     try {
       if (typeof window.fetch !== "function") return;
       var rss = "https://www.youtube.com/feeds/videos.xml?channel_id=UCylciDvxuVADcakL9boEsXg";
       var api = "https://api.rss2json.com/v1/api.json?rss_url=" + encodeURIComponent(rss);
+      /* RSS 가 늦거나 막혀도 화면이 비지 않게, 잠시 뒤에는 기본 영상으로 임베드를 시도한다 */
+      ytTimer(function () { if (!ytRssDone) mountYoutubeIfPossible(); }, 6000);
       window.fetch(api).then(function (r) { return r.ok ? r.json() : null; }).then(function (data) {
-        if (!data || !data.items || !data.items.length) return;
-        var item = data.items[0];
-        if (!item.link || !item.title) return;
-        var a = $("yt-video-link"), t = $("yt-video-title"), img = $("yt-video-thumb");
-        var hit = $("yt-thumb-link");
-        if (a) a.href = item.link;
-        if (hit) hit.href = item.link;
-        if (t) t.textContent = item.title;
-        var m = String(item.link).match(/[?&]v=([^&]+)/);
-        if (m && m[1]) {
-          YT_VIDEO_ID = m[1];
-          if (ytEmbedded) {
-            var f = $("yt-embed");
-            if (f) f.src = ytEmbedUrl(m[1]);
-          } else {
-            /* 썸네일은 받아진 뒤에만 바꿔 끼운다(막힌 곳에서 깨진 그림이 보이지 않게) */
-            if (img && typeof window.Image === "function") {
-              var pre = new window.Image();
-              pre.onload = function () { img.src = pre.src; };
-              pre.src = "https://i.ytimg.com/vi/" + m[1] + "/hqdefault.jpg";
-            }
-            mountYoutubeIfPossible();
-          }
+        ytRssDone = true;
+        if (!data || !data.items || !data.items.length) { mountYoutubeIfPossible(); return; }
+        var list = [];
+        for (var i = 0; i < data.items.length && list.length < YT_MAX_CANDS; i++) {
+          var it = data.items[i] || {};
+          var m = String(it.link || "").match(/[?&]v=([^&]+)/);
+          if (!m || !m[1]) continue;
+          list.push({ id: m[1], link: it.link, title: it.title || "" });
         }
-      }).catch(function () { });
+        if (!list.length) { mountYoutubeIfPossible(); return; }
+        ytCands = list;
+        if (ytEmbedded) {
+          /* 이미 기본 영상이 떠 있으면 그대로 두고, 목록에서 그 영상의 위치부터 시작한다 */
+          ytCandIdx = -1;
+          for (var j = 0; j < ytCands.length; j++) if (ytCands[j].id === YT_VIDEO_ID) { ytCandIdx = j; break; }
+          return;
+        }
+        ytCandIdx = 0;
+        YT_VIDEO_ID = ytCands[0].id;
+        ytApplyMeta(ytCands[0]);
+        mountYoutubeIfPossible();
+      }).catch(function () { ytRssDone = true; mountYoutubeIfPossible(); });
     } catch (e) { }
   }
 
@@ -2162,7 +2273,11 @@ const BIBLE = {"translation":"개역한글 (성경전서 개역한글판, 대한
     renderChallenge: renderChallenge, showTab: showTab, gotoChapter: gotoChapter, goToday: goToday,
     openIntro: openIntro, openJump: openJump, openSearch: openSearch, openSpeed: openSpeed,
     settings: settings, isRead: isRead, setRead: setRead, nextLine: nextLine,
-    ytEmbedUrl: ytEmbedUrl, mountYoutube: mountYoutubeEmbed,
+    ytEmbedUrl: ytEmbedUrl, mountYoutube: mountYoutubeEmbed, ytSkip: ytSkip,
+    ytState: function () {
+      return { candIdx: ytCandIdx, id: YT_VIDEO_ID, embedded: ytEmbedded, cands: ytCands.length,
+        last: { state: ytLast.state, time: ytLast.time, duration: ytLast.duration, error: ytLast.error } };
+    },
     state: function () {
       return { viewIdx: viewIdx, tab: tabId, today: todayISO, target: targetIdx, rest: isRest(LIST[viewIdx]) };
     }
