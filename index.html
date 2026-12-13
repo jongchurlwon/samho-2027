@@ -24,6 +24,7 @@
   --line:rgba(60,48,30,.14);
   --seal:#9c3423;
   --seal-soft:rgba(156,52,35,.12);
+  --holiday:#d93829;
   --header:#1d4e9e;
   --header-2:#173f83;
   --header-ink:#ffffff;
@@ -41,6 +42,7 @@
     --line:rgba(233,225,209,.14);
     --seal:#d4705a;
     --seal-soft:rgba(212,112,90,.16);
+    --holiday:#f26b5e;
     --header:#132c53;
     --header-2:#0e2140;
     --header-ink:#e8eefb;
@@ -50,13 +52,13 @@
 body[data-theme="light"]{
   --paper:#f7f2e6; --paper-2:#efe7d4; --card:#fffdf7;
   --ink:#241f18; --ink-soft:#4c4439; --muted:#8b7d66;
-  --line:rgba(60,48,30,.14); --seal:#9c3423; --seal-soft:rgba(156,52,35,.12);
+  --line:rgba(60,48,30,.14); --seal:#9c3423; --seal-soft:rgba(156,52,35,.12); --holiday:#d93829;
   --header:#1d4e9e; --header-2:#173f83; --header-ink:#ffffff; --pill:#5c9e9a;
 }
 body[data-theme="dark"]{
   --paper:#12100c; --paper-2:#1b1812; --card:#1b1812;
   --ink:#e9e1d1; --ink-soft:#c8beab; --muted:#8d8371;
-  --line:rgba(233,225,209,.14); --seal:#d4705a; --seal-soft:rgba(212,112,90,.16);
+  --line:rgba(233,225,209,.14); --seal:#d4705a; --seal-soft:rgba(212,112,90,.16); --holiday:#f26b5e;
   --header:#132c53; --header-2:#0e2140; --header-ink:#e8eefb; --pill:#3f7b78;
 }
 *{box-sizing:border-box}
@@ -319,7 +321,10 @@ body[data-theme="dark"] .v .vn{color:#9a9a9a}
   display:grid;place-items:center;font-variant-numeric:tabular-nums;transition:background-color .2s;white-space:nowrap;overflow:hidden}
 .cell.rng{font-size:8.5px;letter-spacing:-.08em}
 .cell.on{background:var(--seal);border-color:var(--seal);color:#fff;font-weight:700}
+.cell.holiday{border-color:var(--holiday);border-width:1.5px;color:var(--holiday);font-weight:600}
+.cell.holiday.on{background:var(--seal);border-color:var(--holiday);color:#fff;box-shadow:0 0 0 1.5px var(--holiday)}
 .cell.today{box-shadow:inset 0 0 0 1.5px var(--seal)}
+.cell.today.holiday{box-shadow:inset 0 0 0 1.5px var(--seal),0 0 0 1.5px var(--holiday)}
 .cell.blank{border:0;background:transparent}
 .cell.rest{border-style:dashed;opacity:.75}
 .cell.rest.on{opacity:1;border-style:solid}
@@ -328,6 +333,7 @@ body[data-theme="dark"] .v .vn{color:#9a9a9a}
 .legend i{display:inline-block;width:9px;height:9px;border-radius:3px;border:1px solid var(--line);margin-right:4px;vertical-align:-1px}
 .legend i.on{background:var(--seal);border-color:var(--seal)}
 .legend i.today{box-shadow:inset 0 0 0 1.5px var(--seal)}
+.legend i.holiday{border-color:var(--holiday);border-width:1.5px}
 
 .pl-round{margin:22px 0 6px;font-size:10.5px;letter-spacing:.18em;color:var(--muted);
   padding-bottom:7px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:8px}
@@ -584,7 +590,7 @@ body[data-theme="dark"] .tabbar button.on{color:#8fb0e6}
         <p><b>삼호교회 2027 — 사복음서 1년 12독</b> 앱의 동작하는 시제품입니다. 화면과 흐름을 확인하기 위한 것이며 실제 서비스가 아닙니다.</p>
         <p>365일 = 한 달 1독씩 12독입니다. 하루 2~4장(대부분 3장)씩 달마다 마태복음 1장에서 요한복음 21장까지 89장을 읽고, 1년에 1,068장(3,779절 × 12)을 읽습니다.</p>
         <p>본문은 개역한글(대한성서공회, 1961) 사복음서 전문 3,779절입니다. 개역개정은 저작권이 있어 넣지 않았습니다.</p>
-        <p class="fine">도장과 설정은 이 기기 브라우저에만 저장됩니다. 로그인·서버·알림은 아직 없습니다. (버전 2026.12.13.2240)</p>
+        <p class="fine">도장과 설정은 이 기기 브라우저에만 저장됩니다. 로그인·서버·알림은 아직 없습니다. (버전 2026.12.14.0656)</p>
       </div>
     </div>
   </section>
@@ -712,6 +718,42 @@ const BIBLE = {"translation":"개역한글 (성경전서 개역한글판, 대한
   var TOTAL_VS = PLAN.totalVerses;
 
   function isRest(day) { return day.type === "rest"; }
+
+  /* 주일·공휴일 — 달력에서 빨간 라인으로 표시한다.
+     2027년 공휴일 24일(우주항공청 월력요항 · 대체공휴일 포함) + 모든 일요일 */
+  var HOLIDAYS = {
+    "2027-01-01": "신정",
+    "2027-02-06": "설날 연휴",
+    "2027-02-07": "설날",
+    "2027-02-08": "설날 연휴",
+    "2027-02-09": "설날 대체공휴일",
+    "2027-03-01": "삼일절",
+    "2027-05-01": "노동절",
+    "2027-05-03": "노동절 대체공휴일",
+    "2027-05-05": "어린이날",
+    "2027-05-13": "부처님오신날",
+    "2027-06-06": "현충일",
+    "2027-07-17": "제헌절",
+    "2027-07-19": "제헌절 대체공휴일",
+    "2027-08-15": "광복절",
+    "2027-08-16": "광복절 대체공휴일",
+    "2027-09-14": "추석 연휴",
+    "2027-09-15": "추석",
+    "2027-09-16": "추석 연휴",
+    "2027-10-03": "개천절",
+    "2027-10-04": "개천절 대체공휴일",
+    "2027-10-09": "한글날",
+    "2027-10-11": "한글날 대체공휴일",
+    "2027-12-25": "성탄절",
+    "2027-12-27": "성탄절 대체공휴일"
+  };
+  /* 주일·공휴일이면 그 이름, 아니면 빈 문자열 (일요일과 공휴일이 겹치면 "설날·주일") */
+  function holidayName(iso) {
+    var name = HOLIDAYS[iso] || "";
+    var sunday = fromISO(iso).getDay() === 0;
+    if (sunday) return name ? name + "·주일" : "주일";
+    return name;
+  }
 
   /* 회독 이름: 12독 = 12개 달이므로 달과 회독을 함께 적는다 (1월 1독, 2월 2독 …) */
   function roundLabel(round) {
@@ -1282,7 +1324,8 @@ const BIBLE = {"translation":"개역한글 (성경전서 개역한글판, 대한
 
     var legend = document.createElement("div");
     legend.className = "legend";
-    legend.innerHTML = '<span><i class="on"></i>참 잘했어요!</span><span><i></i>남음</span><span><i class="today"></i>오늘</span>';
+    legend.innerHTML = '<span><i class="on"></i>참 잘했어요!</span><span><i></i>남음</span><span><i class="today"></i>오늘</span>' +
+      '<span><i class="holiday"></i>주일·공휴일</span>';
     host.appendChild(legend);
 
     PLAN.roundSpans.forEach(function (rs) {
@@ -1329,9 +1372,11 @@ const BIBLE = {"translation":"개역한글 (성경전서 개역한글판, 대한
             cell.className = "cell blank";
           } else {
             var dd = days[k];
+            var hName = holidayName(dd.date);
             cell = document.createElement("button");
             cell.type = "button";
             cell.className = "cell" + (isRest(dd) ? " rest" : "");
+            if (hName) cell.classList.add("holiday");
             if (read[dd.date]) cell.classList.add("on");
             if (dd.date === todayISO) cell.classList.add("today");
             var abbrMap = { mat: "마", mrg: "막", luk: "누", jhn: "요" };
@@ -1339,7 +1384,8 @@ const BIBLE = {"translation":"개역한글 (성경전서 개역한글판, 대한
             if (!isRest(dd) && c2 > c1) cell.classList.add("rng");
             cell.textContent = isRest(dd) ? "보충" : ((abbrMap[dd.bookCode] || "") + (c2 > c1 ? c1 + "-" + c2 : c1));
             cell.setAttribute("data-date", dd.date);
-            cell.setAttribute("aria-label", fmtLong(dd.date) + " " + (isRest(dd) ? dd.restKind : dd.chapterLabel));
+            cell.setAttribute("aria-label", fmtLong(dd.date) + " " + (isRest(dd) ? dd.restKind : dd.chapterLabel) + (hName ? " · " + hName : ""));
+            if (hName) cell.setAttribute("title", hName);
             cell.addEventListener("click", function () {
               renderDay(daysBetween(START_ISO, this.getAttribute("data-date")));
               showTab("bible");
@@ -1970,7 +2016,7 @@ const BIBLE = {"translation":"개역한글 (성경전서 개역한글판, 대한
     checkAppUpdate();
   })();
 
-  var APP_VERSION = "2026.12.13.2331";
+  var APP_VERSION = "2026.12.14.0656";
   function checkAppUpdate() {
     try {
       if (typeof window.fetch !== "function") return;
