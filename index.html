@@ -636,7 +636,7 @@ body.chrome-tabbar-hidden .tabbar{max-height:0;padding-bottom:0;opacity:0;border
         <p><b>삼호교회 2027 — 사복음서 1년 12독</b> 앱의 동작하는 시제품입니다. 화면과 흐름을 확인하기 위한 것이며 실제 서비스가 아닙니다.</p>
         <p>365일 = 한 달 1독씩 12독입니다. 하루 2~4장(대부분 3장)씩 달마다 마태복음 1장에서 요한복음 21장까지 89장을 읽고, 1년에 1,068장(3,779절 × 12)을 읽습니다.</p>
         <p>본문은 개역한글(대한성서공회, 1961) 사복음서 전문 3,779절입니다. 개역개정은 저작권이 있어 넣지 않았습니다.</p>
-        <p class="fine">도장과 설정은 이 기기 브라우저에만 저장됩니다. 로그인·서버·알림은 아직 없습니다. (버전 <span id="app-ver">2026.12.14.1345</span>)</p>
+        <p class="fine">도장과 설정은 이 기기 브라우저에만 저장됩니다. 로그인·서버·알림은 아직 없습니다. (버전 <span id="app-ver">2026.12.14.1350</span>)</p>
       </div>
     </div>
   </section>
@@ -969,7 +969,14 @@ const BIBLE = {"translation":"개역한글 (성경전서 개역한글판, 대한
     if (read) {
       if (!st) {
         st = makeBibleStamp(iso);
-        endBox.insertBefore(st, endBox.firstChild);
+        /* 장 범위 표시(.be-range) 다음, 이전/다음 줄 앞에 놓는다 */
+        var anchor = null;
+        for (var i = 0; i < endBox.children.length; i++) {
+          var c = endBox.children[i];
+          if (c.classList && (c.classList.contains("be-nav") || c.classList.contains("btn-check"))) { anchor = c; break; }
+        }
+        if (anchor) endBox.insertBefore(st, anchor);
+        else endBox.appendChild(st);
       }
       st.classList.remove("on");
       void st.offsetWidth;
@@ -2155,8 +2162,21 @@ const BIBLE = {"translation":"개역한글 (성경전서 개역한글판, 대한
 
     var atEnd = sh > h && (st + h) >= sh - 70;
     if (atEnd) {
-      setTabbarHidden(false);                 /* 다 읽었으니 다시 나가고 도장도 누를 수 있게 */
+      /* 다 읽었으니 다시 나가고 도장도 누를 수 있게 하단바를 펼치고,
+         펼쳐서 줄어든 만큼 본문 끝을 화면에 붙여 둔다 */
+      var wasHidden = reader.tabbarHidden;
+      setTabbarHidden(false);
       autoCompleteRead("scroll");
+      if (wasHidden) {
+        reader.ignoreUntil = Date.now() + 900;
+        window.setTimeout(function () {
+          var pb = $("page");
+          if (pb && tabId === "bible") {
+            pb.scrollTop = pb.scrollHeight;
+            reader.lastScroll = pb.scrollTop || 0;
+          }
+        }, 320);
+      }
       return;
     }
     if (st <= 24) { clearReadingChrome(); return; }
@@ -2195,7 +2215,7 @@ const BIBLE = {"translation":"개역한글 (성경전서 개역한글판, 대한
   })();
 
   /* ── 시작 ───────────────────────────────── */
-  var APP_VERSION = "2026.12.14.1345";
+  var APP_VERSION = "2026.12.14.1350";
   applySettings();
 
   (function () {
