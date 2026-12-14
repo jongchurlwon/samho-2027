@@ -248,12 +248,28 @@ body[data-theme="dark"] .v .vn{color:#9a9a9a}
 .v.speaking{background:var(--seal-soft)}
 .v.target{background:var(--seal-soft)}
 .v.missing .vt{color:var(--muted);font-style:italic}
-.bible-end{margin-top:26px;padding-top:18px;border-top:1px solid var(--line);display:flex;flex-direction:column;align-items:center;gap:10px}
-.bible-end .btn-check{width:100%;max-width:320px;height:48px;font-size:15px;font-weight:600;
-  border-color:var(--seal);color:var(--seal);background:transparent}
-.bible-end .btn-check.checked{background:var(--seal);color:#fff}
-.bible-end .be-next{font-size:13px;color:var(--muted);padding:6px 12px}
-.bible-end .be-next:active{color:var(--ink)}
+.bible-end{margin-top:26px;padding-top:18px;border-top:1px solid var(--line);display:flex;flex-direction:column;align-items:center;gap:6px}
+.bible-end .be-stamp{position:relative;right:auto;top:auto;margin:4px 0 12px}
+/* 이전/다음 읽기 줄 — 참고 화면(성경 앱)처럼 좌우 끝에 크고 시원하게 */
+.be-nav{display:flex;align-items:center;justify-content:space-between;width:100%;margin:6px 0 2px}
+.be-nav button{flex:none;font-size:20px;font-weight:700;letter-spacing:-.01em;color:#2458a6;
+  padding:12px 4px;border-radius:8px;-webkit-tap-highlight-color:transparent}
+.be-nav button:active{opacity:.55}
+.be-nav button:disabled{visibility:hidden}   /* 그 방향이 없으면 자리만 남긴다 */
+body[data-theme="dark"] .be-nav button{color:#7da9f0}
+@media (prefers-color-scheme: dark){ body:not([data-theme="light"]) .be-nav button{color:#7da9f0} }
+/* 하단 메인 버튼 — 참고 화면처럼 둥근 사각 테두리 */
+.bible-end .btn-check{flex:none;width:100%;min-width:240px;max-width:300px;height:54px;border-radius:12px;
+  border:2px solid #2458a6;color:#2458a6;background:transparent;
+  font-size:18px;font-weight:700;letter-spacing:-.02em;gap:8px;margin-top:10px}
+.bible-end .btn-check:active{background:rgba(36,88,166,.09)}
+.bible-end .btn-check.checked{background:#2458a6;border-color:#2458a6;color:#fff}
+body[data-theme="dark"] .bible-end .btn-check{border-color:#7da9f0;color:#7da9f0}
+@media (prefers-color-scheme: dark){ body:not([data-theme="light"]) .bible-end .btn-check{border-color:#7da9f0;color:#7da9f0} }
+body[data-theme="dark"] .bible-end .btn-check:active{background:rgba(125,169,240,.14)}
+@media (prefers-color-scheme: dark){ body:not([data-theme="light"]) .bible-end .btn-check:active{background:rgba(125,169,240,.14)} }
+body[data-theme="dark"] .bible-end .btn-check.checked{background:#7da9f0;border-color:#7da9f0;color:#141414}
+@media (prefers-color-scheme: dark){ body:not([data-theme="light"]) .bible-end .btn-check.checked{background:#7da9f0;border-color:#7da9f0;color:#141414} }
 .page-fade{position:absolute;left:0;right:0;height:18px;pointer-events:none}
 .page-fade.top{top:0;background:linear-gradient(var(--paper),rgba(0,0,0,0))}
 .page-fade.bottom{bottom:0;background:linear-gradient(rgba(0,0,0,0),var(--paper))}
@@ -898,6 +914,44 @@ const BIBLE = {"translation":"개역한글 (성경전서 개역한글판, 대한
     $("tb-book-label").textContent = isRest(d) ? roundLabel(d.round) + " 보충일" : d.chapterLabel;
   }
 
+  /* 성경 본문 끝 버튼 문구 — 참고 화면의 큰 테두리 버튼에 맞춘 형태 */
+  var BIBLE_CHECKED_LABEL = "참 잘했어요! ✓ (취소)";
+  var BIBLE_UNCHECKED_LABEL = "참 잘했어요! 도장 찍기 ○";
+
+  /* 성경 본문 끝 도장 — 참고 화면에는 없지만 '참 잘했어요!'를 그대로 살린다 */
+  function makeBibleStamp(iso) {
+    var st = document.createElement("div");
+    st.className = "stamp on be-stamp";
+    st.innerHTML = "참<br>잘했어요!<small>" + fmtMD(iso) + "</small>";
+    return st;
+  }
+
+  function bibleStampOf(endBox) {
+    if (!endBox) return null;
+    for (var i = 0; i < endBox.children.length; i++) {
+      var c = endBox.children[i];
+      if (c.classList && c.classList.contains("be-stamp")) return c;
+    }
+    return null;
+  }
+
+  /* 도장을 바로 찍고 지운다 — 누르면 다시 그리지 않아도 화면이 바뀌게 */
+  function paintBibleStamp(endBox, read, iso) {
+    if (!endBox) return;
+    var st = bibleStampOf(endBox);
+    if (read) {
+      if (!st) {
+        st = makeBibleStamp(iso);
+        endBox.insertBefore(st, endBox.firstChild);
+      }
+      st.classList.remove("on");
+      void st.offsetWidth;
+      st.classList.add("on");
+    } else if (st) {
+      endBox.removeChild(st);
+    }
+  }
+
   function paintStamp(read, iso) {
     var st = $("stamp");
     st.hidden = !read;
@@ -926,7 +980,8 @@ const BIBLE = {"translation":"개역한글 (성경전서 개역한글판, 대한
       b2.classList.toggle("checked", !!read);
       b2.textContent = rest
         ? (read ? "묵상 완료 · 취소" : "보충·묵상 완료")
-        : (read ? "참 잘했어요! ✓ (취소)" : "읽음 도장 찍기");
+        : (read ? BIBLE_CHECKED_LABEL : BIBLE_UNCHECKED_LABEL);
+      paintBibleStamp(b2.parentNode, read, LIST[viewIdx].date);
     }
   }
 
@@ -1155,32 +1210,43 @@ const BIBLE = {"translation":"개역한글 (성경전서 개역한글판, 대한
     } else {
       var d = LIST[viewIdx], endBox = document.createElement("div");
       endBox.className = "bible-end";
-      if (isRead(d.date)) {
-        var bStamp = document.createElement("div");
-        bStamp.className = "stamp on";
-        bStamp.style.position = "relative";
-        bStamp.style.right = "auto";
-        bStamp.style.top = "auto";
-        bStamp.innerHTML = "참<br>잘했어요!<small>" + fmtMD(d.date) + "</small>";
-        endBox.appendChild(bStamp);
-      }
+      if (isRead(d.date)) endBox.appendChild(makeBibleStamp(d.date));
+
+      /* 이전/다음 읽기 — 좌우 끝, 없으면 자리만 */
+      var nav = document.createElement("div");
+      nav.className = "be-nav";
+      var pi = prevReadIdx(viewIdx), ni = nextReadIdx(viewIdx);
+      var bPrev = document.createElement("button");
+      bPrev.type = "button";
+      bPrev.className = "be-prev";
+      bPrev.textContent = "< 이전 읽기";
+      bPrev.disabled = pi < 0;
+      bPrev.addEventListener("click", function () {
+        if (pi < 0) return;
+        renderDay(pi);
+        $("page").scrollTop = 0;
+      });
+      nav.appendChild(bPrev);
+      var bNext = document.createElement("button");
+      bNext.type = "button";
+      bNext.className = "be-next";
+      bNext.textContent = "다음 읽기 >";
+      bNext.disabled = ni < 0;
+      bNext.addEventListener("click", function () {
+        if (ni < 0) return;
+        renderDay(ni);
+        $("page").scrollTop = 0;
+      });
+      nav.appendChild(bNext);
+      endBox.appendChild(nav);
+
       var bCheck = document.createElement("button");
       bCheck.type = "button";
       bCheck.className = "btn-check" + (isRead(d.date) ? " checked" : "");
       bCheck.id = "btn-check-bible";
-      bCheck.textContent = isRead(d.date) ? "참 잘했어요! ✓ (취소)" : "읽음 도장 찍기";
+      bCheck.textContent = isRead(d.date) ? BIBLE_CHECKED_LABEL : BIBLE_UNCHECKED_LABEL;
       bCheck.addEventListener("click", function () { $("btn-check").click(); });
       endBox.appendChild(bCheck);
-
-      var ni = nextReadIdx(viewIdx);
-      if (ni >= 0) {
-        var bNext = document.createElement("button");
-        bNext.type = "button";
-        bNext.className = "be-next";
-        bNext.textContent = "다음 읽기 (" + LIST[ni].chapterLabel + ") ›";
-        bNext.addEventListener("click", function () { renderDay(ni); $("page").scrollTop = 0; });
-        endBox.appendChild(bNext);
-      }
       pageInner.appendChild(endBox);
     }
   }
@@ -2021,7 +2087,7 @@ const BIBLE = {"translation":"개역한글 (성경전서 개역한글판, 대한
     checkAppUpdate();
   })();
 
-  var APP_VERSION = "2026.12.14.0905";
+  var APP_VERSION = "2026.12.14.1200";
   function checkAppUpdate() {
     try {
       if (typeof window.fetch !== "function") return;
