@@ -684,7 +684,7 @@ body.chrome-tabbar-hidden .tabbar{max-height:0;padding-bottom:0;opacity:0;border
         <p><b>삼호교회 2027 — 사복음서 1년 12독</b> 앱의 동작하는 시제품입니다. 화면과 흐름을 확인하기 위한 것이며 실제 서비스가 아닙니다.</p>
         <p>365일 = 한 달 1독씩 12독입니다. 하루 2~4장(대부분 3장)씩 달마다 마태복음 1장에서 요한복음 21장까지 89장을 읽고, 1년에 1,068장(3,779절 × 12)을 읽습니다.</p>
         <p>본문은 개역한글(대한성서공회, 1961) 사복음서 전문 3,779절입니다. 개역개정은 저작권이 있어 넣지 않았습니다.</p>
-        <p class="fine">도장과 설정은 이 기기 브라우저에만 저장됩니다. 로그인·서버·알림은 아직 없습니다. (버전 <span id="app-ver">2026.12.14.1445</span>)</p>
+        <p class="fine">도장과 설정은 이 기기 브라우저에만 저장됩니다. 로그인·서버·알림은 아직 없습니다. (버전 <span id="app-ver">2026.12.15.0646</span>)</p>
       </div>
     </div>
   </section>
@@ -1707,22 +1707,189 @@ const BIBLE = {"translation":"개역한글 (성경전서 개역한글판, 대한
   /* ── 낭독·플레이어 ───────────────────────── */
   var synth = window.speechSynthesis || null;
   var speakOK = !!(synth && window.SpeechSynthesisUtterance);
-  var sp = { mode: "idle", idx: 0, voice: null, utt: null };
+  var navi = window.navigator || {};
+  /* gen = 발화 사슬 세대. 새로 시작하거나 멈출 때 올려서, 뒤늦게 도착한 onend/onerror를 무시한다. */
+  var sp = {
+    mode: "idle", idx: 0, voice: null, utt: null, gen: 0,
+    cur: null, startedAt: 0, announcedKey: "", lastError: ""
+  };
 
+  /* 기기마다 언어 표기가 다르다 — ko-KR, ko_KR, kor-KOR, 이름에 '한국어'/'Korean' */
+  function voiceScore(v) {
+    var lang = String((v && v.lang) || "").replace(/_/g, "-").toLowerCase();
+    var name = String((v && v.name) || "").toLowerCase();
+    if (lang.indexOf("ko-kr") === 0) return 5;
+    if (lang.indexOf("ko") === 0) return 4;
+    if (lang.indexOf("kor") === 0) return 3;        /* 안드로이드 일부 기기의 kor-KOR */
+    if (name.indexOf("korean") >= 0 || name.indexOf("한국어") >= 0) return 2;
+    return 0;
+  }
   function pickVoice() {
     if (!synth || !synth.getVoices) return null;
-    var vs = synth.getVoices() || [], i;
-    for (i = 0; i < vs.length; i++) if (/^ko[-_]KR/i.test(vs[i].lang)) return vs[i];
-    for (i = 0; i < vs.length; i++) if (/^ko/i.test(vs[i].lang)) return vs[i];
-    return null;
+    var vs = null, i, s, best = null, bestScore = 0;
+    try { vs = synth.getVoices() || []; } catch (e) { vs = []; }
+    for (i = 0; i < vs.length; i++) {
+      s = voiceScore(vs[i]);
+      if (s > bestScore) { bestScore = s; best = vs[i]; }
+    }
+    /* 못 찾으면 null — u.lang="ko-KR"만 두고 엔진이 고르게 한다 */
+    return best;
+  }
+  function refreshVoice() {
+    var v = pickVoice();
+    if (v) sp.voice = v;          /* 목록이 아직 비었으면 지난 음성을 그대로 둔다 */
+    return v;
   }
   if (speakOK) {
     sp.voice = pickVoice();
+    /* 안드로이드는 첫 호출에서 getVoices()가 비어 있고 voiceschanged 뒤에 채워진다 */
     if (typeof synth.addEventListener === "function") {
-      synth.addEventListener("voiceschanged", function () { sp.voice = pickVoice(); });
+      synth.addEventListener("voiceschanged", refreshVoice);
     } else {
-      synth.onvoiceschanged = function () { sp.voice = pickVoice(); };
+      synth.onvoiceschanged = refreshVoice;
     }
+  }
+
+  /* ── 낭독 세션 유지 ────────────────────────
+     화면을 오래 만지지 않아도 낭독이 끊기지 않도록 세 겹으로 막는다.
+     ① 화면 꺼짐 방지(Wake Lock)
+     ② 무음 오디오로 미디어 세션 유지 + 잠금화면·알림바 제어(MediaSession)
+     ③ 발화가 멈춘 채 onend가 오지 않을 때를 살피는 워치독 */
+  var wakeLock = null, wakeLockPending = false;
+  function requestWakeLock() {
+    try {
+      if (!navi.wakeLock || typeof navi.wakeLock.request !== "function") return;
+      if (wakeLock || wakeLockPending) return;
+      wakeLockPending = true;
+      navi.wakeLock.request("screen").then(function (lock) {
+        wakeLockPending = false;
+        wakeLock = lock;
+        if (lock && lock.addEventListener) {
+          lock.addEventListener("release", function () { if (wakeLock === lock) wakeLock = null; });
+        }
+      }).catch(function () { wakeLockPending = false; });
+    } catch (e) { wakeLockPending = false; }
+  }
+  function releaseWakeLock() {
+    try { if (wakeLock && wakeLock.release) wakeLock.release(); } catch (e) { }
+    wakeLock = null;
+    wakeLockPending = false;
+  }
+
+  /* 1초짜리 무음 WAV를 그 자리에서 만들어 loop 재생 — 브라우저가 낭독 탭을 재우지 않게 */
+  var silentUrl = null, keepAlive = null;
+  function silentWavUrl() {
+    if (silentUrl !== null) return silentUrl;
+    silentUrl = "";
+    try {
+      if (typeof Blob === "undefined" || typeof ArrayBuffer === "undefined") return silentUrl;
+      var rate = 8000, n = rate, i;
+      var buf = new ArrayBuffer(44 + n), dv = new DataView(buf);
+      function tag(off, str) { for (var k = 0; k < str.length; k++) dv.setUint8(off + k, str.charCodeAt(k)); }
+      tag(0, "RIFF"); dv.setUint32(4, 36 + n, true); tag(8, "WAVEfmt ");
+      dv.setUint32(16, 16, true); dv.setUint16(20, 1, true); dv.setUint16(22, 1, true);
+      dv.setUint32(24, rate, true); dv.setUint32(28, rate, true);
+      dv.setUint16(32, 1, true); dv.setUint16(34, 8, true);
+      tag(36, "data"); dv.setUint32(40, n, true);
+      for (i = 0; i < n; i++) dv.setUint8(44 + i, 128);      /* 8비트 무음 = 128 */
+      var U = window.URL || window.webkitURL;
+      if (!U || !U.createObjectURL) return silentUrl;
+      silentUrl = U.createObjectURL(new Blob([buf], { type: "audio/wav" }));
+    } catch (e) { silentUrl = ""; }
+    return silentUrl;
+  }
+  function startKeepAlive() {
+    try {
+      var src = silentWavUrl();
+      if (!src) return;
+      if (!keepAlive) {
+        keepAlive = document.createElement("audio");
+        keepAlive.setAttribute("playsinline", "");
+        keepAlive.setAttribute("webkit-playsinline", "");
+        keepAlive.setAttribute("aria-hidden", "true");
+        keepAlive.loop = true;
+        keepAlive.preload = "auto";
+        keepAlive.volume = 0.001;   /* 0으로 두면 재생으로 치지 않는 브라우저가 있다 */
+        keepAlive.src = src;
+        if (document.body && document.body.appendChild) document.body.appendChild(keepAlive);
+      }
+      var p = keepAlive.play();
+      if (p && typeof p.catch === "function") p.catch(function () { });
+    } catch (e) { }
+  }
+  function stopKeepAlive() {
+    try { if (keepAlive && keepAlive.pause) keepAlive.pause(); } catch (e) { }
+  }
+
+  function bookTitleOf(v) {
+    var b = v ? BOOKS[v.book] : null;
+    return (b && b.name ? b.name : "") + " " + (v ? v.chapter : "") + "장";
+  }
+  function syncMediaSession() {
+    try {
+      var ms = navi.mediaSession;
+      if (!ms) return;
+      var v = currentVerses[sp.idx] || null;
+      if (window.MediaMetadata && v) {
+        try {
+          ms.metadata = new window.MediaMetadata({
+            title: bookTitleOf(v), artist: "삼호교회 2027", album: "사복음서 낭독"
+          });
+        } catch (e) { }
+      }
+      try {
+        ms.playbackState = sp.mode === "playing" ? "playing" : (sp.mode === "paused" ? "paused" : "none");
+      } catch (e) { }
+    } catch (e) { }
+  }
+  function setupMediaSession() {
+    try {
+      var ms = navi.mediaSession;
+      if (!ms || !ms.setActionHandler) return;
+      function on(name, fn) { try { ms.setActionHandler(name, fn); } catch (e) { } }
+      on("play", function () { if (sp.mode !== "playing") toggleSpeak(); });
+      on("pause", function () { if (sp.mode === "playing") toggleSpeak(); });
+      on("stop", function () { stopSpeaking({ quiet: true }); });
+      on("previoustrack", function () { speakAt(Math.max(0, sp.idx - 1)); });
+      on("nexttrack", function () { speakAt(Math.min(currentVerses.length - 1, sp.idx + 1)); });
+    } catch (e) { }
+  }
+  setupMediaSession();
+
+  /* 워치독 — 재생 중인데 발화가 멈춘 채 onend가 오지 않으면(Chromium 장시간 발화 멈춤)
+     현재 절을 다시 이어 읽게 한다. */
+  var wdTimer = null;
+  function startWatchdog() {
+    if (wdTimer || typeof window.setInterval !== "function") return;
+    wdTimer = window.setInterval(watchdogTick, 4000);
+  }
+  function stopWatchdog() {
+    if (wdTimer && typeof window.clearInterval === "function") window.clearInterval(wdTimer);
+    wdTimer = null;
+  }
+  function watchdogTick() {
+    if (sp.mode !== "playing") { stopWatchdog(); return; }
+    try { if (synth.paused) { synth.resume(); return; } } catch (e) { }
+    var speaking = false, pending = false;
+    try { speaking = !!synth.speaking; pending = !!synth.pending; } catch (e) { speaking = false; pending = false; }
+    if (speaking || pending) return;
+    if (!sp.utt) return;                               /* 다음 절로 넘어가는 중 */
+    if (Date.now() - sp.startedAt < 4000) return;
+    sp.utt = null;                                     /* 멈춘 발화는 버리고 지금 절을 다시 건다 */
+    speakAt(sp.idx, { viaEnd: true });
+  }
+
+  function beginSession() {
+    requestWakeLock();
+    startKeepAlive();
+    syncMediaSession();
+    startWatchdog();
+  }
+  function endSession() {
+    stopWatchdog();
+    stopKeepAlive();
+    releaseWakeLock();
+    syncMediaSession();
   }
 
   function chapterChars() {
@@ -1765,71 +1932,167 @@ const BIBLE = {"translation":"개역한글 (성경전서 개역한글판, 대한
     }
   }
 
-  function speakAt(i) {
+  /* 진행 중인 발화를 확실히 끊는다 — 사용자가 직접 멈추거나 옮길 때만 부른다.
+     이미 아무 발화도 없으면 cancel()을 부르지 않는다(안드로이드에서 군더더기 cancel()은 독이다). */
+  function cancelSpeech() {
+    var active = false, had = !!sp.utt;
+    try { active = !!(synth.speaking || synth.pending); } catch (e) { active = false; }
+    sp.gen++;                 /* 진행 중이던 사슬을 무효화 */
+    sp.utt = null;
+    sp.cur = null;
+    if (speakOK && (active || had)) {
+      try { synth.cancel(); } catch (e) { }
+    }
+  }
+
+  function voiceTip() {
+    toast("음성 낭독을 시작하지 못했어요. 기기 설정의 텍스트 음성 변환(TTS)에 한국어 음성이 있는지 확인해 주세요.");
+  }
+
+  /* 한 번에 읽을 발화 목록(장 제목 + 절)을 차례로 잇는다.
+     onend로 자연스럽게 넘어갈 때는 synth.cancel()을 절대 부르지 않는다.
+     (안드로이드 Chromium은 cancel() 직후의 speak()를 취소해 소리가 나지 않는다) */
+  function startChain(items, viaEnd) {
+    var gen = ++sp.gen;
+    var k = 0, tries = 0;
+
+    function next() {
+      if (gen !== sp.gen || sp.mode !== "playing") return;
+      if (k >= items.length) return;
+      var it = items[k];
+      var u = new window.SpeechSynthesisUtterance(it.text);
+      u.lang = "ko-KR";
+      u.rate = settings.speed;
+      u.pitch = 1;
+      if (!sp.voice) sp.voice = pickVoice();
+      if (sp.voice) u.voice = sp.voice;      /* 없으면 비워 두고 엔진이 고르게 한다 */
+      sp.utt = u;                            /* GC에 회수되지 않게 참조를 유지한다 */
+      sp.cur = it;
+      sp.startedAt = Date.now();
+
+      u.onend = function () {
+        if (gen !== sp.gen || sp.utt !== u) return;
+        sp.utt = null;
+        if (it.title) {
+          sp.announcedKey = it.title;        /* 이 장은 이미 안내했음 — 재개 때 반복하지 않는다 */
+          syncMediaSession();
+          k++;
+          next();
+          return;
+        }
+        /* 정상 종료 — 끊지 않고 다음 절로 그대로 이어 읽는다 */
+        k = items.length;
+        speakAt(it.idx + 1, { viaEnd: true });
+      };
+
+      u.onerror = function (ev) {
+        if (gen !== sp.gen) return;
+        var err = String((ev && ev.error) || "");
+        if (err === "interrupted" || err === "canceled") return;   /* 우리가 멈춘 것 */
+        sp.lastError = err;
+        sp.utt = null;
+        /* 음성·엔진이 잠깐 막힌 오류는 음성을 비우고 다시 시도한다 */
+        if ((err === "audio-busy" || err === "synthesis-failed" || err === "network" ||
+             err === "language-unavailable" || err === "voice-unavailable") && tries < 2) {
+          tries++;
+          sp.voice = null;
+          window.setTimeout(function () {
+            if (gen === sp.gen && sp.mode === "playing") next();
+          }, 350);
+          return;
+        }
+        sp.mode = "idle";
+        endSession();
+        verseEls.forEach(function (el) { el.classList.remove("speaking"); });
+        paintPlayer();
+        if (err === "not-allowed") {
+          toast("음성 재생이 막혔어요. 화면을 한 번 눌러 다시 재생해 주세요.");
+        } else {
+          voiceTip();
+        }
+      };
+
+      try { if (synth.paused) synth.resume(); } catch (e) { }
+      try {
+        synth.speak(u);
+      } catch (e) {
+        sp.lastError = "speak-throw:" + ((e && (e.message || e.name)) || "?");
+        sp.utt = null;
+        sp.mode = "idle";
+        endSession();
+        paintPlayer();
+        voiceTip();
+      }
+    }
+
+    next();
+  }
+
+  function speakAt(i, opts) {
+    opts = opts || {};
     if (!speakOK) {
-      toast("이 화면에서는 기기 음성 낭독이 지원되지 않아요. 사파리에서 HTML 파일을 열면 바로 들을 수 있어요.");
+      toast("이 화면에서는 기기 음성 낭독을 쓸 수 없어요. 크롬·사파리 같은 브라우저에서 열면 바로 들을 수 있어요.");
       return;
     }
     if (!currentVerses.length) return;
     if (i >= currentVerses.length) {
-      sp.mode = "idle";
-      sp.utt = null;
-      paintPlayer();
       /* 끝까지 들었으면 읽음 도장도 자동으로 */
+      stopSpeaking({ quiet: true });
       if (autoCompleteRead("speech")) return;
       toast("오늘 분량을 다 들었습니다");
       return;
     }
-    var text = currentVerses[i].text;
-    if (!text) { speakAt(i + 1); return; }
+    var v = currentVerses[i];
+    if (!v || !v.text) { speakAt(i + 1, { viaEnd: true }); return; }
     sp.idx = i;
     sp.mode = "playing";
-    var u = new window.SpeechSynthesisUtterance(text);
-    u.lang = "ko-KR";
-    u.rate = settings.speed;
-    u.pitch = 1;
-    if (!sp.voice) sp.voice = pickVoice();
-    if (sp.voice) u.voice = sp.voice;
-    sp.utt = u;
-    u.onend = function () {
-      if (sp.mode !== "playing" || sp.utt !== u) return;
-      speakAt(i + 1);
-    };
-    u.onerror = function (ev) {
-      if (ev && (ev.error === "interrupted" || ev.error === "canceled")) return;
-      sp.mode = "idle";
-      sp.utt = null;
-      paintPlayer();
-      toast("음성 낭독을 시작하지 못했어요 (" + (ev && ev.error ? ev.error : "기기 제한") + ")");
-    };
-    try {
-      if (synth.speaking || synth.pending) synth.cancel();
-    } catch (e) { }
-    synth.speak(u);
     highlight(i);
     paintPlayer();
+    beginSession();
+
+    var chKey = v.book + "-" + v.chapter;
+    var items = [];
+    /* 장이 바뀌는 자리(또는 처음 시작)에는 "마태복음 2장"을 먼저 읽어 준다 */
+    if (opts.announce !== false && sp.announcedKey !== chKey) {
+      items.push({ title: chKey, text: bookTitleOf(v) });
+    }
+    items.push({ idx: i, text: v.text });
+
+    var busy = false;
+    try { busy = !!(synth.speaking || synth.pending); } catch (e) { busy = false; }
+    if (opts.viaEnd || !busy) {
+      startChain(items);        /* 이어 읽기·첫 재생 — cancel 없이 바로 */
+      return;
+    }
+    /* 사용자가 직접 옮겼을 때만 끊고, 잠깐 뒤에 새로 건다 */
+    cancelSpeech();
+    var want = i, mark = sp.gen;
+    window.setTimeout(function () {
+      if (sp.mode !== "playing" || sp.idx !== want || sp.gen !== mark) return;
+      startChain(items);
+    }, 90);
   }
 
-  function stopSpeaking() {
+  function stopSpeaking(opts) {
     sp.mode = "idle";
-    sp.utt = null;
-    if (speakOK) {
-      try { synth.cancel(); } catch (e) { }
-    }
+    sp.announcedKey = "";      /* 다음에 처음부터 다시 시작하면 장 제목도 다시 읽는다 */
+    cancelSpeech();
     verseEls.forEach(function (el) { el.classList.remove("speaking"); });
+    endSession();
     paintPlayer();
   }
 
   function toggleSpeak() {
     if (isRest(LIST[viewIdx])) { toast("오늘은 보충·묵상일입니다"); return; }
     if (!speakOK) {
-      toast("이 화면에서는 기기 음성 낭독이 제한돼요. 사파리에서 index.html을 열면 바로 재생됩니다.");
+      toast("이 화면에서는 음성 낭독을 쓸 수 없어요. 크롬·사파리 같은 브라우저에서 열면 바로 들을 수 있어요.");
       return;
     }
     if (sp.mode === "playing") {
+      /* 일시정지 — 이어 들을 때 같은 장 제목을 다시 읽지 않는다(announcedKey 유지) */
       sp.mode = "paused";
-      sp.utt = null;
-      try { synth.cancel(); } catch (e) { }
+      cancelSpeech();
+      endSession();
       paintPlayer();
       return;
     }
@@ -2187,6 +2450,7 @@ const BIBLE = {"translation":"개역한글 (성경전서 개역한글판, 대한
       viewIdx = next; sp.idx = 0; pendingScroll = 0;
       reader.canceledInView = false;
       clearReadingChrome();
+      if (sp.mode !== "idle") stopSpeaking({ quiet: true });   /* 다른 날로 옮기면 낭독은 멈춘다 */
     }
     if (booted) saveLastPos(viewIdx, changed ? 0 : undefined);
     paintTopbar();
@@ -2396,7 +2660,7 @@ const BIBLE = {"translation":"개역한글 (성경전서 개역한글판, 대한
   })();
 
   /* ── 시작 ───────────────────────────────── */
-  var APP_VERSION = "2026.12.14.1445";
+  var APP_VERSION = "2026.12.15.0646";
   applySettings();
 
   (function () {
@@ -2708,6 +2972,12 @@ const BIBLE = {"translation":"개역한글 (성경전서 개역한글판, 대한
       });
     },
     updateChapterMarks: updateChapterMarks,
+    speakAt: speakAt, stopSpeak: stopSpeaking, toggleSpeak: toggleSpeak, watchdogTick: watchdogTick,
+    speech: function () {
+      return { mode: sp.mode, idx: sp.idx, announced: sp.announcedKey, gen: sp.gen,
+        error: sp.lastError, wakeLock: !!wakeLock, keeper: !!(keepAlive && !keepAlive.paused),
+        watchdog: !!wdTimer, media: !!navi.mediaSession, voice: sp.voice ? sp.voice.lang : "" };
+    },
     ytEmbedUrl: ytEmbedUrl, mountYoutube: mountYoutubeEmbed, ytSkip: ytSkip,
     ytState: function () {
       return { candIdx: ytCandIdx, id: YT_VIDEO_ID, embedded: ytEmbedded, cands: ytCands.length,
