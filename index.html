@@ -636,7 +636,7 @@ body.chrome-tabbar-hidden .tabbar{max-height:0;padding-bottom:0;opacity:0;border
         <p><b>삼호교회 2027 — 사복음서 1년 12독</b> 앱의 동작하는 시제품입니다. 화면과 흐름을 확인하기 위한 것이며 실제 서비스가 아닙니다.</p>
         <p>365일 = 한 달 1독씩 12독입니다. 하루 2~4장(대부분 3장)씩 달마다 마태복음 1장에서 요한복음 21장까지 89장을 읽고, 1년에 1,068장(3,779절 × 12)을 읽습니다.</p>
         <p>본문은 개역한글(대한성서공회, 1961) 사복음서 전문 3,779절입니다. 개역개정은 저작권이 있어 넣지 않았습니다.</p>
-        <p class="fine">도장과 설정은 이 기기 브라우저에만 저장됩니다. 로그인·서버·알림은 아직 없습니다. (버전 <span id="app-ver">2026.12.14.1400</span>)</p>
+        <p class="fine">도장과 설정은 이 기기 브라우저에만 저장됩니다. 로그인·서버·알림은 아직 없습니다. (버전 <span id="app-ver">2026.12.14.1405</span>)</p>
       </div>
     </div>
   </section>
@@ -1025,7 +1025,7 @@ const BIBLE = {"translation":"개역한글 (성경전서 개역한글판, 대한
     t.textContent = msg;
     /* 성경 탭에서 낭독 플레이어가 떠 있으면 그 위로 띄운다 */
     var pl = $("player");
-    var lift = (pl && !pl.hidden) ? 180 : 96;
+    var lift = (pl && !pl.hidden) ? 216 : 96;
     t.style.bottom = "calc(env(safe-area-inset-bottom) + " + lift + "px)";
     t.classList.add("on");
     if (toastTimer) window.clearTimeout(toastTimer);
@@ -2219,7 +2219,7 @@ const BIBLE = {"translation":"개역한글 (성경전서 개역한글판, 대한
   })();
 
   /* ── 시작 ───────────────────────────────── */
-  var APP_VERSION = "2026.12.14.1400";
+  var APP_VERSION = "2026.12.14.1405";
   applySettings();
 
   (function () {
