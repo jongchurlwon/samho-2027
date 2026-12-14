@@ -406,6 +406,17 @@ body[data-theme="dark"] .seg button.on{background:rgba(255,255,255,.06)}
 body[data-theme="dark"] .tabbar button.on{color:#8fb0e6}
 @media (prefers-color-scheme: dark){ body:not([data-theme="light"]) .tabbar button.on{color:#8fb0e6} }
 
+/* ── 읽기 몰입 ───────────────────────────────
+   말씀을 아래로 읽어 내려가면 '복음서 이해하기' 알약과 하단 탭바를 접어
+   본문이 화면을 넓게 쓴다. 위로 올리거나, 본문 끝에 닿거나, 본문을 가볍게
+   탭하면 다시 펼쳐진다. (클래스는 body에 붙인다) */
+.pills{max-height:76px;transition:max-height .26s ease,opacity .18s ease,padding .26s ease}
+body.chrome-pills-hidden .pills{max-height:0;padding-top:0;padding-bottom:0;opacity:0}
+.tabbar{max-height:120px;overflow:hidden;
+  transition:max-height .26s ease,opacity .18s ease,padding-bottom .26s ease,border-color .2s ease}
+body.chrome-tabbar-hidden .tabbar{max-height:0;padding-bottom:0;opacity:0;border-top-color:transparent}
+@media (prefers-reduced-motion: reduce){ .pills,.tabbar{transition:none} }
+
 /* ── 시트(모달) ─────────────────────────── */
 .sheet-wrap{position:absolute;inset:0;z-index:40;display:flex;flex-direction:column;justify-content:flex-end}
 .sheet-bg{position:absolute;inset:0;background:rgba(20,16,10,.42)}
@@ -625,7 +636,7 @@ body[data-theme="dark"] .tabbar button.on{color:#8fb0e6}
         <p><b>삼호교회 2027 — 사복음서 1년 12독</b> 앱의 동작하는 시제품입니다. 화면과 흐름을 확인하기 위한 것이며 실제 서비스가 아닙니다.</p>
         <p>365일 = 한 달 1독씩 12독입니다. 하루 2~4장(대부분 3장)씩 달마다 마태복음 1장에서 요한복음 21장까지 89장을 읽고, 1년에 1,068장(3,779절 × 12)을 읽습니다.</p>
         <p>본문은 개역한글(대한성서공회, 1961) 사복음서 전문 3,779절입니다. 개역개정은 저작권이 있어 넣지 않았습니다.</p>
-        <p class="fine">도장과 설정은 이 기기 브라우저에만 저장됩니다. 로그인·서버·알림은 아직 없습니다. (버전 <span id="app-ver">2026.12.14.1300</span>)</p>
+        <p class="fine">도장과 설정은 이 기기 브라우저에만 저장됩니다. 로그인·서버·알림은 아직 없습니다. (버전 <span id="app-ver">2026.12.14.1345</span>)</p>
       </div>
     </div>
   </section>
@@ -1572,6 +1583,7 @@ const BIBLE = {"translation":"개역한글 (성경전서 개역한글판, 대한
     if (el && pageBox) {
       var top = el.offsetTop - pageBox.clientHeight * 0.32;
       if (el.offsetTop < pageBox.scrollTop + 40 || el.offsetTop > pageBox.scrollTop + pageBox.clientHeight - 80) {
+        reader.ignoreUntil = Date.now() + 900;   /* 낭독 따라가는 자동 스크롤은 읽음으로 치지 않는다 */
         if (pageBox.scrollTo) pageBox.scrollTo({ top: Math.max(0, top), behavior: "smooth" });
         else pageBox.scrollTop = Math.max(0, top);
       }
@@ -1588,6 +1600,8 @@ const BIBLE = {"translation":"개역한글 (성경전서 개역한글판, 대한
       sp.mode = "idle";
       sp.utt = null;
       paintPlayer();
+      /* 끝까지 들었으면 읽음 도장도 자동으로 */
+      if (autoCompleteRead("speech")) return;
       toast("오늘 분량을 다 들었습니다");
       return;
     }
@@ -1944,7 +1958,10 @@ const BIBLE = {"translation":"개역한글 (성경전서 개역한글판, 대한
     var el = verseEls[k], pageBox = $("page");
     if (!el || !pageBox) return;
     el.classList.add("target");
+    reader.ignoreUntil = Date.now() + 900;
+    reader.userIntent = false;
     pageBox.scrollTop = Math.max(0, el.offsetTop - pageBox.clientHeight * 0.3);
+    reader.lastScroll = pageBox.scrollTop || 0;
     window.setTimeout(function () { el.classList.remove("target"); }, 2600);
   }
 
@@ -1961,12 +1978,19 @@ const BIBLE = {"translation":"개역한글 (성경전서 개역한글판, 대한
     $("toolbar").hidden = name !== "bible";
     if (name === "challenge") renderChallenge();
     if (name !== "bible") { stopSpeaking(); }
+    /* 다른 탭으로 옮겨 갈 때는 숨겼던 이해하기·하단바를 반드시 되돌린다 */
+    clearReadingChrome();
+    resetReaderPosition();
     ytPlayerCommand(name === "home" ? "playVideo" : "pauseVideo");
     if (name === "bible") {
       paintPlayer();
       if (pendingScroll > 0 && $("page")) {
         var s = pendingScroll; pendingScroll = 0;
-        window.requestAnimationFrame(function () { $("page").scrollTop = s; });
+        reader.ignoreUntil = Date.now() + 800;
+        window.requestAnimationFrame(function () {
+          $("page").scrollTop = s;
+          reader.lastScroll = $("page").scrollTop || 0;
+        });
       }
     }
   }
@@ -1983,12 +2007,17 @@ const BIBLE = {"translation":"개역한글 (성경전서 개역한글판, 대한
   function renderDay(idx) {
     var next = Math.max(0, Math.min(DAYS - 1, idx));
     var changed = next !== viewIdx;
-    if (changed) { viewIdx = next; sp.idx = 0; pendingScroll = 0; }
+    if (changed) {
+      viewIdx = next; sp.idx = 0; pendingScroll = 0;
+      reader.canceledInView = false;
+      clearReadingChrome();
+    }
     if (booted) saveLastPos(viewIdx, changed ? 0 : undefined);
     paintTopbar();
     renderHome();
     renderBible();
     if (tabId === "challenge") renderChallenge();
+    resetReaderPosition();
   }
 
   function refresh() { renderDay(viewIdx); }
@@ -2022,6 +2051,8 @@ const BIBLE = {"translation":"개역한글 (성경전서 개역한글판, 대한
   $("btn-check").addEventListener("click", function () {
     var d = LIST[viewIdx], iso = d.date, next = !isRead(iso);
     if (!setRead(iso, next)) { toast("이 브라우저에서는 저장할 수 없습니다"); return; }
+    /* 직접 취소한 날은 이 화면을 떠나기 전까지 자동으로 다시 찍지 않는다 */
+    reader.canceledInView = !next;
     paintCheckButton(next, isRest(d));
     paintStamp(next, iso);
     renderHome();
@@ -2066,19 +2097,105 @@ const BIBLE = {"translation":"개역한글 (성경전서 개역한글판, 대한
     b.addEventListener("click", function () { settings.speed = Number(b.getAttribute("data-speed")); saveSettings(); applySettings(); paintPlayer(); });
   });
 
+  /* ── 읽기 몰입: 이해하기·하단바 숨김 + 다 읽으면 자동 도장 ── */
+  var reader = {
+    pillsHidden: false, tabbarHidden: false,
+    lastScroll: 0,
+    userIntent: false,      /* 사용자가 실제로 손으로 스크롤했는가 (프로그램 스크롤과 구분) */
+    ignoreUntil: 0,         /* 자동 스크롤 직후의 scroll 이벤트는 무시 */
+    canceledInView: false   /* 이 화면에서 도장을 직접 취소했는가 */
+  };
+
+  function setPillsHidden(hide) {
+    reader.pillsHidden = !!hide;
+    try { document.body.classList.toggle("chrome-pills-hidden", !!hide); } catch (e) { }
+  }
+  function setTabbarHidden(hide) {
+    reader.tabbarHidden = !!hide;
+    try { document.body.classList.toggle("chrome-tabbar-hidden", !!hide); } catch (e) { }
+  }
+  function clearReadingChrome() { setPillsHidden(false); setTabbarHidden(false); }
+  function resetReaderPosition() {
+    var box = $("page");
+    reader.userIntent = false;
+    reader.ignoreUntil = 0;
+    reader.lastScroll = (box && box.scrollTop) || 0;
+  }
+
+  /* 본문을 끝까지 읽었으면 읽음 도장을 자동으로 찍는다 */
+  function autoCompleteRead(source) {
+    var d = LIST[viewIdx];
+    if (!d || tabId !== "bible") return false;
+    if (isRest(d) || !currentVerses.length) return false;
+    if (reader.canceledInView) return false;
+    if (isRead(d.date)) return false;
+    if (!setRead(d.date, true)) return false;
+    paintCheckButton(true, false);
+    paintStamp(true, d.date);
+    renderHome();
+    if (tabId === "challenge") renderChallenge();
+    toast(source === "speech" ? "말씀을 다 들어 읽음 도장이 자동으로 찍혔어요" : "말씀을 다 읽어 읽음 도장이 자동으로 찍혔어요");
+    return true;
+  }
+
+  function handleBibleScroll(userStarted) {
+    var box = $("page");
+    if (!box) return;
+    var st = box.scrollTop || 0;
+    var h = box.clientHeight || 0;
+    var sh = box.scrollHeight || 0;
+    var delta = st - reader.lastScroll;
+    reader.lastScroll = st;
+    if (userStarted) reader.userIntent = true;
+    if (tabId !== "bible") return;
+    if (reader.ignoreUntil && Date.now() < reader.ignoreUntil) return;
+    if (!reader.userIntent) return;          /* 복원·점프한 스크롤은 읽은 것으로 치지 않는다 */
+    var d = LIST[viewIdx];
+    if (!d || isRest(d)) { clearReadingChrome(); return; }
+
+    var atEnd = sh > h && (st + h) >= sh - 70;
+    if (atEnd) {
+      setTabbarHidden(false);                 /* 다 읽었으니 다시 나가고 도장도 누를 수 있게 */
+      autoCompleteRead("scroll");
+      return;
+    }
+    if (st <= 24) { clearReadingChrome(); return; }
+    if (delta < -10) { setTabbarHidden(false); return; }
+    if (st > 40 && delta > 2) { setTabbarHidden(true); setPillsHidden(true); }
+  }
+
   var scrollTimer = null;
-  if ($("page")) {
-    $("page").addEventListener("scroll", function () {
+  (function wireReader() {
+    var box = $("page");
+    if (!box) return;
+    /* 손으로 스크롤하기 시작했다는 표시 — 기기별 이벤트가 달라 몇 가지를 함께 듣는다 */
+    ["touchstart", "touchmove", "pointerdown", "wheel", "keydown"].forEach(function (t) {
+      box.addEventListener(t, function () { reader.userIntent = true; }, { passive: true });
+    });
+    box.addEventListener("scroll", function () {
+      handleBibleScroll(false);
       if (!booted || tabId !== "bible") return;
       if (scrollTimer) window.clearTimeout(scrollTimer);
       scrollTimer = window.setTimeout(function () {
         saveLastPos(viewIdx, $("page").scrollTop);
       }, 220);
     }, { passive: true });
-  }
+    /* 본문을 가볍게 탭하면 하단바가 돌아온다 (버튼·링크, 글자 선택은 제외) */
+    box.addEventListener("click", function (e) {
+      if (!reader.pillsHidden && !reader.tabbarHidden) return;
+      var t = e && e.target;
+      if (t && t.closest && (t.closest("button") || t.closest("a") || t.closest("input"))) return;
+      try {
+        var sel = window.getSelection && window.getSelection();
+        if (sel && String(sel).length > 0) return;
+      } catch (err) { }
+      setTabbarHidden(false);
+      if ((box.scrollTop || 0) <= 24) setPillsHidden(false);
+    });
+  })();
 
   /* ── 시작 ───────────────────────────────── */
-  var APP_VERSION = "2026.12.14.1300";
+  var APP_VERSION = "2026.12.14.1345";
   applySettings();
 
   (function () {
@@ -2377,6 +2494,11 @@ const BIBLE = {"translation":"개역한글 (성경전서 개역한글판, 대한
     renderChallenge: renderChallenge, showTab: showTab, gotoChapter: gotoChapter, goToday: goToday,
     openIntro: openIntro, openJump: openJump, openSearch: openSearch, openSpeed: openSpeed,
     settings: settings, isRead: isRead, setRead: setRead, nextLine: nextLine,
+    reader: function () {
+      return { pills: reader.pillsHidden, tabbar: reader.tabbarHidden,
+        canceled: reader.canceledInView, intent: reader.userIntent };
+    },
+    readScroll: handleBibleScroll, autoRead: autoCompleteRead, clearChrome: clearReadingChrome,
     ytEmbedUrl: ytEmbedUrl, mountYoutube: mountYoutubeEmbed, ytSkip: ytSkip,
     ytState: function () {
       return { candIdx: ytCandIdx, id: YT_VIDEO_ID, embedded: ytEmbedded, cands: ytCands.length,
