@@ -241,9 +241,49 @@ body[data-theme="dark"] #view-bible{background:#141414;color:#ececec}
 .page-inner{min-height:100%}
 /* 장 제목 — 여러 장을 이어 읽을 때 장이 바뀌는 지점이 한눈에 들어오게 */
 .ch{font-size:20px;letter-spacing:-.02em;color:#2458a6;font-weight:700;text-align:center;
-  margin:26px 0 14px;padding:10px 14px;border-radius:10px;border-bottom:0;
+  margin:26px 0 14px;padding:10px 44px;border-radius:10px;border-bottom:0;position:relative;
   background:rgba(36,88,166,.08)}
 .page-inner > .ch:first-child{margin-top:6px}
+/* 장 제목 오른쪽 체크 — 아직인 장은 점선 원, 지나간 장은 초록으로 채워진다 */
+.ch .ch-chk{position:absolute;right:12px;top:50%;margin-top:-11px;width:22px;height:22px;border-radius:50%;
+  display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;line-height:1;
+  border:1.5px dashed #b9c6da;color:#b9c6da;background:transparent;
+  transition:background-color .25s ease,color .25s ease,border-color .25s ease,box-shadow .25s ease}
+.ch.passed .ch-chk{border-style:solid;border-color:#12855a;background:#12855a;color:#fff;
+  box-shadow:0 0 0 3px rgba(18,133,90,.13)}
+.ch.passed:not(.static) .ch-chk{animation:chk-pop .42s cubic-bezier(.2,.9,.3,1.5)}
+/* 장 경계 — 한 장을 다 읽고 다음 장으로 넘어가는 자리에 놓이는 완료 표시 */
+.ch-done{display:flex;align-items:center;gap:8px;margin:22px 0 0;color:#aeb8c6}
+.ch-done .cd-line{flex:1;height:1px;background:repeating-linear-gradient(90deg,currentColor 0 4px,transparent 4px 9px);opacity:.6}
+.ch-done .cd-badge{flex:none;display:inline-flex;align-items:center;gap:6px;padding:4px 12px 4px 5px;
+  border-radius:999px;border:1px dashed currentColor;font-size:12px;font-weight:600;letter-spacing:-.01em;
+  white-space:nowrap;transition:background-color .25s ease,border-color .25s ease,color .25s ease}
+.ch-done .cd-mark{flex:none;display:inline-flex;align-items:center;justify-content:center;
+  width:19px;height:19px;border-radius:50%;border:1.5px dashed currentColor;
+  font-size:11px;font-weight:800;line-height:1;transition:background-color .25s ease,color .25s ease}
+.ch-done + .ch{margin-top:12px}
+.ch-done.passed{color:#12855a}
+.ch-done.passed .cd-line{background:currentColor;opacity:.45}
+.ch-done.passed .cd-badge{border-style:solid;background:rgba(18,133,90,.09);font-weight:700}
+.ch-done.passed .cd-mark{border-style:solid;background:#12855a;border-color:#12855a;color:#fff;
+  box-shadow:0 0 0 3px rgba(18,133,90,.14)}
+.ch-done.passed:not(.static) .cd-mark{animation:chk-pop .42s cubic-bezier(.2,.9,.3,1.5)}
+@keyframes chk-pop{0%{transform:scale(.35);opacity:.25}55%{transform:scale(1.22);opacity:1}100%{transform:scale(1)}}
+@media (prefers-reduced-motion: reduce){ .ch-done.passed .cd-mark,.ch.passed .ch-chk{animation:none} }
+body[data-theme="dark"] .ch .ch-chk{border-color:#4b5464;color:#4b5464}
+body[data-theme="dark"] .ch.passed .ch-chk{border-color:#57d39c;background:#57d39c;color:#0c1a13;box-shadow:0 0 0 3px rgba(87,211,156,.16)}
+body[data-theme="dark"] .ch-done{color:#5f6b7d}
+body[data-theme="dark"] .ch-done.passed{color:#57d39c}
+body[data-theme="dark"] .ch-done.passed .cd-badge{background:rgba(87,211,156,.12);color:#8ee7bf}
+body[data-theme="dark"] .ch-done.passed .cd-mark{background:#57d39c;border-color:#57d39c;color:#0c1a13;box-shadow:0 0 0 3px rgba(87,211,156,.16)}
+@media (prefers-color-scheme: dark){
+  body:not([data-theme="light"]) .ch .ch-chk{border-color:#4b5464;color:#4b5464}
+  body:not([data-theme="light"]) .ch.passed .ch-chk{border-color:#57d39c;background:#57d39c;color:#0c1a13;box-shadow:0 0 0 3px rgba(87,211,156,.16)}
+  body:not([data-theme="light"]) .ch-done{color:#5f6b7d}
+  body:not([data-theme="light"]) .ch-done.passed{color:#57d39c}
+  body:not([data-theme="light"]) .ch-done.passed .cd-badge{background:rgba(87,211,156,.12);color:#8ee7bf}
+  body:not([data-theme="light"]) .ch-done.passed .cd-mark{background:#57d39c;border-color:#57d39c;color:#0c1a13;box-shadow:0 0 0 3px rgba(87,211,156,.16)}
+}
 body[data-theme="dark"] .ch{color:#7da9f0;background:rgba(125,169,240,.14)}
 @media (prefers-color-scheme: dark){ body:not([data-theme="light"]) .ch{color:#7da9f0;background:rgba(125,169,240,.14)} }
 .verse-list{display:flex;flex-direction:column;gap:7px}
@@ -289,6 +329,14 @@ body[data-theme="dark"] .bible-end .btn-check:active{background:rgba(125,169,240
 @media (prefers-color-scheme: dark){ body:not([data-theme="light"]) .bible-end .btn-check:active{background:rgba(125,169,240,.14)} }
 body[data-theme="dark"] .bible-end .btn-check.checked{background:#7da9f0;border-color:#7da9f0;color:#141414}
 @media (prefers-color-scheme: dark){ body:not([data-theme="light"]) .bible-end .btn-check.checked{background:#7da9f0;border-color:#7da9f0;color:#141414} }
+/* 하단 버튼 안의 체크 — 완료하면 동그란 체크 배지로 한눈에 띄게 */
+.btn-check .chk-mark{flex:none;display:inline-flex;align-items:center;justify-content:center;
+  width:22px;height:22px;border-radius:50%;font-size:12px;font-weight:800;line-height:1;
+  border:1.5px solid currentColor}
+.bible-end .btn-check.checked .chk-mark{background:#fff;color:#2458a6;border-color:#fff;
+  box-shadow:0 0 0 2px rgba(255,255,255,.3)}
+body[data-theme="dark"] .bible-end .btn-check.checked .chk-mark{background:#141414;color:#7da9f0;border-color:#141414;box-shadow:none}
+@media (prefers-color-scheme: dark){ body:not([data-theme="light"]) .bible-end .btn-check.checked .chk-mark{background:#141414;color:#7da9f0;border-color:#141414;box-shadow:none} }
 .page-fade{position:absolute;left:0;right:0;height:18px;pointer-events:none}
 .page-fade.top{top:0;background:linear-gradient(var(--paper),rgba(0,0,0,0))}
 .page-fade.bottom{bottom:0;background:linear-gradient(rgba(0,0,0,0),var(--paper))}
@@ -636,7 +684,7 @@ body.chrome-tabbar-hidden .tabbar{max-height:0;padding-bottom:0;opacity:0;border
         <p><b>삼호교회 2027 — 사복음서 1년 12독</b> 앱의 동작하는 시제품입니다. 화면과 흐름을 확인하기 위한 것이며 실제 서비스가 아닙니다.</p>
         <p>365일 = 한 달 1독씩 12독입니다. 하루 2~4장(대부분 3장)씩 달마다 마태복음 1장에서 요한복음 21장까지 89장을 읽고, 1년에 1,068장(3,779절 × 12)을 읽습니다.</p>
         <p>본문은 개역한글(대한성서공회, 1961) 사복음서 전문 3,779절입니다. 개역개정은 저작권이 있어 넣지 않았습니다.</p>
-        <p class="fine">도장과 설정은 이 기기 브라우저에만 저장됩니다. 로그인·서버·알림은 아직 없습니다. (버전 <span id="app-ver">2026.12.14.1420</span>)</p>
+        <p class="fine">도장과 설정은 이 기기 브라우저에만 저장됩니다. 로그인·서버·알림은 아직 없습니다. (버전 <span id="app-ver">2026.12.14.1445</span>)</p>
       </div>
     </div>
   </section>
@@ -934,6 +982,7 @@ const BIBLE = {"translation":"개역한글 (성경전서 개역한글판, 대한
   var tabId = "home";
   var currentVerses = [];
   var verseEls = [];
+  var chMarks = [];      /* 지금 본문의 장 완료 체크 — 장 제목(.ch)과 장 경계(.ch-done) 한 쌍 */
 
   /* ── 공통: 머리글·플레이어 ───────────────── */
   function paintTopbar() {
@@ -944,6 +993,14 @@ const BIBLE = {"translation":"개역한글 (성경전서 개역한글판, 대한
   /* 성경 본문 끝 버튼 문구 — 참고 화면의 큰 테두리 버튼에 맞춘 형태 */
   var BIBLE_CHECKED_LABEL = "참 잘했어요! ✓ (취소)";
   var BIBLE_UNCHECKED_LABEL = "참 잘했어요! 도장 찍기 ○";
+
+  /* 본문 끝 버튼 문구 — 완료한 날은 체크를 동그란 배지로 감싸 한눈에 띄게 */
+  function setBibleCheckText(btn, read, rest) {
+    if (!btn) return;
+    if (rest) { btn.textContent = read ? "묵상 완료 · 취소" : "보충·묵상 완료"; return; }
+    if (read) btn.innerHTML = '참 잘했어요! <span class="chk-mark">✓</span> (취소)';
+    else btn.textContent = BIBLE_UNCHECKED_LABEL;
+  }
 
   /* 성경 본문 끝 도장 — 참고 화면에는 없지만 '참 잘했어요!'를 그대로 살린다 */
   function makeBibleStamp(iso) {
@@ -1012,9 +1069,7 @@ const BIBLE = {"translation":"개역한글 (성경전서 개역한글판, 대한
     if (b2) {
       // 성경 본문 끝 버튼은 폭이 넓어 긴 문구를 그대로 쓴다.
       b2.classList.toggle("checked", !!read);
-      b2.textContent = rest
-        ? (read ? "묵상 완료 · 취소" : "보충·묵상 완료")
-        : (read ? BIBLE_CHECKED_LABEL : BIBLE_UNCHECKED_LABEL);
+      setBibleCheckText(b2, !!read, !!rest);
       paintBibleStamp(b2.parentNode, read, LIST[viewIdx].date);
     }
   }
@@ -1209,18 +1264,102 @@ const BIBLE = {"translation":"개역한글 (성경전서 개역한글판, 대한
     paintPlayer();
   }
 
+  /* ── 장 완료 체크 ─────────────────────────
+     한 장을 다 읽고 다음 장으로 넘어가는 자리를 표시한다.
+     아직 지나지 않은 장은 점선 대기, 스크롤로 장 끝을 지나거나 그날을 다 읽으면
+     초록으로 채운 체크 배지(.passed)로 바뀌며 한 번 톡 튄다. */
+  function setChapterPassed(m, on, animate) {
+    if (!m) return;
+    var want = !!on;
+    m.passed = want;
+    if (m.titleEl) {
+      m.titleEl.classList.toggle("passed", want);
+      if (want && animate === false) m.titleEl.classList.add("static");
+    }
+    if (m.endEl) {
+      m.endEl.classList.toggle("passed", want);
+      if (want && animate === false) m.endEl.classList.add("static");
+    }
+  }
+
+  function paintChapterMarks() {
+    var d = LIST[viewIdx];
+    var read = !!d && !isRest(d) && isRead(d.date);
+    for (var i = 0; i < chMarks.length; i++) {
+      if (read) setChapterPassed(chMarks[i], true, false);   /* 이미 읽은 날은 처음부터 채워 둔다 */
+      else setChapterPassed(chMarks[i], false);
+    }
+  }
+
+  function markAllChaptersPassed(animate) {
+    for (var i = 0; i < chMarks.length; i++) setChapterPassed(chMarks[i], true, animate);
+  }
+
+  /* 스크롤 위치로 장 완료 체크를 갱신 — 장 끝이 읽는 화면 안으로 들어오면 그 장은 지나간 것 */
+  function updateChapterMarks() {
+    if (!chMarks.length || tabId !== "bible") return;
+    var box = $("page");
+    if (!box || !box.getBoundingClientRect) return;
+    var pr = box.getBoundingClientRect();
+    var vh = box.clientHeight || pr.height || 0;
+    if (!vh) return;
+    var limit = pr.top + vh - 90;
+    for (var i = 0; i < chMarks.length; i++) {
+      var m = chMarks[i];
+      if (m.passed || !m.endEl || !m.endEl.getBoundingClientRect) continue;
+      if (m.endEl.getBoundingClientRect().top <= limit) setChapterPassed(m, true);
+    }
+  }
+
   function renderText(verses) {
     var pageInner = $("page-inner");
     pageInner.innerHTML = "";
     verseEls = [];
+    chMarks = [];
     var curBook = -1, curCh = -1, listEl = null;
+
+    function chDoneBox(bookName, chapter) {
+      var box = document.createElement("div");
+      box.className = "ch-done";
+      box.setAttribute("aria-label", bookName + " " + chapter + "장 완료");
+      var l1 = document.createElement("span");
+      l1.className = "cd-line";
+      var badge = document.createElement("span");
+      badge.className = "cd-badge";
+      var chip = document.createElement("span");
+      chip.className = "cd-mark";
+      chip.textContent = "✓";
+      var tx = document.createElement("span");
+      tx.className = "cd-txt";
+      tx.textContent = bookName + " " + chapter + "장 완료";
+      badge.appendChild(chip);
+      badge.appendChild(tx);
+      var l2 = document.createElement("span");
+      l2.className = "cd-line";
+      box.appendChild(l1);
+      box.appendChild(badge);
+      box.appendChild(l2);
+      return box;
+    }
 
     verses.forEach(function (x) {
       if (x.book !== curBook || x.chapter !== curCh) {
+        /* 앞 장이 끝나고 다음 장으로 넘어가는 자리 — 앞 장 완료 표시 */
+        if (curCh !== -1 && chMarks.length) {
+          var prev = chMarks[chMarks.length - 1];
+          prev.endEl = chDoneBox(BOOKS[curBook].name, curCh);
+          pageInner.appendChild(prev.endEl);
+        }
         var h = document.createElement("h2");
         h.className = "ch";
         h.textContent = BOOKS[x.book].name + " " + x.chapter + "장";
+        var chk = document.createElement("span");
+        chk.className = "ch-chk";
+        chk.textContent = "✓";
+        chk.setAttribute("aria-hidden", "true");
+        h.appendChild(chk);
         pageInner.appendChild(h);
+        chMarks.push({ key: x.book + "-" + x.chapter, titleEl: h, endEl: null, passed: false });
         listEl = document.createElement("div");
         listEl.className = "verse-list";
         pageInner.appendChild(listEl);
@@ -1297,11 +1436,14 @@ const BIBLE = {"translation":"개역한글 (성경전서 개역한글판, 대한
       bCheck.type = "button";
       bCheck.className = "btn-check" + (isRead(d.date) ? " checked" : "");
       bCheck.id = "btn-check-bible";
-      bCheck.textContent = isRead(d.date) ? BIBLE_CHECKED_LABEL : BIBLE_UNCHECKED_LABEL;
+      setBibleCheckText(bCheck, isRead(d.date), false);
       bCheck.addEventListener("click", function () { $("btn-check").click(); });
       endBox.appendChild(bCheck);
       pageInner.appendChild(endBox);
+      /* 마지막 장의 끝 = 본문 끝 상자 — 그 장도 지나가면 체크가 채워진다 */
+      if (chMarks.length) chMarks[chMarks.length - 1].endEl = endBox;
     }
+    paintChapterMarks();
   }
 
   function renderRest(day) {
@@ -2018,6 +2160,7 @@ const BIBLE = {"translation":"개역한글 (성경전서 개역한글판, 대한
         window.requestAnimationFrame(function () {
           $("page").scrollTop = s;
           reader.lastScroll = $("page").scrollTop || 0;
+          updateChapterMarks();
         });
       }
     }
@@ -2084,6 +2227,7 @@ const BIBLE = {"translation":"개역한글 (성경전서 개역한글판, 대한
     paintCheckButton(next, isRest(d));
     paintStamp(next, iso);
     renderHome();
+    if (next && !isRest(d)) markAllChaptersPassed();
     if (tabId === "challenge") renderChallenge();
     toast(next ? fmtLong(iso) + (isRest(d) ? " 묵상일을 체크했습니다" : " 참 잘했어요! 도장을 찍었습니다") : "도장을 지웠습니다");
     if (next && !isRest(d)) {
@@ -2158,6 +2302,7 @@ const BIBLE = {"translation":"개역한글 (성경전서 개역한글판, 대한
     if (reader.canceledInView) return false;
     if (isRead(d.date)) return false;
     if (!setRead(d.date, true)) return false;
+    markAllChaptersPassed();
     paintCheckButton(true, false);
     paintStamp(true, d.date);
     renderHome();
@@ -2222,6 +2367,7 @@ const BIBLE = {"translation":"개역한글 (성경전서 개역한글판, 대한
       box.addEventListener(t, function () { reader.userIntent = true; }, { passive: true });
     });
     box.addEventListener("scroll", function () {
+      updateChapterMarks();
       handleBibleScroll(false);
       if (!booted || tabId !== "bible") return;
       if (scrollTimer) window.clearTimeout(scrollTimer);
@@ -2244,7 +2390,7 @@ const BIBLE = {"translation":"개역한글 (성경전서 개역한글판, 대한
   })();
 
   /* ── 시작 ───────────────────────────────── */
-  var APP_VERSION = "2026.12.14.1420";
+  var APP_VERSION = "2026.12.14.1445";
   applySettings();
 
   (function () {
@@ -2548,6 +2694,14 @@ const BIBLE = {"translation":"개역한글 (성경전서 개역한글판, 대한
         canceled: reader.canceledInView, intent: reader.userIntent };
     },
     readScroll: handleBibleScroll, autoRead: autoCompleteRead, clearChrome: clearReadingChrome,
+    chapterMarks: function () {
+      return chMarks.map(function (m) {
+        return { key: m.key, passed: m.passed,
+          titlePassed: !!m.titleEl && m.titleEl.classList.contains("passed"),
+          endPassed: !!m.endEl && m.endEl.classList.contains("passed") };
+      });
+    },
+    updateChapterMarks: updateChapterMarks,
     ytEmbedUrl: ytEmbedUrl, mountYoutube: mountYoutubeEmbed, ytSkip: ytSkip,
     ytState: function () {
       return { candIdx: ytCandIdx, id: YT_VIDEO_ID, embedded: ytEmbedded, cands: ytCands.length,
