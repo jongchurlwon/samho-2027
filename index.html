@@ -234,10 +234,13 @@ body[data-theme="dark"] #view-bible{background:#141414;color:#ececec}
 .page{position:relative;flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;
   padding:10px 20px 34px}
 .page-inner{min-height:100%}
-.ch{font-size:17px;letter-spacing:-.01em;color:#2b5da8;font-weight:500;text-align:center;
-  margin:8px 0 20px;padding-bottom:0;border-bottom:0}
-body[data-theme="dark"] .ch{color:#7da9f0}
-@media (prefers-color-scheme: dark){ body:not([data-theme="light"]) .ch{color:#7da9f0} }
+/* 장 제목 — 여러 장을 이어 읽을 때 장이 바뀌는 지점이 한눈에 들어오게 */
+.ch{font-size:20px;letter-spacing:-.02em;color:#2458a6;font-weight:700;text-align:center;
+  margin:26px 0 14px;padding:10px 14px;border-radius:10px;border-bottom:0;
+  background:rgba(36,88,166,.08)}
+.page-inner > .ch:first-child{margin-top:6px}
+body[data-theme="dark"] .ch{color:#7da9f0;background:rgba(125,169,240,.14)}
+@media (prefers-color-scheme: dark){ body:not([data-theme="light"]) .ch{color:#7da9f0;background:rgba(125,169,240,.14)} }
 .verse-list{display:flex;flex-direction:column;gap:7px}
 .v{display:flex;align-items:flex-start;gap:9px;font-size:var(--body-size);line-height:1.45;letter-spacing:-.01em;
   transition:background-color .3s ease;padding:1px 4px;margin:0 -4px;border-radius:6px}
@@ -249,6 +252,17 @@ body[data-theme="dark"] .v .vn{color:#9a9a9a}
 .v.target{background:var(--seal-soft)}
 .v.missing .vt{color:var(--muted);font-style:italic}
 .bible-end{margin-top:26px;padding-top:18px;border-top:1px solid var(--line);display:flex;flex-direction:column;align-items:center;gap:6px}
+/* 본문 끝 맨 위 — 지금 읽은 장 범위 (참 잘했어요! 도장 위) */
+.be-range{display:inline-flex;align-items:baseline;gap:7px;margin:0 0 6px;padding:7px 15px;
+  border-radius:999px;background:rgba(36,88,166,.08);color:#1f4c8c;
+  font-size:16px;font-weight:700;letter-spacing:-.01em;text-align:center;white-space:nowrap}
+.be-range .br-cnt{font-size:12.5px;font-weight:600;color:#3f6ba8;letter-spacing:0}
+body[data-theme="dark"] .be-range{background:rgba(125,169,240,.16);color:#9dc0f5}
+body[data-theme="dark"] .be-range .br-cnt{color:#7da9f0}
+@media (prefers-color-scheme: dark){
+  body:not([data-theme="light"]) .be-range{background:rgba(125,169,240,.16);color:#9dc0f5}
+  body:not([data-theme="light"]) .be-range .br-cnt{color:#7da9f0}
+}
 .bible-end .be-stamp{position:relative;right:auto;top:auto;margin:4px 0 12px}
 /* 이전/다음 읽기 줄 — 참고 화면(성경 앱)처럼 좌우 끝에 크고 시원하게 */
 .be-nav{display:flex;align-items:center;justify-content:space-between;width:100%;margin:6px 0 2px}
@@ -609,7 +623,7 @@ body[data-theme="dark"] .tabbar button.on{color:#8fb0e6}
         <p><b>삼호교회 2027 — 사복음서 1년 12독</b> 앱의 동작하는 시제품입니다. 화면과 흐름을 확인하기 위한 것이며 실제 서비스가 아닙니다.</p>
         <p>365일 = 한 달 1독씩 12독입니다. 하루 2~4장(대부분 3장)씩 달마다 마태복음 1장에서 요한복음 21장까지 89장을 읽고, 1년에 1,068장(3,779절 × 12)을 읽습니다.</p>
         <p>본문은 개역한글(대한성서공회, 1961) 사복음서 전문 3,779절입니다. 개역개정은 저작권이 있어 넣지 않았습니다.</p>
-        <p class="fine">도장과 설정은 이 기기 브라우저에만 저장됩니다. 로그인·서버·알림은 아직 없습니다. (버전 <span id="app-ver">2026.12.14.1230</span>)</p>
+        <p class="fine">도장과 설정은 이 기기 브라우저에만 저장됩니다. 로그인·서버·알림은 아직 없습니다. (버전 <span id="app-ver">2026.12.14.1245</span>)</p>
       </div>
     </div>
   </section>
@@ -1210,6 +1224,21 @@ const BIBLE = {"translation":"개역한글 (성경전서 개역한글판, 대한
     } else {
       var d = LIST[viewIdx], endBox = document.createElement("div");
       endBox.className = "bible-end";
+
+      /* 맨 위 — 지금 읽은 장 범위 (마태복음 1~3장 · 65절) */
+      var range = document.createElement("div");
+      range.className = "be-range";
+      range.setAttribute("aria-label", "지금 읽은 곳 " + d.chapterLabel + " " + d.verses + "절");
+      var rLabel = document.createElement("span");
+      rLabel.className = "br-label";
+      rLabel.textContent = d.chapterLabel;
+      var rCount = document.createElement("span");
+      rCount.className = "br-cnt";
+      rCount.textContent = d.verses + "절";
+      range.appendChild(rLabel);
+      range.appendChild(rCount);
+      endBox.appendChild(range);
+
       if (isRead(d.date)) endBox.appendChild(makeBibleStamp(d.date));
 
       /* 이전/다음 읽기 — 좌우 끝, 없으면 자리만 */
@@ -2047,7 +2076,7 @@ const BIBLE = {"translation":"개역한글 (성경전서 개역한글판, 대한
   }
 
   /* ── 시작 ───────────────────────────────── */
-  var APP_VERSION = "2026.12.14.1230";
+  var APP_VERSION = "2026.12.14.1245";
   applySettings();
 
   (function () {
