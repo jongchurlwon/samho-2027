@@ -593,7 +593,7 @@ body[data-theme="dark"] .tabbar button.on{color:#8fb0e6}
         <p><b>삼호교회 2027 — 사복음서 1년 12독</b> 앱의 동작하는 시제품입니다. 화면과 흐름을 확인하기 위한 것이며 실제 서비스가 아닙니다.</p>
         <p>365일 = 한 달 1독씩 12독입니다. 하루 2~4장(대부분 3장)씩 달마다 마태복음 1장에서 요한복음 21장까지 89장을 읽고, 1년에 1,068장(3,779절 × 12)을 읽습니다.</p>
         <p>본문은 개역한글(대한성서공회, 1961) 사복음서 전문 3,779절입니다. 개역개정은 저작권이 있어 넣지 않았습니다.</p>
-        <p class="fine">도장과 설정은 이 기기 브라우저에만 저장됩니다. 로그인·서버·알림은 아직 없습니다. (버전 2026.12.14.0855)</p>
+        <p class="fine">도장과 설정은 이 기기 브라우저에만 저장됩니다. 로그인·서버·알림은 아직 없습니다. (버전 2026.12.14.0905)</p>
       </div>
     </div>
   </section>
@@ -2021,7 +2021,7 @@ const BIBLE = {"translation":"개역한글 (성경전서 개역한글판, 대한
     checkAppUpdate();
   })();
 
-  var APP_VERSION = "2026.12.14.0855";
+  var APP_VERSION = "2026.12.14.0905";
   function checkAppUpdate() {
     try {
       if (typeof window.fetch !== "function") return;
@@ -2149,6 +2149,8 @@ const BIBLE = {"translation":"개역한글 (성경전서 개역한글판, 대한
     ytFrameEl = f;
     f.src = ytEmbedUrl(id);
     ytEmbedded = true;
+    /* 카드의 링크·제목도 지금 거는 영상과 맞춘다 */
+    if (ytCandIdx >= 0 && ytCands[ytCandIdx]) ytApplyMeta(ytCands[ytCandIdx]);
     var meta = $("yt-video-meta");
     if (meta) meta.textContent = "삼호교회TV · 자동 재생 · 소리는 플레이어에서 켜기";
     /* 새 영상으로 갈아 끼웠으니 상태를 다시 세고 감시를 건다 */
@@ -2226,6 +2228,7 @@ const BIBLE = {"translation":"개역한글 (성경전서 개역한글판, 대한
       if (tabId !== "home") { ytGuardTimer = ytTimer(step, 1200); return; }
       if (ytPlaying()) return;                              /* 재생 시작 — 감시 끝 */
       if (ytLast.error) { ytSkip(); return; }              /* onError — 곧바로 다음 영상 */
+      if (!ytLast.heard) return;                            /* 상태를 못 받았으면 넘기지 않는다(엉뚷한 전환 방지) */
       if (ytLast.state === 2) return;                      /* 사용자가 멈춘 경우는 그대로 둔다 */
       if (ytLast.state === 5 && ytLast.duration > 0) return; /* 준비된 영상(자동재생만 막힘)도 그대로 */
       if (ytNow() - ytGuardStart >= YT_GUARD_MS) { ytSkip(); return; }
@@ -2261,7 +2264,6 @@ const BIBLE = {"translation":"개역한글 (성경전서 개역한글판, 대한
         }
         ytCandIdx = 0;
         YT_VIDEO_ID = ytCands[0].id;
-        ytApplyMeta(ytCands[0]);
         mountYoutubeIfPossible();
       }).catch(function () { ytRssDone = true; mountYoutubeIfPossible(); });
     } catch (e) { }
