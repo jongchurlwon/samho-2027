@@ -20,8 +20,9 @@
   --card:#fffdf7;
   --ink:#241f18;
   --ink-soft:#4c4439;
-  --muted:#8b7d66;
+  --muted:#6f6350;
   --line:rgba(60,48,30,.14);
+  --cell-line:rgba(0,0,0,.18);
   --seal:#9c3423;
   --seal-soft:rgba(156,52,35,.12);
   --holiday:#d93829;
@@ -38,8 +39,9 @@
     --card:#1b1812;
     --ink:#e9e1d1;
     --ink-soft:#c8beab;
-    --muted:#8d8371;
+    --muted:#9c9280;
     --line:rgba(233,225,209,.14);
+    --cell-line:rgba(255,255,255,.24);
     --seal:#d4705a;
     --seal-soft:rgba(212,112,90,.16);
     --holiday:#f26b5e;
@@ -51,14 +53,14 @@
 }
 body[data-theme="light"]{
   --paper:#f7f2e6; --paper-2:#efe7d4; --card:#fffdf7;
-  --ink:#241f18; --ink-soft:#4c4439; --muted:#8b7d66;
-  --line:rgba(60,48,30,.14); --seal:#9c3423; --seal-soft:rgba(156,52,35,.12); --holiday:#d93829;
+  --ink:#241f18; --ink-soft:#4c4439; --muted:#6f6350;
+  --line:rgba(60,48,30,.14); --cell-line:rgba(0,0,0,.18); --seal:#9c3423; --seal-soft:rgba(156,52,35,.12); --holiday:#d93829;
   --header:#1d4e9e; --header-2:#173f83; --header-ink:#ffffff; --pill:#5c9e9a;
 }
 body[data-theme="dark"]{
   --paper:#12100c; --paper-2:#1b1812; --card:#1b1812;
-  --ink:#e9e1d1; --ink-soft:#c8beab; --muted:#8d8371;
-  --line:rgba(233,225,209,.14); --seal:#d4705a; --seal-soft:rgba(212,112,90,.16); --holiday:#f26b5e;
+  --ink:#e9e1d1; --ink-soft:#c8beab; --muted:#9c9280;
+  --line:rgba(233,225,209,.14); --cell-line:rgba(255,255,255,.24); --seal:#d4705a; --seal-soft:rgba(212,112,90,.16); --holiday:#f26b5e;
   --header:#132c53; --header-2:#0e2140; --header-ink:#e8eefb; --pill:#3f7b78;
 }
 *{box-sizing:border-box}
@@ -325,15 +327,15 @@ body[data-theme="dark"] .bible-end .btn-check.checked{background:#7da9f0;border-
 .cv{flex:1;min-height:0;overflow-y:auto;padding:18px 18px 40px}
 .pv-hero{text-align:center;padding:4px 0 18px;border-bottom:1px solid var(--line)}
 .pv-pct{font-size:52px;font-weight:600;line-height:1;letter-spacing:-.03em}
-.pv-pct small{font-size:17px;font-weight:400;color:var(--muted);margin-left:3px;letter-spacing:0}
-.pv-sub{font-size:12px;color:var(--muted);margin-top:11px;letter-spacing:.02em;line-height:1.8}
-.pv-sub b{color:var(--ink);font-weight:600}
+.pv-pct small{font-size:17px;font-weight:500;color:var(--ink-soft);margin-left:3px;letter-spacing:0}
+.pv-sub{font-size:13.5px;color:var(--ink-soft);margin-top:11px;letter-spacing:.01em;line-height:1.8}
+.pv-sub b{color:var(--ink);font-weight:700}
 .round-block{margin-top:22px}
 .rb-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
-.rb-title{font-size:13px;letter-spacing:.1em}
-.rb-title span{font-weight:600}
-.rb-sub{font-size:10.5px;color:var(--muted);letter-spacing:.02em;margin-top:4px}
-.rb-pct{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums;flex:none}
+.rb-title{font-size:15px;font-weight:700;letter-spacing:.02em}
+.rb-title span{font-weight:700}
+.rb-sub{font-size:12px;color:var(--ink-soft);letter-spacing:0;margin-top:5px}
+.rb-pct{font-size:13px;font-weight:600;color:var(--ink-soft);font-variant-numeric:tabular-nums;flex:none}
 .rb-share{margin-top:10px;display:flex;align-items:center;justify-content:space-between;gap:8px}
 .kakao-btn{width:100%;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;gap:6px;
   font-size:13px;font-weight:600;border:1px solid var(--line);background:var(--card);color:var(--ink-soft)}
@@ -344,16 +346,16 @@ body[data-theme="dark"] .bible-end .btn-check.checked{background:#7da9f0;border-
   font-size:13px;line-height:1.65;color:var(--ink);white-space:pre-wrap;margin-bottom:12px;
   -webkit-user-select:text;user-select:text}
 .share-note{font-size:11.5px;color:var(--muted);line-height:1.6;margin:0 0 12px}
-.rb-bar{height:2px;background:var(--line);margin:11px 0 13px;position:relative;overflow:hidden}
+.rb-bar{height:3px;background:var(--line);margin:12px 0 14px;position:relative;overflow:hidden;border-radius:99px}
 .rb-bar i{position:absolute;left:0;top:0;bottom:0;background:var(--seal);transition:width .4s ease}
-.wk{display:flex;align-items:center;gap:9px;margin-bottom:5px}
-.wk-label{width:28px;text-align:right;font-size:9px;color:var(--muted);font-variant-numeric:tabular-nums;letter-spacing:.02em}
-.wk-cells{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;flex:1}
-.cell{height:26px;border-radius:5px;border:1px solid var(--line);font-size:9px;letter-spacing:-.03em;color:var(--muted);
+.wk{display:flex;align-items:center;gap:7px;margin-bottom:6px}
+.wk-label{width:32px;flex:none;text-align:right;font-size:11px;font-weight:600;color:var(--ink-soft);font-variant-numeric:tabular-nums;letter-spacing:0}
+.wk-cells{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;flex:1;min-width:0}
+.cell{height:30px;border-radius:6px;border:1px solid var(--cell-line);font-size:10.5px;font-weight:600;letter-spacing:-.04em;color:var(--ink);
   display:grid;place-items:center;font-variant-numeric:tabular-nums;transition:background-color .2s;white-space:nowrap;overflow:hidden}
-.cell.rng{font-size:8.5px;letter-spacing:-.08em}
+.cell.rng{font-size:9.5px;font-weight:600;letter-spacing:-.06em}
 .cell.on{background:var(--seal);border-color:var(--seal);color:#fff;font-weight:700}
-.cell.holiday{border-color:var(--holiday);border-width:1.5px;color:var(--holiday);font-weight:600}
+.cell.holiday{border-color:var(--holiday);border-width:1.5px;color:var(--holiday);font-weight:700}
 .cell.holiday.on{background:var(--seal);border-color:var(--holiday);color:#fff;box-shadow:0 0 0 1.5px var(--holiday)}
 .cell.today{box-shadow:inset 0 0 0 1.5px var(--seal)}
 .cell.today.holiday{box-shadow:inset 0 0 0 1.5px var(--seal),0 0 0 1.5px var(--holiday)}
@@ -361,18 +363,18 @@ body[data-theme="dark"] .bible-end .btn-check.checked{background:#7da9f0;border-
 .cell.rest{border-style:dashed;opacity:.75}
 .cell.rest.on{opacity:1;border-style:solid}
 .cell:active{transform:scale(.94)}
-.legend{display:flex;gap:14px;font-size:10px;color:var(--muted);margin-top:14px;letter-spacing:.02em}
-.legend i{display:inline-block;width:9px;height:9px;border-radius:3px;border:1px solid var(--line);margin-right:4px;vertical-align:-1px}
+.legend{display:flex;gap:14px;font-size:11.5px;font-weight:600;color:var(--ink-soft);margin-top:16px;letter-spacing:0;flex-wrap:wrap}
+.legend i{display:inline-block;width:11px;height:11px;border-radius:3px;border:1px solid var(--cell-line);margin-right:5px;vertical-align:-1px}
 .legend i.on{background:var(--seal);border-color:var(--seal)}
 .legend i.today{box-shadow:inset 0 0 0 1.5px var(--seal)}
 .legend i.holiday{border-color:var(--holiday);border-width:1.5px}
 
-.pl-round{margin:22px 0 6px;font-size:10.5px;letter-spacing:.18em;color:var(--muted);
+.pl-round{margin:22px 0 6px;font-size:11px;font-weight:600;letter-spacing:.12em;color:var(--ink-soft);
   padding-bottom:7px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:8px}
 .pl-row{display:flex;align-items:center;gap:10px;padding:9px 1px;border-bottom:1px solid var(--line);width:100%;text-align:left}
-.pl-date{width:52px;flex:none;color:var(--muted);font-size:11px;font-variant-numeric:tabular-nums;letter-spacing:.02em}
+.pl-date{width:52px;flex:none;color:var(--ink-soft);font-size:11.5px;font-weight:600;font-variant-numeric:tabular-nums;letter-spacing:0}
 .pl-ref{flex:1;font-size:13px;color:var(--ink);letter-spacing:-.01em}
-.pl-n{flex:none;width:36px;text-align:right;color:var(--muted);font-size:11px;font-variant-numeric:tabular-nums}
+.pl-n{flex:none;width:36px;text-align:right;color:var(--ink-soft);font-size:11.5px;font-variant-numeric:tabular-nums}
 .pl-row.read .pl-ref{color:var(--muted)}
 .pl-row.read .pl-n{color:var(--seal)}
 .pl-row.rest .pl-ref{color:var(--muted);font-size:12.5px}
@@ -623,7 +625,7 @@ body[data-theme="dark"] .tabbar button.on{color:#8fb0e6}
         <p><b>삼호교회 2027 — 사복음서 1년 12독</b> 앱의 동작하는 시제품입니다. 화면과 흐름을 확인하기 위한 것이며 실제 서비스가 아닙니다.</p>
         <p>365일 = 한 달 1독씩 12독입니다. 하루 2~4장(대부분 3장)씩 달마다 마태복음 1장에서 요한복음 21장까지 89장을 읽고, 1년에 1,068장(3,779절 × 12)을 읽습니다.</p>
         <p>본문은 개역한글(대한성서공회, 1961) 사복음서 전문 3,779절입니다. 개역개정은 저작권이 있어 넣지 않았습니다.</p>
-        <p class="fine">도장과 설정은 이 기기 브라우저에만 저장됩니다. 로그인·서버·알림은 아직 없습니다. (버전 <span id="app-ver">2026.12.14.1245</span>)</p>
+        <p class="fine">도장과 설정은 이 기기 브라우저에만 저장됩니다. 로그인·서버·알림은 아직 없습니다. (버전 <span id="app-ver">2026.12.14.1300</span>)</p>
       </div>
     </div>
   </section>
@@ -2076,7 +2078,7 @@ const BIBLE = {"translation":"개역한글 (성경전서 개역한글판, 대한
   }
 
   /* ── 시작 ───────────────────────────────── */
-  var APP_VERSION = "2026.12.14.1245";
+  var APP_VERSION = "2026.12.14.1300";
   applySettings();
 
   (function () {
