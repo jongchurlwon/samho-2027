@@ -1295,6 +1295,11 @@ const BIBLE = {"translation":"개역한글 (성경전서 개역한글판, 대한
     for (var i = 0; i < chMarks.length; i++) setChapterPassed(chMarks[i], true, animate);
   }
 
+  /* 도장을 직접 취소하면 장 체크도 다시 대기 상태로 돌린다 */
+  function resetChapterMarks() {
+    for (var i = 0; i < chMarks.length; i++) setChapterPassed(chMarks[i], false);
+  }
+
   /* 스크롤 위치로 장 완료 체크를 갱신 — 장 끝이 읽는 화면 안으로 들어오면 그 장은 지나간 것 */
   function updateChapterMarks() {
     if (!chMarks.length || tabId !== "bible") return;
@@ -2228,6 +2233,7 @@ const BIBLE = {"translation":"개역한글 (성경전서 개역한글판, 대한
     paintStamp(next, iso);
     renderHome();
     if (next && !isRest(d)) markAllChaptersPassed();
+    if (!next && !isRest(d)) resetChapterMarks();
     if (tabId === "challenge") renderChallenge();
     toast(next ? fmtLong(iso) + (isRest(d) ? " 묵상일을 체크했습니다" : " 참 잘했어요! 도장을 찍었습니다") : "도장을 지웠습니다");
     if (next && !isRest(d)) {
