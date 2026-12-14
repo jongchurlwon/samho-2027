@@ -163,19 +163,22 @@ body[data-theme="dark"] .stamp{mix-blend-mode:screen}
 .link-today{display:block;margin:10px auto 0;padding:7px 14px;border-radius:999px;
   border:1px solid var(--line);font-size:11.5px;color:var(--ink-soft);letter-spacing:.02em;background:var(--card)}
 .link-today:active{background:var(--paper-2)}
-.pcard{margin:12px 18px 26px;padding:15px 18px 16px;border-radius:16px;background:var(--card);border:1px solid var(--line)}
-.pc-head{display:flex;align-items:baseline;justify-content:space-between;font-size:12px;color:var(--muted);letter-spacing:.06em}
-.pc-head b{font-size:20px;color:var(--ink);letter-spacing:-.01em;font-weight:600}
-.pc-bar{height:4px;border-radius:99px;background:var(--line);margin:11px 0 10px;overflow:hidden}
-.pc-bar i{display:block;height:100%;background:var(--seal);width:0;transition:width .4s ease}
-.pc-sub{font-size:11.5px;color:var(--muted);line-height:1.8}
-.pc-sub b{color:var(--ink);font-weight:600}
-.pc-rounds{margin-top:12px;display:flex;flex-direction:column;gap:7px}
-.pcr{display:flex;align-items:center;gap:9px;font-size:11px;color:var(--muted)}
-.pcr span.n{flex:none;min-width:54px;letter-spacing:.02em;white-space:nowrap}
-.pcr .b{flex:1;height:3px;border-radius:99px;background:var(--line);overflow:hidden}
-.pcr .b i{display:block;height:100%;background:var(--muted);width:0}
-.pcr em{flex:none;font-style:normal;font-variant-numeric:tabular-nums;font-size:10.5px}
+/* 일독 진행률 카드 — 지금 보는 날이 속한 달(회독)의 달력을 도전!일독과 같은 모양으로 담는다.
+   390px 폭에서 7열이 잘리지 않도록 카드 여백과 칸 크기만 줄여 쓴다. */
+.pcard{margin:12px 18px 26px;padding:14px 14px 15px;border-radius:16px;background:var(--card);border:1px solid var(--line)}
+.pcard .legend{margin:0 0 13px;gap:11px;font-size:11px}
+.pcard .legend i{width:10px;height:10px;border-radius:2.5px;margin-right:4px}
+.pcard .round-block{margin-top:0}
+.pcard .rb-sub{font-size:11.5px;line-height:1.5}
+.pcard .rb-pct{font-size:12.5px}
+.pcard .rb-bar{margin:10px 0 12px}
+.pcard .wk{gap:5px;margin-bottom:5px}
+.pcard .wk-label{width:26px;font-size:10px}
+.pcard .wk-cells{gap:3px}
+.pcard .cell{height:28px;border-radius:5px;font-size:9.5px}
+.pcard .cell.rng{font-size:8.5px;letter-spacing:-.07em}
+.pcard .rb-share{margin-top:11px}
+.pcard .kakao-btn{height:42px;font-size:12.5px}
 
 .ncard{margin:0 18px 26px;padding:14px 16px;border-radius:16px;background:var(--card);border:1px solid var(--line)}
 .nc-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
@@ -540,10 +543,7 @@ body.chrome-tabbar-hidden .tabbar{max-height:0;padding-bottom:0;opacity:0;border
       <button class="link-today" id="btn-today" hidden>오늘 분량으로 돌아가기</button>
 
       <div class="pcard">
-        <div class="pc-head"><span>일독 진행률</span><b id="hv-pct">0%</b></div>
-        <div class="pc-bar"><i id="hv-bar"></i></div>
-        <div class="pc-sub" id="hv-sub" hidden>—</div>
-        <div class="pc-rounds" id="hv-rounds"></div>
+        <div id="hv-cal"></div>
       </div>
 
       <div class="ncard">
@@ -636,7 +636,7 @@ body.chrome-tabbar-hidden .tabbar{max-height:0;padding-bottom:0;opacity:0;border
         <p><b>삼호교회 2027 — 사복음서 1년 12독</b> 앱의 동작하는 시제품입니다. 화면과 흐름을 확인하기 위한 것이며 실제 서비스가 아닙니다.</p>
         <p>365일 = 한 달 1독씩 12독입니다. 하루 2~4장(대부분 3장)씩 달마다 마태복음 1장에서 요한복음 21장까지 89장을 읽고, 1년에 1,068장(3,779절 × 12)을 읽습니다.</p>
         <p>본문은 개역한글(대한성서공회, 1961) 사복음서 전문 3,779절입니다. 개역개정은 저작권이 있어 넣지 않았습니다.</p>
-        <p class="fine">도장과 설정은 이 기기 브라우저에만 저장됩니다. 로그인·서버·알림은 아직 없습니다. (버전 <span id="app-ver">2026.12.14.1415</span>)</p>
+        <p class="fine">도장과 설정은 이 기기 브라우저에만 저장됩니다. 로그인·서버·알림은 아직 없습니다. (버전 <span id="app-ver">2026.12.14.1420</span>)</p>
       </div>
     </div>
   </section>
@@ -1066,26 +1066,19 @@ const BIBLE = {"translation":"개역한글 (성경전서 개역한글판, 대한
     paintCheckButton(isRead(iso), rest);
     $("btn-today").hidden = !(targetIdx >= 0 && viewIdx !== targetIdx);
 
-    var c = countRead();
-    $("hv-pct").textContent = (c.pct >= 10 ? c.pct.toFixed(0) : c.pct.toFixed(1)) + "%";
-    $("hv-bar").style.width = c.pct + "%";
-    $("hv-sub").innerHTML = "<b>" + c.chapters + "</b>장 / " + TOTAL_CH.toLocaleString("ko-KR") + "장 · <b>" +
-      c.verses.toLocaleString("ko-KR") + "</b>절 / " + TOTAL_VS.toLocaleString("ko-KR") +
-      "절 · 도장 " + c.days + "일";
-
-    var host = $("hv-rounds");
-    host.innerHTML = "";
-    PLAN.roundSpans.forEach(function (rs) {
-      var done = LIST.filter(function (x) { return x.round === rs.round && !isRest(x) && isRead(x.date); })
-        .reduce(function (s, x) { return s + (x.chapters || 1); }, 0);
-      var row = document.createElement("div");
-      row.className = "pcr";
-      row.innerHTML = '<span class="n">' + roundLabel(rs.round) + "</span>" +
-        '<div class="b"><i style="width:' + (done / rs.chapters * 100) + '%"></i></div>' +
-        "<em>" + done + "/" + rs.chapters + "</em>";
-      host.appendChild(row);
-    });
+    renderMonthCard();
     renderNotices();
+  }
+
+  /* 홈 진행률 카드 — 지금 보고 있는 날이 속한 달(회독)을 도전!일독과 같은 달력으로 보여 준다. */
+  function renderMonthCard() {
+    var host = $("hv-cal");
+    if (!host) return;
+    host.innerHTML = "";
+    var rs = roundSpanOf(LIST[viewIdx].round);
+    if (!rs) return;
+    host.appendChild(makeLegend());
+    host.appendChild(buildRoundBlock(rs, readDays(), { inCard: true }));
   }
 
   var POPUP_NOTICE = {
@@ -1439,6 +1432,112 @@ const BIBLE = {"translation":"개역한글 (성경전서 개역한글판, 대한
   }
 
   /* ── 도전!일독 ──────────────────────────── */
+  /* 회독 이름·범례·달력 블록은 홈 진행률 카드와 도전!일독이 똑같은 모양을 쓰도록 한군데서 만든다. */
+  function roundSpanOf(round) {
+    var spans = (PLAN && PLAN.roundSpans) || [], i;
+    for (i = 0; i < spans.length; i++) if (spans[i].round === round) return spans[i];
+    return spans.length ? spans[0] : null;
+  }
+
+  function makeLegend() {
+    var legend = document.createElement("div");
+    legend.className = "legend";
+    legend.innerHTML = '<span><i class="on"></i>참 잘했어요!</span><span><i></i>남음</span><span><i class="today"></i>오늘</span>' +
+      '<span><i class="holiday"></i>주일·공휴일</span>';
+    return legend;
+  }
+
+  /* 한 회독(한 달) 달력 블록 — 홈 카드에서는 opts.inCard로 좁은 폭에 맞춰 쓴다. */
+  function buildRoundBlock(rs, read, opts) {
+    opts = opts || {};
+    var days = LIST.filter(function (x) { return x.round === rs.round && !isRest(x); });
+    var done = days.filter(function (x) { return read[x.date]; })
+      .reduce(function (s, x) { return s + (x.chapters || 1); }, 0);
+
+    var block = document.createElement("div");
+    block.className = "round-block" + (opts.inCard ? " rb-in-card" : "");
+
+    var head = document.createElement("div");
+    head.className = "rb-head";
+    head.innerHTML = '<div><div class="rb-title"><span>' + roundLabel(rs.round) + "</span> · " + rs.chapters + "장</div>" +
+      '<div class="rb-sub">' + fmtMD(rs.from) + " – " + fmtMD(rs.to) + " · " + rs.fromChapter + " → " + rs.toChapter + "</div></div>" +
+      '<div class="rb-pct">' + done + " / " + rs.chapters + "장</div>";
+    block.appendChild(head);
+
+    var bar = document.createElement("div");
+    bar.className = "rb-bar";
+    var fill = document.createElement("i");
+    fill.style.width = (done / rs.chapters * 100) + "%";
+    bar.appendChild(fill);
+    block.appendChild(bar);
+
+    var first = fromISO(rs.from);
+    var lead = first.getDay();
+    var rows = Math.ceil((days.length + lead) / 7);
+    var abbrMap = { mat: "마", mrg: "막", luk: "누", jhn: "요" };
+    for (var r = 0; r < rows; r++) {
+      var row = document.createElement("div");
+      row.className = "wk";
+      var lab = document.createElement("div");
+      lab.className = "wk-label";
+      var firstIdx = Math.max(0, r * 7 - lead);
+      lab.textContent = fmtMD(days[Math.min(firstIdx, days.length - 1)].date);
+      row.appendChild(lab);
+
+      var cells = document.createElement("div");
+      cells.className = "wk-cells";
+      for (var k2 = 0; k2 < 7; k2++) {
+        var k = r * 7 + k2 - lead;
+        var cell;
+        if (k < 0 || k >= days.length) {
+          cell = document.createElement("div");
+          cell.className = "cell blank";
+        } else {
+          var dd = days[k];
+          var hName = holidayName(dd.date);
+          cell = document.createElement("button");
+          cell.type = "button";
+          cell.className = "cell" + (isRest(dd) ? " rest" : "");
+          if (hName) cell.classList.add("holiday");
+          if (read[dd.date]) cell.classList.add("on");
+          if (dd.date === todayISO) cell.classList.add("today");
+          var c1 = dd.chapterStart || dd.chapter, c2 = dd.chapterEnd || dd.chapter;
+          if (!isRest(dd) && c2 > c1) cell.classList.add("rng");
+          cell.textContent = isRest(dd) ? "보충" : ((abbrMap[dd.bookCode] || "") + (c2 > c1 ? c1 + "-" + c2 : c1));
+          cell.setAttribute("data-date", dd.date);
+          cell.setAttribute("aria-label", fmtLong(dd.date) + " " + (isRest(dd) ? dd.restKind : dd.chapterLabel) + (hName ? " · " + hName : ""));
+          if (hName) cell.setAttribute("title", hName);
+          cell.addEventListener("click", function () {
+            renderDay(daysBetween(START_ISO, this.getAttribute("data-date")));
+            showTab("bible");
+          });
+        }
+        cells.appendChild(cell);
+      }
+      row.appendChild(cells);
+      block.appendChild(row);
+    }
+
+    var shareRow = document.createElement("div");
+    shareRow.className = "rb-share";
+    var isDone = done >= rs.chapters;
+    var sentDate = "";
+    try { sentDate = localStorage.getItem("round_sent:" + rs.round) || ""; } catch (e) { }
+    var kbtn = document.createElement("button");
+    kbtn.type = "button";
+    kbtn.className = "kakao-btn" + (isDone ? (sentDate ? " sent" : " ready") : "");
+    kbtn.textContent = isDone
+      ? (sentDate ? "✓ " + roundLabel(rs.round) + " 완료 카톡 전송됨 (" + sentDate + ")" : "💬 " + roundLabel(rs.round) + " 완료 · 목사님께 카톡 전송")
+      : "💬 " + roundLabel(rs.round) + " 완료 후 목사님께 카톡 전송 (" + done + "/" + rs.chapters + "장)";
+    kbtn.addEventListener("click", function () {
+      openRoundShare(rs.round, done, rs.chapters);
+    });
+    shareRow.appendChild(kbtn);
+    block.appendChild(shareRow);
+
+    return block;
+  }
+
   function renderChallenge() {
     var read = readDays();
     var c = countRead();
@@ -1451,99 +1550,10 @@ const BIBLE = {"translation":"개역한글 (성경전서 개역한글판, 대한
       '<div class="pv-sub"><b>' + c.chapters + "</b>장 읽음</div>";
     host.appendChild(hero);
 
-    var legend = document.createElement("div");
-    legend.className = "legend";
-    legend.innerHTML = '<span><i class="on"></i>참 잘했어요!</span><span><i></i>남음</span><span><i class="today"></i>오늘</span>' +
-      '<span><i class="holiday"></i>주일·공휴일</span>';
-    host.appendChild(legend);
+    host.appendChild(makeLegend());
 
     PLAN.roundSpans.forEach(function (rs) {
-      var days = LIST.filter(function (x) { return x.round === rs.round && !isRest(x); });
-      var done = days.filter(function (x) { return read[x.date]; })
-        .reduce(function (s, x) { return s + (x.chapters || 1); }, 0);
-
-      var block = document.createElement("div");
-      block.className = "round-block";
-
-      var head = document.createElement("div");
-      head.className = "rb-head";
-      head.innerHTML = '<div><div class="rb-title"><span>' + roundLabel(rs.round) + "</span> · " + rs.chapters + "장</div>" +
-        '<div class="rb-sub">' + fmtMD(rs.from) + " – " + fmtMD(rs.to) + " · " + rs.fromChapter + " → " + rs.toChapter + "</div></div>" +
-        '<div class="rb-pct">' + done + " / " + rs.chapters + "장</div>";
-      block.appendChild(head);
-
-      var bar = document.createElement("div");
-      bar.className = "rb-bar";
-      var fill = document.createElement("i");
-      fill.style.width = (done / rs.chapters * 100) + "%";
-      bar.appendChild(fill);
-      block.appendChild(bar);
-
-      var first = fromISO(rs.from);
-      var lead = first.getDay();
-      var rows = Math.ceil((days.length + lead) / 7);
-      for (var r = 0; r < rows; r++) {
-        var row = document.createElement("div");
-        row.className = "wk";
-        var lab = document.createElement("div");
-        lab.className = "wk-label";
-        var firstIdx = Math.max(0, r * 7 - lead);
-        lab.textContent = fmtMD(days[Math.min(firstIdx, days.length - 1)].date);
-        row.appendChild(lab);
-
-        var cells = document.createElement("div");
-        cells.className = "wk-cells";
-        for (var k2 = 0; k2 < 7; k2++) {
-          var k = r * 7 + k2 - lead;
-          var cell;
-          if (k < 0 || k >= days.length) {
-            cell = document.createElement("div");
-            cell.className = "cell blank";
-          } else {
-            var dd = days[k];
-            var hName = holidayName(dd.date);
-            cell = document.createElement("button");
-            cell.type = "button";
-            cell.className = "cell" + (isRest(dd) ? " rest" : "");
-            if (hName) cell.classList.add("holiday");
-            if (read[dd.date]) cell.classList.add("on");
-            if (dd.date === todayISO) cell.classList.add("today");
-            var abbrMap = { mat: "마", mrg: "막", luk: "누", jhn: "요" };
-            var c1 = dd.chapterStart || dd.chapter, c2 = dd.chapterEnd || dd.chapter;
-            if (!isRest(dd) && c2 > c1) cell.classList.add("rng");
-            cell.textContent = isRest(dd) ? "보충" : ((abbrMap[dd.bookCode] || "") + (c2 > c1 ? c1 + "-" + c2 : c1));
-            cell.setAttribute("data-date", dd.date);
-            cell.setAttribute("aria-label", fmtLong(dd.date) + " " + (isRest(dd) ? dd.restKind : dd.chapterLabel) + (hName ? " · " + hName : ""));
-            if (hName) cell.setAttribute("title", hName);
-            cell.addEventListener("click", function () {
-              renderDay(daysBetween(START_ISO, this.getAttribute("data-date")));
-              showTab("bible");
-            });
-          }
-          cells.appendChild(cell);
-        }
-        row.appendChild(cells);
-        block.appendChild(row);
-      }
-
-      var shareRow = document.createElement("div");
-      shareRow.className = "rb-share";
-      var isDone = done >= rs.chapters;
-      var sentDate = "";
-      try { sentDate = localStorage.getItem("round_sent:" + rs.round) || ""; } catch (e) { }
-      var kbtn = document.createElement("button");
-      kbtn.type = "button";
-      kbtn.className = "kakao-btn" + (isDone ? (sentDate ? " sent" : " ready") : "");
-      kbtn.textContent = isDone
-        ? (sentDate ? "✓ " + roundLabel(rs.round) + " 완료 카톡 전송됨 (" + sentDate + ")" : "💬 " + roundLabel(rs.round) + " 완료 · 목사님께 카톡 전송")
-        : "💬 " + roundLabel(rs.round) + " 완료 후 목사님께 카톡 전송 (" + done + "/" + rs.chapters + "장)";
-      kbtn.addEventListener("click", function () {
-        openRoundShare(rs.round, done, rs.chapters);
-      });
-      shareRow.appendChild(kbtn);
-      block.appendChild(shareRow);
-
-      host.appendChild(block);
+      host.appendChild(buildRoundBlock(rs, read, {}));
     });
   }
 
@@ -2234,7 +2244,7 @@ const BIBLE = {"translation":"개역한글 (성경전서 개역한글판, 대한
   })();
 
   /* ── 시작 ───────────────────────────────── */
-  var APP_VERSION = "2026.12.14.1415";
+  var APP_VERSION = "2026.12.14.1420";
   applySettings();
 
   (function () {
