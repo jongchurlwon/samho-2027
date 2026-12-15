@@ -1139,9 +1139,9 @@ const BIBLE = {"translation":"개역한글 (성경전서 개역한글판, 대한
   }
 
   var toastTimer = null;
-  function toast(msg) {
+  function placeToast() {
     var t = $("toast");
-    t.textContent = msg;
+    if (!t) return;
     /* 다 읽은 뒤 안내(자동 이동)가 떠 있으면 그 위에 띄운다 */
     var an = $("autonext");
     if (an && !an.hidden) {
@@ -1149,19 +1149,24 @@ const BIBLE = {"translation":"개역한글 (성경전서 개역한글판, 대한
       if (isNaN(ab)) ab = 76;
       t.style.top = "auto";
       t.style.bottom = (ab + (an.offsetHeight || 58) + 10) + "px";
-    } else {
-      /* 성경 탭에서 낭독 플레이어가 떠 있으면 아래가 복잡하니 툴바 아래에 띄운다 */
-      var pl = $("player");
-      if (pl && !pl.hidden) {
-        var tb = $("toolbar"), y = 120;
-        if (tb && tb.getBoundingClientRect) y = tb.getBoundingClientRect().top + (tb.offsetHeight || 52) + 10;
-        t.style.bottom = "auto";
-        t.style.top = Math.max(12, Math.round(y)) + "px";
-      } else {
-        t.style.top = "auto";
-        t.style.bottom = "calc(env(safe-area-inset-bottom) + 96px)";
-      }
+      return;
     }
+    /* 성경 탭에서 낭독 플레이어가 떠 있으면 아래가 복잡하니 툴바 아래에 띄운다 */
+    var pl = $("player");
+    if (pl && !pl.hidden) {
+      var tb = $("toolbar"), y = 120;
+      if (tb && tb.getBoundingClientRect) y = tb.getBoundingClientRect().top + (tb.offsetHeight || 52) + 10;
+      t.style.bottom = "auto";
+      t.style.top = Math.max(12, Math.round(y)) + "px";
+    } else {
+      t.style.top = "auto";
+      t.style.bottom = "calc(env(safe-area-inset-bottom) + 96px)";
+    }
+  }
+  function toast(msg) {
+    var t = $("toast");
+    t.textContent = msg;
+    placeToast();
     t.classList.add("on");
     if (toastTimer) window.clearTimeout(toastTimer);
     toastTimer = window.setTimeout(function () { t.classList.remove("on"); }, 1900);
@@ -2824,6 +2829,9 @@ const BIBLE = {"translation":"개역한글 (성경전서 개역한글판, 대한
     if (el) { el.hidden = false; el.classList.add("on"); }
     autoNextPaint();
     autoNext.timer = window.setInterval(autoNextTick, 1000);
+    /* 방금 뜬 도장 안내가 있으면 자동 이동 안내 위로 옮긴다 */
+    var tt = $("toast");
+    if (tt && tt.classList && tt.classList.contains("on")) placeToast();
     return true;
   }
 
