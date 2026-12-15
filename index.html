@@ -448,6 +448,15 @@ body[data-theme="dark"] .seg button.on{background:rgba(255,255,255,.06)}
 .sv-card .fine{font-size:11.5px;color:var(--muted)}
 .sv-card b{color:var(--ink)}
 
+/* 설정 › 오늘 분량 · 도장 관리 — 홈 카드에서 옮겨 온 분량 요약과 버튼 */
+.sv-day{padding:14px 15px 15px;border:1px solid var(--line);border-radius:14px;background:var(--card)}
+.sv-day-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:9px}
+.sv-day-ref{font-size:19px;line-height:1.36;font-weight:600;letter-spacing:-.01em;color:var(--ink)}
+.sv-day-meta{font-size:11.5px;color:var(--muted);margin-top:7px;letter-spacing:.02em;line-height:1.55}
+.sv-day-meta .ok{color:var(--seal)}
+.sv-day-next{font-size:11.5px;color:var(--muted);margin-top:4px;letter-spacing:.02em;line-height:1.55}
+.sv-day .dc-actions{margin-top:13px}
+
 /* ── 하단 탭 ────────────────────────────── */
 .tabbar{flex:none;display:flex;border-top:1px solid var(--line);padding-bottom:calc(env(safe-area-inset-bottom) + 10px);background:var(--card)}
 .tabbar button{flex:1;padding:8px 0 8px;display:flex;flex-direction:column;align-items:center;gap:3px;
@@ -582,10 +591,6 @@ body.chrome-tabbar-hidden .tabbar{max-height:0;padding-bottom:0;opacity:0;border
         <h1 class="dc-ref" id="portion-ref">—</h1>
         <div class="dc-meta" id="portion-meta" hidden>—</div>
         <div class="dc-next" id="portion-next" hidden></div>
-        <div class="dc-actions">
-          <button class="btn-primary" id="btn-open">말씀 읽기</button>
-          <button class="btn-check" id="btn-check"><span id="btn-check-label">읽음 도장 찍기</span></button>
-        </div>
         <div class="stamp" id="stamp" hidden>참<br>잘했어요!<small></small></div>
       </div>
       <button class="link-today" id="btn-today" hidden>오늘 분량으로 돌아가기</button>
@@ -646,6 +651,22 @@ body.chrome-tabbar-hidden .tabbar{max-height:0;padding-bottom:0;opacity:0;border
   <!-- ══ 설정 ═════════════════════════════ -->
   <section class="view" id="view-settings" hidden>
     <div class="sv">
+      <!-- 오늘 분량 · 도장 관리 — 홈 카드에 있던 '말씀 읽기'·'읽음 도장 찍기/취소'를 옮겨 온 자리 -->
+      <h2>오늘 분량 · 도장 관리</h2>
+      <div class="sv-day" id="sv-day">
+        <div class="sv-day-top">
+          <span class="round-badge" id="sv-round">—</span>
+          <span class="dc-count" id="sv-count">—</span>
+        </div>
+        <div class="sv-day-ref" id="sv-ref">—</div>
+        <div class="sv-day-meta" id="sv-meta">—</div>
+        <div class="sv-day-next" id="sv-next"></div>
+        <div class="dc-actions">
+          <button class="btn-primary" id="btn-open">말씀 읽기</button>
+          <button class="btn-check" id="btn-check"><span id="btn-check-label">읽음 도장 찍기</span></button>
+        </div>
+      </div>
+
       <h2>본문 글자 크기</h2>
       <div class="seg" id="seg-font">
         <button data-font="0" class="s1">가</button>
@@ -684,7 +705,7 @@ body.chrome-tabbar-hidden .tabbar{max-height:0;padding-bottom:0;opacity:0;border
         <p><b>삼호교회 2027 — 사복음서 1년 12독</b> 앱의 동작하는 시제품입니다. 화면과 흐름을 확인하기 위한 것이며 실제 서비스가 아닙니다.</p>
         <p>365일 = 한 달 1독씩 12독입니다. 하루 2~4장(대부분 3장)씩 달마다 마태복음 1장에서 요한복음 21장까지 89장을 읽고, 1년에 1,068장(3,779절 × 12)을 읽습니다.</p>
         <p>본문은 개역한글(대한성서공회, 1961) 사복음서 전문 3,779절입니다. 개역개정은 저작권이 있어 넣지 않았습니다.</p>
-        <p class="fine">도장과 설정은 이 기기 브라우저에만 저장됩니다. 로그인·서버·알림은 아직 없습니다. (버전 <span id="app-ver">2026.12.15.0654</span>)</p>
+        <p class="fine">도장과 설정은 이 기기 브라우저에만 저장됩니다. 로그인·서버·알림은 아직 없습니다. (버전 <span id="app-ver">2026.12.15.1050</span>)</p>
       </div>
     </div>
   </section>
@@ -1059,7 +1080,7 @@ const BIBLE = {"translation":"개역한글 (성경전서 개역한글판, 대한
 
   function paintCheckButton(read, rest) {
     var btn = $("btn-check");
-    // 홈 카드 버튼은 '말씀 읽기'와 반씩 나눠 쓰므로 짧은 문구를 쓴다.
+    // 설정 화면 버튼은 '말씀 읽기'와 반씩 나눠 쓰므로 짧은 문구를 쓴다.
     var shortLabel = rest
       ? (read ? "묵상 취소" : "보충·묵상 완료")
       : (read ? "도장 취소" : "읽음 도장 찍기");
@@ -1119,10 +1140,25 @@ const BIBLE = {"translation":"개역한글 (성경전서 개역한글판, 대한
 
     paintStamp(isRead(iso), iso);
     paintCheckButton(isRead(iso), rest);
+    renderSettingsDay();
     $("btn-today").hidden = !(targetIdx >= 0 && viewIdx !== targetIdx);
 
     renderMonthCard();
     renderNotices();
+  }
+
+  /* 설정 › 오늘 분량 · 도장 관리 — 홈 카드에서 옮긴 분량 요약과 '말씀 읽기'·'도장' 버튼 */
+  function renderSettingsDay() {
+    var d = LIST[viewIdx], iso = d.date, rest = isRest(d);
+    if (!$("sv-day")) return;
+    $("sv-round").innerHTML = "<b>" + roundLabel(d.round) + "</b> / " + PLAN.rounds;
+    $("sv-count").textContent = rest ? d.restKind : "약 " + d.minutes + "분";
+    $("sv-ref").textContent = rest ? roundLabel(d.round) + " " + d.restKind : d.chapterLabel;
+    var meta = fmtFull(iso) + " · " + roundLabel(d.round) + " " + d.roundDay + "일째";
+    if (isRead(iso)) meta += ' · <span class="ok">읽음</span>';
+    if (rest) meta += " · 새 분량 없음";
+    $("sv-meta").innerHTML = meta;
+    $("sv-next").textContent = nextLine(viewIdx);
   }
 
   /* 홈 진행률 카드 — 지금 보고 있는 날이 속한 달(회독)을 도전!일독과 같은 달력으로 보여 준다. */
@@ -2415,6 +2451,7 @@ const BIBLE = {"translation":"개역한글 (성경전서 개역한글판, 대한
     });
     $("toolbar").hidden = name !== "bible";
     if (name === "challenge") renderChallenge();
+    if (name === "settings") renderSettingsDay();
     if (name !== "bible") { stopSpeaking(); }
     /* 다른 탭으로 옮겨 갈 때는 숨겼던 이해하기·하단바를 반드시 되돌린다 */
     clearReadingChrome();
@@ -2660,7 +2697,7 @@ const BIBLE = {"translation":"개역한글 (성경전서 개역한글판, 대한
   })();
 
   /* ── 시작 ───────────────────────────────── */
-  var APP_VERSION = "2026.12.15.0654";
+  var APP_VERSION = "2026.12.15.1050";
   applySettings();
 
   (function () {
