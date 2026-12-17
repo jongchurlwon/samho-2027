@@ -182,7 +182,7 @@ body[data-theme="dark"] .stamp{mix-blend-mode:screen}
 .link-today:active{background:var(--paper-2)}
 /* 일독 진행률 카드 — 지금 보는 날이 속한 달(회독)의 달력을 도전!일독과 같은 모양으로 담는다.
    390px 폭에서 7열이 잘리지 않도록 카드 여백과 칸 크기만 줄여 쓴다. */
-.pcard{margin:12px 18px 26px;padding:14px 14px 15px;border-radius:16px;background:var(--card);border:1px solid var(--line)}
+.pcard{margin:12px 18px 14px;padding:14px 14px 15px;border-radius:16px;background:var(--card);border:1px solid var(--line)}
 .pcard .legend{margin:0 0 13px;gap:11px;font-size:11px}
 .pcard .legend i{width:10px;height:10px;border-radius:2.5px;margin-right:4px}
 .pcard .round-block{margin-top:0}
@@ -236,15 +236,28 @@ body[data-theme="dark"] .nc-item{background:rgba(143,176,230,.10);border-color:r
 .yt-title{font-size:13px;font-weight:600;line-height:1.45;color:var(--ink);
   display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .yt-meta{font-size:11px;color:var(--muted);margin-top:4px}
-.yt-quiz{display:flex;align-items:center;gap:10px;margin-top:10px;padding:11px 13px;border-radius:10px;
-  border:1px solid var(--line);background:var(--paper);text-decoration:none;color:inherit;letter-spacing:-.02em}
-.yt-quiz:active{background:var(--paper-2)}
-.yq-badge{flex:0 0 auto;display:inline-flex;align-items:center;height:22px;padding:0 8px;border-radius:999px;
-  background:#dc2626;color:#fff;font-size:11px;font-weight:700;letter-spacing:-.02em}
+/* 퀴즈 카드 — 달력 카드와 교회 소식 카드 사이에 놓고, 따뜻한 강조 바탕·테두리·왼쪽 강조선으로 돋보이게 한다.
+   좌우 여백은 교회 소식 카드(.ncard)와 같은 18px로 맞춰 세 카드의 간격이 자연스럽게 이어진다. */
+.yt-quiz{position:relative;display:flex;align-items:center;gap:11px;margin:0 18px 14px;
+  padding:13px 14px 13px 12px;border-radius:16px;text-decoration:none;color:inherit;letter-spacing:-.03em;
+  background:linear-gradient(135deg,#fffaf3 0%,#fff1e4 55%,#fde8da 100%);
+  border:1px solid rgba(200,55,42,.26);border-left:4px solid #c8372a;
+  box-shadow:0 2px 10px rgba(156,52,35,.09)}
+.yt-quiz:active{filter:brightness(.97)}
+body[data-theme="dark"] .yt-quiz{background:linear-gradient(135deg,#2c1b16 0%,#251713 55%,#201512 100%);
+  border-color:rgba(240,138,114,.30);border-left-color:#f08a72;box-shadow:0 2px 10px rgba(0,0,0,.38)}
+@media (prefers-color-scheme: dark){ body:not([data-theme="light"]) .yt-quiz{
+  background:linear-gradient(135deg,#2c1b16 0%,#251713 55%,#201512 100%);
+  border-color:rgba(240,138,114,.30);border-left-color:#f08a72;box-shadow:0 2px 10px rgba(0,0,0,.38)} }
+.yq-badge{flex:0 0 auto;display:inline-flex;align-items:center;height:24px;padding:0 10px;border-radius:999px;
+  background:#dc2626;color:#fff;font-size:11.5px;font-weight:800;letter-spacing:-.02em;
+  box-shadow:0 2px 6px rgba(220,38,38,.30)}
 .yq-body{display:flex;flex-direction:column;min-width:0}
-.yq-title{font-size:13px;font-weight:700;color:var(--ink);line-height:1.35;letter-spacing:-.02em;
+.yq-title{font-size:15px;font-weight:800;color:var(--ink);line-height:1.35;letter-spacing:-.03em;
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.yq-sub{font-size:11px;font-weight:600;color:var(--muted);margin-top:2px;letter-spacing:-.02em}
+.yq-sub{font-size:11.5px;font-weight:700;color:#a03a26;margin-top:3px;letter-spacing:-.03em}
+body[data-theme="dark"] .yq-sub{color:#f0a08a}
+@media (prefers-color-scheme: dark){ body:not([data-theme="light"]) .yq-sub{color:#f0a08a} }
 .qlinks{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
 .qlink{display:flex;align-items:center;justify-content:center;gap:6px;height:40px;border-radius:10px;
   border:1px solid var(--line);background:var(--paper);color:var(--ink);font-size:12.5px;font-weight:600;text-decoration:none}
@@ -707,6 +720,14 @@ body[data-theme="dark"] .sheet-p.notice-body .nb-h{color:#8fb0e6}
         <div id="hv-cal"></div>
       </div>
 
+      <a class="yt-quiz" id="yt-quiz" href="https://youtube.com/post/UgkxhLR-jT0ni054SQjWjUC-EFEyHSONjKNy?si=0NgWRK_3wjCIyB6D" target="_blank" rel="noopener" aria-label="삼호교회TV 유튜브 커뮤니티 성경 퀴즈 게시물 바로가기">
+        <span class="yq-badge">퀴즈</span>
+        <span class="yq-body">
+          <span class="yq-title">바로의 꿈을 풀이한 사람은?</span>
+          <span class="yq-sub">유튜브 게시물 바로가기 ›</span>
+        </span>
+      </a>
+
       <div class="ncard">
         <div class="nc-head">
           <span class="nc-title">교회 소식</span>
@@ -733,13 +754,6 @@ body[data-theme="dark"] .sheet-p.notice-body .nb-h{color:#8fb0e6}
             <div class="yt-meta" id="yt-video-meta">삼호교회TV · 눌러서 유튜브로 보기</div>
           </a>
         </div>
-        <a class="yt-quiz" id="yt-quiz" href="https://youtube.com/post/UgkxhLR-jT0ni054SQjWjUC-EFEyHSONjKNy?si=0NgWRK_3wjCIyB6D" target="_blank" rel="noopener" aria-label="삼호교회TV 유튜브 커뮤니티 성경 퀴즈 게시물 바로가기">
-          <span class="yq-badge">퀴즈</span>
-          <span class="yq-body">
-            <span class="yq-title">바로의 꿈을 풀이한 사람은?</span>
-            <span class="yq-sub">유튜브 게시물 바로가기 ›</span>
-          </span>
-        </a>
         <div class="qlinks">
           <a class="qlink" href="https://www.youtube.com/@TV-gu9xm" target="_blank" rel="noopener">▶ 삼호교회TV</a>
           <a class="qlink" href="http://samho.or.kr/" target="_blank" rel="noopener">🌐 교회 홈페이지</a>
@@ -826,7 +840,7 @@ body[data-theme="dark"] .sheet-p.notice-body .nb-h{color:#8fb0e6}
         <p><b>삼호교회 2027 — 사복음서 1년 12독</b> 앱의 동작하는 시제품입니다. 화면과 흐름을 확인하기 위한 것이며 실제 서비스가 아닙니다.</p>
         <p>365일 = 한 달 1독씩 12독입니다. 하루 2~4장(대부분 3장)씩 달마다 마태복음 1장에서 요한복음 21장까지 89장을 읽고, 1년에 1,068장(3,779절 × 12)을 읽습니다.</p>
         <p>본문은 개역한글(대한성서공회, 1961) 사복음서 전문 3,779절입니다. 개역개정은 저작권이 있어 넣지 않았습니다.</p>
-        <p class="fine">도장과 설정은 이 기기 브라우저에만 저장됩니다. 로그인·서버 기능은 아직 없습니다. (버전 <span id="app-ver">2026.12.17.1925</span>)</p>
+        <p class="fine">도장과 설정은 이 기기 브라우저에만 저장됩니다. 로그인·서버 기능은 아직 없습니다. (버전 <span id="app-ver">2026.12.17.2217</span>)</p>
       </div>
     </div>
   </section>
@@ -3223,7 +3237,7 @@ const BIBLE = {"translation":"개역한글 (성경전서 개역한글판, 대한
   })();
 
   /* ── 시작 ───────────────────────────────── */
-  var APP_VERSION = "2026.12.17.2211";
+  var APP_VERSION = "2026.12.17.2217";
   applySettings();
 
   /* ── 홈 화면 앱 설치(PWA) ─────────────────
