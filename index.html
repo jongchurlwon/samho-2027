@@ -802,7 +802,7 @@ body.chrome-tabbar-hidden .tabbar{max-height:0;padding-bottom:0;opacity:0;border
         <p><b>삼호교회 2027 — 사복음서 1년 12독</b> 앱의 동작하는 시제품입니다. 화면과 흐름을 확인하기 위한 것이며 실제 서비스가 아닙니다.</p>
         <p>365일 = 한 달 1독씩 12독입니다. 하루 2~4장(대부분 3장)씩 달마다 마태복음 1장에서 요한복음 21장까지 89장을 읽고, 1년에 1,068장(3,779절 × 12)을 읽습니다.</p>
         <p>본문은 개역한글(대한성서공회, 1961) 사복음서 전문 3,779절입니다. 개역개정은 저작권이 있어 넣지 않았습니다.</p>
-        <p class="fine">도장과 설정은 이 기기 브라우저에만 저장됩니다. 로그인·서버 기능은 아직 없습니다. (버전 <span id="app-ver">2026.12.17.1913</span>)</p>
+        <p class="fine">도장과 설정은 이 기기 브라우저에만 저장됩니다. 로그인·서버 기능은 아직 없습니다. (버전 <span id="app-ver">2026.12.17.1925</span>)</p>
       </div>
     </div>
   </section>
@@ -1011,7 +1011,7 @@ const BIBLE = {"translation":"개역한글 (성경전서 개역한글판, 대한
     var n = nextReadIdx(idx);
     if (n < 0) return "마지막 날입니다 · 수고하셨습니다";
     var d = LIST[n];
-    return (n === idx + 1 ? "다음 날" : "다음 읽기") + " · " + d.chapterLabel + " (" + d.verses + "절)";
+    return (n === idx + 1 ? "다음 날" : "다음 읽기") + " · " + d.chapterLabel;
   }
   function dayIndexFor(b, c, round) {
     var i, d;
@@ -1948,9 +1948,8 @@ const BIBLE = {"translation":"개역한글 (성경전서 개역한글판, 대한
 
     var head = document.createElement("div");
     head.className = "rb-head";
-    head.innerHTML = '<div><div class="rb-title"><span>' + roundLabel(rs.round) + "</span> · " + rs.chapters + "장</div>" +
-      '<div class="rb-sub">' + fmtMD(rs.from) + " – " + fmtMD(rs.to) + " · " + rs.fromChapter + " → " + rs.toChapter + "</div></div>" +
-      '<div class="rb-pct">' + done + " / " + rs.chapters + "장</div>";
+    head.innerHTML = '<div><div class="rb-title"><span>' + roundLabel(rs.round) + "</span></div>" +
+      '<div class="rb-sub">' + fmtMD(rs.from) + " – " + fmtMD(rs.to) + " · " + rs.fromChapter + " → " + rs.toChapter + "</div></div>";
     block.appendChild(head);
 
     var bar = document.createElement("div");
@@ -2007,22 +2006,25 @@ const BIBLE = {"translation":"개역한글 (성경전서 개역한글판, 대한
       block.appendChild(row);
     }
 
-    var shareRow = document.createElement("div");
-    shareRow.className = "rb-share";
-    var isDone = done >= rs.chapters;
-    var sentDate = "";
-    try { sentDate = window.localStorage.getItem("round_sent:" + rs.round) || ""; } catch (e) { }
-    var kbtn = document.createElement("button");
-    kbtn.type = "button";
-    kbtn.className = "kakao-btn" + (isDone ? (sentDate ? " sent" : " ready") : "");
-    kbtn.textContent = isDone
-      ? (sentDate ? "✓ " + roundLabel(rs.round) + " 완료 문자 보고됨 (" + sentDate + ")" : "📩 " + roundLabel(rs.round) + " 완료 · " + REPORT_PHONE + " 문자 보내기")
-      : "📩 " + roundLabel(rs.round) + " 완료 후 문자 보고 (" + done + "/" + rs.chapters + "장)";
-    kbtn.addEventListener("click", function () {
-      openRoundShare(rs.round, done, rs.chapters);
-    });
-    shareRow.appendChild(kbtn);
-    block.appendChild(shareRow);
+    /* 완료 문자 버튼은 도전!일독 탭에만 둔다 (홈 카드에는 두지 않는다) */
+    if (!opts.inCard) {
+      var shareRow = document.createElement("div");
+      shareRow.className = "rb-share";
+      var isDone = done >= rs.chapters;
+      var sentDate = "";
+      try { sentDate = window.localStorage.getItem("round_sent:" + rs.round) || ""; } catch (e) { }
+      var kbtn = document.createElement("button");
+      kbtn.type = "button";
+      kbtn.className = "kakao-btn" + (isDone ? (sentDate ? " sent" : " ready") : "");
+      kbtn.textContent = isDone
+        ? (sentDate ? "✓ " + roundLabel(rs.round) + " 완료 문자 보고됨 (" + sentDate + ")" : "📩 " + roundLabel(rs.round) + " 완료 · " + REPORT_PHONE + " 문자 보내기")
+        : "📩 " + roundLabel(rs.round) + " 완료 후 문자 보고 (" + done + "/" + rs.chapters + "장)";
+      kbtn.addEventListener("click", function () {
+        openRoundShare(rs.round, done, rs.chapters);
+      });
+      shareRow.appendChild(kbtn);
+      block.appendChild(shareRow);
+    }
 
     return block;
   }
@@ -2035,8 +2037,7 @@ const BIBLE = {"translation":"개역한글 (성경전서 개역한글판, 대한
 
     var hero = document.createElement("div");
     hero.className = "pv-hero";
-    hero.innerHTML = '<div class="pv-pct">' + (c.pct >= 10 ? c.pct.toFixed(0) : c.pct.toFixed(1)) + "<small>%</small></div>" +
-      '<div class="pv-sub"><b>' + c.chapters + "</b>장 읽음</div>";
+    hero.innerHTML = '<div class="pv-pct">' + (c.pct >= 10 ? c.pct.toFixed(0) : c.pct.toFixed(1)) + "<small>%</small></div>";
     host.appendChild(hero);
 
     host.appendChild(makeLegend());
@@ -3198,7 +3199,7 @@ const BIBLE = {"translation":"개역한글 (성경전서 개역한글판, 대한
   })();
 
   /* ── 시작 ───────────────────────────────── */
-  var APP_VERSION = "2026.12.17.1913";
+  var APP_VERSION = "2026.12.17.1925";
   applySettings();
 
   /* ── 홈 화면 앱 설치(PWA) ─────────────────
