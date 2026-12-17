@@ -33,6 +33,11 @@
   /* 본문 끝 '참 잘했어요! (자동확인)' 버튼 — 색이 차오르는 파란색과 그 위에 얹는 글자색 */
   --brand:#2458a6;
   --brand-ink:#ffffff;
+  /* 회독 증명서 — 남색 이중 테두리와 금장(12독 완독증명서) */
+  --cert-line:#1d4e9e;
+  --gold:#a97b17;
+  --gold-2:#d8b45f;
+  --gold-soft:rgba(169,123,23,.14);
   --body-size:19px;
 }
 @media (prefers-color-scheme: dark){
@@ -54,6 +59,10 @@
     --pill:#3f7b78;
     --brand:#7da9f0;
     --brand-ink:#141414;
+    --cert-line:#8fb0e6;
+    --gold:#e6c168;
+    --gold-2:#f4e0a8;
+    --gold-soft:rgba(230,193,104,.16);
   }
 }
 body[data-theme="light"]{
@@ -62,6 +71,7 @@ body[data-theme="light"]{
   --line:rgba(60,48,30,.14); --cell-line:rgba(0,0,0,.18); --seal:#9c3423; --seal-soft:rgba(156,52,35,.12); --holiday:#d93829;
   --header:#1d4e9e; --header-2:#173f83; --header-ink:#ffffff; --pill:#5c9e9a;
   --brand:#2458a6; --brand-ink:#ffffff;
+  --cert-line:#1d4e9e; --gold:#a97b17; --gold-2:#d8b45f; --gold-soft:rgba(169,123,23,.14);
 }
 body[data-theme="dark"]{
   --paper:#12100c; --paper-2:#1b1812; --card:#1b1812;
@@ -69,6 +79,7 @@ body[data-theme="dark"]{
   --line:rgba(233,225,209,.14); --cell-line:rgba(255,255,255,.24); --seal:#d4705a; --seal-soft:rgba(212,112,90,.16); --holiday:#f26b5e;
   --header:#132c53; --header-2:#0e2140; --header-ink:#e8eefb; --pill:#3f7b78;
   --brand:#7da9f0; --brand-ink:#141414;
+  --cert-line:#8fb0e6; --gold:#e6c168; --gold-2:#f4e0a8; --gold-soft:rgba(230,193,104,.16);
 }
 *{box-sizing:border-box}
 [hidden]{display:none !important}
@@ -464,13 +475,19 @@ body[data-theme="dark"] .bible-end .btn-check.checked .chk-mark{background:#1414
 .rb-title span{font-weight:700}
 .rb-sub{font-size:12px;color:var(--ink-soft);letter-spacing:0;margin-top:5px}
 .rb-pct{font-size:13px;font-weight:600;color:var(--ink-soft);font-variant-numeric:tabular-nums;flex:none}
-.rb-share{margin-top:10px;display:flex;align-items:center;justify-content:space-between;gap:8px}
-.kakao-btn{width:100%;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;gap:6px;
+.rb-share{margin-top:10px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
+.kakao-btn{flex:1 1 100%;width:100%;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;gap:6px;
   font-size:13px;font-weight:600;border:1px solid var(--line);background:var(--card);color:var(--ink-soft);
   line-height:1.2;white-space:normal;padding:0 8px;text-align:center}
 .kakao-btn.ready{background:var(--header);color:#ffffff;border-color:var(--header)}
 .kakao-btn.sent{background:var(--paper-2);color:var(--seal);border-color:var(--seal)}
 .kakao-btn:active{filter:brightness(.95)}
+/* 완독한 회독의 증명서 다시 보기 — 문자 보고 버튼 아래에 나란히 */
+.cert-btn{flex:1 1 100%;width:100%;height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;gap:6px;
+  font-size:12.5px;font-weight:700;letter-spacing:-.02em;line-height:1.2;white-space:normal;padding:0 8px;text-align:center;
+  border:1px solid var(--cert-line);background:var(--card);color:var(--cert-line)}
+.cert-btn.gold{border-color:var(--gold);color:var(--gold);background:var(--gold-soft);font-weight:800}
+.cert-btn:active{filter:brightness(.95)}
 /* 완독 보고 시트 — 문자 앱으로 바로 보내는 주 버튼과 보조 버튼 */
 .sms-btn{display:flex;align-items:center;justify-content:center;gap:7px;width:100%;min-height:50px;
   padding:11px 12px;border-radius:12px;background:var(--header);color:#ffffff;text-decoration:none;
@@ -653,8 +670,100 @@ body[data-theme="dark"] .sheet-p.notice-body .nb-h{color:#8fb0e6}
   .popup-text{font-size:11.8px;line-height:1.4}
 }
 
+/* ── 회독 증명서 팝업 (1~11독 · 12독 완독증명서) ────────
+   상장처럼 격식 있게: 남색 이중 테두리의 종이 본지 위에 제목·회독 기간·읽은 범위·발급일을
+   두고, 오른쪽 아래에 붉은 원형 인장을 찍는다. 12독은 금색 테두리·금장 휘장으로 한눈에
+   구분한다. 화면이 작아도 잘리지 않도록 카드 안쪽(.cert-scroll)만 스크롤하고,
+   문자 보고·확인 버튼은 바닥에 붙여 둔다. */
+.cert-wrap{position:fixed;inset:0;z-index:35;display:flex;align-items:center;justify-content:center;
+  padding:14px;background:rgba(12,9,4,.62);backdrop-filter:blur(3px)}
+.cert-wrap[hidden]{display:none !important}
+.cert-card{position:relative;width:100%;max-width:350px;max-height:min(92dvh,760px);display:flex;flex-direction:column;
+  background:var(--card);color:var(--ink);border-radius:14px;overflow:hidden;
+  box-shadow:0 20px 50px rgba(0,0,0,.45);border:1px solid var(--line)}
+.cert-scroll{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:12px 11px 6px;
+  -webkit-overflow-scrolling:touch}
+/* 증명서 본지 — 바깥 굵은 테두리 + 안쪽 가는 테두리의 이중 프레임 */
+.cert-sheet{position:relative;padding:5px;border-radius:6px;border:2px solid var(--cert-line);
+  background:linear-gradient(160deg,rgba(29,78,158,.07),rgba(29,78,158,0) 45%),var(--paper)}
+.cert-inner{position:relative;padding:14px 13px 12px;border:1px solid var(--line);border-radius:3px;text-align:center}
+.cert-top{display:flex;align-items:center;justify-content:center;gap:5px;font-size:10px;font-weight:700;
+  letter-spacing:.1em;color:var(--cert-line);white-space:nowrap}
+.cert-top i{width:11px;height:1px;background:var(--cert-line);opacity:.45}
+.cert-emblem{font-size:25px;line-height:1;margin:8px 0 1px}
+.cert-emblem.gold{font-size:33px;filter:drop-shadow(0 2px 7px rgba(169,123,23,.5))}
+/* 증명서가 뜰 때 살짝 떠오르게 */
+@keyframes certIn{from{opacity:0;transform:translateY(10px) scale(.975)}to{opacity:1;transform:none}}
+.cert-card{animation:certIn .26s cubic-bezier(.2,.85,.3,1) both}
+.cert-title{margin:1px 0 0;font-size:19px;font-weight:800;letter-spacing:-.03em;line-height:1.25;color:var(--ink);word-break:keep-all}
+.cert-sub{margin:5px 0 0;font-size:11.5px;font-weight:600;letter-spacing:-.02em;line-height:1.45;color:var(--muted);word-break:keep-all}
+.cert-rule{display:flex;align-items:center;justify-content:center;gap:7px;margin:9px 0 8px}
+.cert-rule:before,.cert-rule:after{content:"";flex:1;height:1px;background:var(--line)}
+.cert-rule span{font-size:9px;letter-spacing:.24em;color:var(--gold)}
+.cert-facts{margin:0;padding:0 1px;text-align:left;display:flex;flex-direction:column;gap:5px}
+.cf{display:flex;gap:8px;font-size:12px;line-height:1.5;letter-spacing:-.02em}
+.cf dt{flex:none;width:58px;color:var(--muted);font-weight:600}
+.cf dd{margin:0;flex:1;min-width:0;color:var(--ink);font-weight:600;word-break:keep-all;overflow-wrap:break-word}
+.cert-body{margin:10px 1px 0;font-size:11.8px;line-height:1.72;letter-spacing:-.02em;color:var(--ink-soft);
+  word-break:keep-all;overflow-wrap:break-word}
+.cert-body b{color:var(--ink);font-weight:800}
+.cert-badge{display:inline-block;margin:9px 0 0;padding:4px 10px;border-radius:999px;
+  font-size:10.5px;font-weight:800;letter-spacing:.01em;color:var(--gold);
+  border:1px solid var(--gold);background:var(--gold-soft)}
+.cert-sign{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:11px}
+.cert-issuer{font-size:9.5px;line-height:1.5;text-align:left;letter-spacing:-.01em;color:var(--muted)}
+.cert-issuer b{display:block;font-size:11px;font-weight:700;color:var(--ink)}
+.cert-seal{flex:none;width:66px;height:66px;border:2px solid var(--seal);border-radius:50%;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;line-height:1.08;
+  color:var(--seal);background:var(--seal-soft);transform:rotate(-9deg)}
+.cert-seal span{font-size:11px;font-weight:800;letter-spacing:-.04em}
+.cert-seal small{font-size:8.2px;font-weight:700;letter-spacing:-.02em}
+.cert-note{margin:8px 0 0;font-size:10px;line-height:1.5;letter-spacing:-.01em;color:var(--muted)}
+/* 12독 완독증명서 — 금장 이중 프레임·휘장으로 1~11독과 구분 */
+.cert-card.gold .cert-sheet{border-color:var(--gold);
+  background:linear-gradient(160deg,rgba(216,180,95,.2),rgba(216,180,95,0) 48%),var(--paper)}
+.cert-card.gold .cert-inner{border-color:var(--gold);opacity:1}
+.cert-card.gold .cert-sheet:after{content:"";position:absolute;inset:3px;border:1px solid var(--gold-2);
+  border-radius:4px;opacity:.6;pointer-events:none}
+.cert-card.gold .cert-top{color:var(--gold)}
+.cert-card.gold .cert-top i{background:var(--gold)}
+.cert-card.gold .cert-title{font-size:20px;letter-spacing:-.04em}
+.cert-card.gold .cert-seal{width:68px;height:68px;border-color:var(--gold);color:var(--gold);
+  background:var(--gold-soft)}
+.cert-foot{flex:none;display:flex;align-items:center;gap:8px;
+  padding:9px 11px calc(9px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:var(--card)}
+.cert-sms{flex:1;display:flex;align-items:center;justify-content:center;min-height:44px;padding:6px 9px;
+  border-radius:10px;background:var(--header);color:var(--header-ink);text-decoration:none;
+  font-size:12.5px;font-weight:700;letter-spacing:-.02em;line-height:1.25;text-align:center;word-break:keep-all}
+.cert-sms:active{filter:brightness(.92)}
+.cert-ok{flex:none;min-width:62px;min-height:44px;padding:0 13px;border-radius:10px;border:1px solid var(--line);
+  background:var(--paper-2);color:var(--cert-line);font-size:13px;font-weight:700}
+.cert-ok:active{filter:brightness(.96)}
+/* 아주 작은 화면(iPhone SE 1세대 등 320×568)에서도 한눈에 들어오게 */
+@media (max-height:640px){
+  .cert-scroll{padding:9px 8px 4px}
+  .cert-top{font-size:9.5px}
+  .cert-emblem{font-size:21px;margin:5px 0 0}
+  .cert-emblem.gold{font-size:27px}
+  .cert-title{font-size:17px}
+  .cert-card.gold .cert-title{font-size:18px}
+  .cert-sub{font-size:10.8px;margin-top:4px}
+  .cert-rule{margin:7px 0 6px}
+  .cf{font-size:11.4px}
+  .cf dt{width:54px}
+  .cert-body{font-size:11.2px;line-height:1.6;margin-top:8px}
+  .cert-seal,.cert-card.gold .cert-seal{width:54px;height:54px}
+  .cert-seal span{font-size:10px}
+  .cert-seal small{font-size:8px}
+  .cert-note{font-size:9.5px}
+  .cert-foot{padding:7px 9px calc(7px + env(safe-area-inset-bottom))}
+  .cert-sms{min-height:40px;font-size:12px}
+  .cert-ok{min-height:40px}
+}
+
 @media (prefers-reduced-motion: reduce){
   .stamp.on{animation:none;opacity:.86;transform:rotate(-11deg) scale(1)}
+  .cert-card{animation:none}
   *{transition:none !important}
 }
 </style>
@@ -907,6 +1016,10 @@ body[data-theme="dark"] .sheet-p.notice-body .nb-h{color:#8fb0e6}
         <button type="button" id="popup-close">확인</button>
       </div>
     </div>
+  </div>
+
+  <div class="cert-wrap" id="cert-wrap" hidden>
+    <div class="cert-card" id="cert-card" role="dialog" aria-modal="true" aria-labelledby="cert-title"></div>
   </div>
 </div>
 
@@ -1398,6 +1511,123 @@ const BIBLE = {"translation":"개역한글 (성경전서 개역한글판, 대한
 
   if ($("popup-close")) $("popup-close").addEventListener("click", function () { closePopupNotice(); });
   if ($("popup-wrap")) $("popup-wrap").addEventListener("click", function (e) { if (e.target === $("popup-wrap")) closePopupNotice(); });
+
+  /* ── 회독 증명서 팝업 ──────────────────────
+     한 회독(89장)을 방금 다 읽었을 때와 도전!일독의 '증명서 보기'를 눌렀을 때 뜬다.
+     1~11독은 남색 이중 테두리의 'N월 N독 증명서', 12독은 금장 '사복음서 완독증명서'. */
+  var certRound = 0;              /* 지금 열린 증명서의 회독 (0 = 닫힘) */
+  var CERT_AFTER_STAMP = 650;     /* 도장이 찍힌 걸 보고 잠깐 뒤에 증명서 */
+  var certTimer = null;
+
+  function fmtDot(iso) {
+    var d = fromISO(iso);
+    return d.getFullYear() + ". " + (d.getMonth() + 1) + ". " + d.getDate();
+  }
+  function ncomma(n) {
+    return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+  }
+  /* 그 회독에서 실제로 읽는 날들과 첫날·마지막 날(읽은 범위 표기에 쓴다) */
+  function certDaysOf(round) {
+    var days = LIST.filter(function (x) { return x.round === round && !isRest(x); });
+    return { days: days, first: days[0] || null, last: days[days.length - 1] || null };
+  }
+  /* 발급 문구 — 문자 보고에도 같은 문구를 쓴다 */
+  function certMsg(round, isFinal, allDone) {
+    var name = "";
+    try { name = window.localStorage.getItem("userName") || ""; } catch (e) { }
+    var who = name ? name + " 성도" : "성도";
+    if (!isFinal) return buildRoundMsg(round, roundSpanOf(round) ? roundSpanOf(round).chapters : 89,
+      roundSpanOf(round) ? roundSpanOf(round).chapters : 89);
+    return "[Four Gospels 89 · 삼호교회 2027] " + who + " 사복음서 12독 완독증명서 발급 보고드립니다.\n" +
+      (allDone ? "· 1년 12독 전체 완독: 89장 × 12독 = " + ncomma(PLAN.totalChapters) + "장\n" : "· 12월 12독 완독: 89장\n") +
+      "· 완료일: " + todayISO;
+  }
+
+  function openCert(round) {
+    var wrap = $("cert-wrap"), card = $("cert-card");
+    if (!wrap || !card) return;
+    round = Math.min(12, Math.max(1, Number(round) || 1));
+    var rs = roundSpanOf(round) || { round: round, from: START_ISO, to: START_ISO, chapters: 89 };
+    var isFinal = round >= 12;
+    var fl = certDaysOf(round);
+    var totalCh = rs.chapters || 89;
+    var read = readDays();
+    /* 1~12독 365일을 모두 읽었는가 — 12독 완독증명서의 '전체 완독' 표시에만 쓴다 */
+    var allDone = true;
+    for (var i = 0; i < LIST.length; i++) {
+      if (isRest(LIST[i])) continue;
+      if (!read[LIST[i].date]) { allDone = false; break; }
+    }
+    var fromTxt = fl.first ? (fl.first.book + " " + (fl.first.chapterStart || fl.first.chapter) + "장") : "마태복음 1장";
+    var toTxt = fl.last ? (fl.last.book + " " + (fl.last.chapterEnd || fl.last.chapter) + "장") : "요한복음 21장";
+    var rangeTxt = fromTxt + " – " + toTxt + " · " + totalCh + "장 완독";
+    var smsHref = roundSmsHref(certMsg(round, isFinal, allDone)).replace(/&/g, "&amp;");
+
+    var html = "";
+    html += '<div class="cert-scroll"><div class="cert-sheet"><div class="cert-inner">';
+    html += '<div class="cert-top">삼호교회 2027 · Four Gospels 89</div>';
+    html += '<div class="cert-emblem' + (isFinal ? " gold" : "") + '">' + (isFinal ? "🏅" : "📜") + "</div>";
+    html += '<h2 class="cert-title" id="cert-title">' +
+      (isFinal ? "사복음서 완독증명서" : roundLabel(round) + " 증명서") + "</h2>";
+    html += '<p class="cert-sub">' + (isFinal
+      ? "2027년 삼호교회 Four Gospels 89 · 12독 완독"
+      : "제 " + round + "독 · 사복음서 " + totalCh + "장 통독") + "</p>";
+    html += '<div class="cert-rule"><span>✦ ✦ ✦</span></div>';
+    html += '<dl class="cert-facts">';
+    html += '<div class="cf"><dt>회독 기간</dt><dd>' + fmtDot(rs.from) + " – " + fmtDot(rs.to) + "</dd></div>";
+    html += '<div class="cf"><dt>읽은 범위</dt><dd>' + rangeTxt + "</dd></div>";
+    if (isFinal) html += '<div class="cf"><dt>전체 회독</dt><dd>12독 · ' + ncomma(PLAN.totalChapters) + "장</dd></div>";
+    html += '<div class="cf"><dt>발급일</dt><dd>' + fmtDot(todayISO) + "</dd></div>";
+    html += "</dl>";
+    html += '<p class="cert-body">' + (isFinal
+      ? "사복음서 89장을 열두 달 동안 열두 번, 모두 <b>" + ncomma(PLAN.totalChapters) + "장</b>을 읽어 <b>1년 12독</b>을 완독하였기에 이 증명서를 드립니다."
+      : "사복음서 " + totalCh + "장을 모두 읽어 <b>제" + round + "독</b>을 완독하였기에 이 증명서를 드립니다.") + "</p>";
+    if (isFinal && allDone) html += '<div class="cert-badge">1년 12독 전체 완독</div>';
+    html += '<div class="cert-sign"><div class="cert-issuer"><b>삼호교회 2027</b>Four Gospels 89 · 사복음서 통독</div>' +
+      '<div class="cert-seal"><span>완독 증명</span><small>' + (isFinal ? "12독 완독" : "참 잘했어요!") + "</small></div></div>";
+    html += '<p class="cert-note">이 증명서는 도전!일독에서 언제든 다시 볼 수 있습니다.</p>';
+    html += "</div></div></div>";
+    html += '<div class="cert-foot">';
+    html += '<a class="cert-sms" id="cert-sms" href="' + smsHref + '">' +
+      (isFinal ? "📩 " + REPORT_PHONE + " 완독 문자 보고" : "📩 " + REPORT_PHONE + " 문자 보고") + "</a>";
+    html += '<button type="button" class="cert-ok" id="cert-ok">확인</button>';
+    html += "</div>";
+
+    card.className = "cert-card" + (isFinal ? " gold" : "");
+    card.innerHTML = html;
+    /* 도장 안내 토스트가 증명서 위를 가리지 않도록 걷어 준다 */
+    var tEl = $("toast");
+    if (tEl) tEl.classList.remove("on");
+    var sc = card.querySelector(".cert-scroll");
+    if (sc) sc.scrollTop = 0;
+    var okBtn = $("cert-ok");
+    if (okBtn) okBtn.addEventListener("click", function () { closeCert(); });
+    var sms = $("cert-sms");
+    if (sms) sms.addEventListener("click", function () {
+      markRoundSent(round);
+      toast("문자 앱에 " + REPORT_PHONE + "과 완독 문구를 채웠어요");
+    });
+    wrap.hidden = false;
+    certRound = round;
+    navFlushSoon();               /* 증명서도 뒤로가기 한 칸 — 뒤로가면 증명서부터 닫힌다 */
+  }
+
+  function closeCert() {
+    var wrap = $("cert-wrap");
+    if (!wrap || wrap.hidden) return;
+    wrap.hidden = true;
+    certRound = 0;
+    navFlushSoon();
+  }
+  /* 도장이 찍힌 직후(0.65초 뒤) 자연스럽게 증명서가 뜨게 한다 */
+  function certSoon(round, delay) {
+    if (certTimer) window.clearTimeout(certTimer);
+    certTimer = window.setTimeout(function () {
+      certTimer = null;
+      openCert(round);
+    }, delay == null ? CERT_AFTER_STAMP : delay);
+  }
+  if ($("cert-wrap")) $("cert-wrap").addEventListener("click", function (e) { if (e.target === $("cert-wrap")) closeCert(); });
 
   var CHURCH_NOTICES = [
     {
@@ -2063,6 +2293,16 @@ const BIBLE = {"translation":"개역한글 (성경전서 개역한글판, 대한
         openRoundShare(rs.round, done, rs.chapters);
       });
       shareRow.appendChild(kbtn);
+
+      /* 완독한 회독은 증명서도 언제든 다시 열어 볼 수 있다 (12독은 금장 완독증명서) */
+      if (isDone) {
+        var cbtn = document.createElement("button");
+        cbtn.type = "button";
+        cbtn.className = "cert-btn" + (rs.round >= 12 ? " gold" : "");
+        cbtn.textContent = rs.round >= 12 ? "🏅 완독증명서 보기" : "📜 " + roundLabel(rs.round) + " 증명서 보기";
+        cbtn.addEventListener("click", function () { openCert(rs.round); });
+        shareRow.appendChild(cbtn);
+      }
       block.appendChild(shareRow);
     }
 
@@ -3023,7 +3263,7 @@ const BIBLE = {"translation":"개역한글 (성경전서 개역한글판, 대한
       var rDays = LIST.filter(function (x) { return x.round === d.round && !isRest(x); });
       var rDone = rDays.filter(function (x) { return readMap[x.date]; }).length;
       if (rDone >= rDays.length) {
-        openRoundShare(d.round, rDone, rDays.length);
+        certSoon(d.round, 420);       /* 방금 그 회독을 완독했다 — 도장이 찍힌 뒤 증명서 */
       }
     }
   });
@@ -3041,7 +3281,7 @@ const BIBLE = {"translation":"개역한글 (성경전서 개역한글판, 대한
 
   $("sheet-close").addEventListener("click", closeSheet);
   $("sheet-bg").addEventListener("click", closeSheet);
-  document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeSheet(); });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape") { closeCert(); closeSheet(); } });
 
   Array.prototype.forEach.call(document.querySelectorAll("#tabbar button"), function (b) {
     b.addEventListener("click", function () { showTab(b.getAttribute("data-tab")); });
@@ -3098,12 +3338,13 @@ const BIBLE = {"translation":"개역한글 (성경전서 개역한글판, 대한
     paintStamp(true, d.date);
     renderHome();
     if (tabId === "challenge") renderChallenge();
-    /* 그 달 회독을 이 날로 다 읽었으면 완독 보고를 알려 준다 */
+    /* 그 달 회독을 이 날로 다 읽었으면 완독 증명서를 띄운다 */
     var rDays = LIST.filter(function (x) { return x.round === d.round && !isRest(x); });
     var rMap = readDays();
     var rDone = rDays.filter(function (x) { return rMap[x.date]; }).length;
     if (rDone >= rDays.length) {
-      toast(roundLabel(d.round) + " 완독! 도전!일독에서 문자로 보고하세요");
+      toast(roundLabel(d.round) + " 완독! 증명서를 발급합니다");
+      certSoon(d.round);            /* 도장이 찍힌 걸 보고 0.65초 뒤에 증명서 */
     } else {
       toast(source === "speech" ? "말씀을 다 들어 읽음 도장이 자동으로 찍혔어요" : "말씀을 다 읽어 읽음 도장이 자동으로 찍혔어요");
     }
@@ -3287,15 +3528,18 @@ const BIBLE = {"translation":"개역한글 (성경전서 개역한글판, 대한
     } catch (e) { return false; }
   }
 
-  /* 지금 화면의 상태 — 탭·날(장)·팝업·시트 묶음 */
+  /* 지금 화면의 상태 — 탭·날(장)·팝업·증명서·시트 묶음 */
   function navSnap() {
     var pop = $("popup-wrap");
+    var cert = $("cert-wrap");
     var titles = [];
     for (var i = 0; i < sheetStack.length; i++) titles.push(sheetStack[i].title);
     return {
       tab: tabId || "home",
       day: viewIdx,
       popup: (pop && !pop.hidden) ? 1 : 0,
+      cert: (cert && !cert.hidden) ? 1 : 0,
+      certRound: certRound || 0,
       sheet: titles.length,
       titles: titles.join("\u0001"),
       sheets: sheetStack.slice(0)
@@ -3303,7 +3547,8 @@ const BIBLE = {"translation":"개역한글 (성경전서 개역한글판, 대한
   }
   function navSame(a, b) {
     return !!a && !!b && a.tab === b.tab && a.day === b.day &&
-      a.popup === b.popup && a.sheet === b.sheet && a.titles === b.titles;
+      a.popup === b.popup && a.cert === b.cert && a.certRound === b.certRound &&
+      a.sheet === b.sheet && a.titles === b.titles;
   }
 
   /* 화면이 바뀌었으면 히스토리에 반영한다.
@@ -3314,7 +3559,7 @@ const BIBLE = {"translation":"개역한글 (성경전서 개역한글판, 대한
     var cur = navSnap();
     var prev = nav.committed || nav.base;
     if (navSame(cur, prev)) return;
-    if (prev && (cur.sheet < prev.sheet || cur.popup < prev.popup)) {
+    if (prev && (cur.sheet < prev.sheet || cur.popup < prev.popup || cur.cert < prev.cert)) {
       nav.committed = cur;
       var top = nav.stack[nav.stack.length - 1];
       /* 열었던 것을 그대로 닫기만 했다면 그 칸을 히스토리에서도 지운다
@@ -3367,6 +3612,9 @@ const BIBLE = {"translation":"개역한글 (성경전서 개역한글판, 대한
       var pop = $("popup-wrap");
       if (snap.popup) { if (pop && pop.hidden) showPopupNotice(); }
       else if (pop && !pop.hidden) closePopupNotice();
+      var cw = $("cert-wrap");
+      if (snap.cert) { if (cw && cw.hidden) openCert(snap.certRound); }
+      else if (cw && !cw.hidden) closeCert();
       sheetStack = (snap.sheets || []).slice(0);
       renderSheetTop();
       if (snap.day !== viewIdx) renderDay(snap.day);
@@ -3416,6 +3664,7 @@ const BIBLE = {"translation":"개역한글 (성경전서 개역한글판, 대한
     nav.base = navSnap();
     nav.base.tab = "home";        /* 뒤로가기는 언제나 홈까지 — 시작 탭이 성경이어도 */
     nav.base.popup = 0;
+    nav.base.cert = 0; nav.base.certRound = 0;
     nav.base.sheet = 0; nav.base.titles = ""; nav.base.sheets = [];
     nav.committed = nav.base;
     nav.stack = [];
@@ -3426,7 +3675,7 @@ const BIBLE = {"translation":"개역한글 (성경전서 개역한글판, 대한
   }
 
   /* ── 시작 ───────────────────────────────── */
-  var APP_VERSION = "2026.12.17.2249";
+  var APP_VERSION = "2026.12.17.2301";
   applySettings();
 
   /* ── 홈 화면 앱 설치(PWA) ─────────────────
@@ -3793,6 +4042,8 @@ const BIBLE = {"translation":"개역한글 (성경전서 개역한글판, 대한
     },
     ytEmbedUrl: ytEmbedUrl, mountYoutube: mountYoutubeEmbed, ytSkip: ytSkip,
     openRoundShare: openRoundShare, roundSmsHref: roundSmsHref, buildRoundMsg: buildRoundMsg,
+    openCert: openCert, closeCert: closeCert, certSoon: certSoon,
+    certState: function () { return { round: certRound, open: !!($("cert-wrap") && !$("cert-wrap").hidden) }; },
     roundSent: function (round) { return lsGet("round_sent:" + round) || ""; },
     reportPhone: REPORT_PHONE,
     ytState: function () {
@@ -3806,7 +4057,8 @@ const BIBLE = {"translation":"개역한글 (성경전서 개역한글판, 대한
     nav: function () {
       var s = navSnap();
       return { ok: nav.ok, depth: nav.depth, stack: nav.stack.length,
-        tab: s.tab, day: s.day, popup: s.popup, sheets: s.sheet, titles: s.titles.split("\u0001").join(" | "),
+        tab: s.tab, day: s.day, popup: s.popup, cert: s.cert, certRound: s.certRound,
+        sheets: s.sheet, titles: s.titles.split("\u0001").join(" | "),
         rootAt: nav.rootAt, exitOK: nav.exitOK };
     },
     backHint: function () { return "한 번 더 누르면 종료됩니다"; }
