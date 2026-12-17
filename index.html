@@ -199,21 +199,28 @@ body[data-theme="dark"] .stamp{mix-blend-mode:screen}
 
 .ncard{margin:0 18px 26px;padding:14px 16px;border-radius:16px;background:var(--card);border:1px solid var(--line)}
 .nc-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
-.nc-title{font-size:12px;color:var(--muted);letter-spacing:.06em;font-weight:600}
+/* 카드 머리글 — '교회 소식'을 또렷하게(자간을 줄이고 진하게) */
+.nc-title{font-size:13px;color:var(--ink);letter-spacing:-.02em;font-weight:700}
 .nc-more{font-size:11.5px;color:var(--header)}
 body[data-theme="dark"] .nc-more{color:#8fb0e6}
 @media (prefers-color-scheme: dark){ body:not([data-theme="light"]) .nc-more{color:#8fb0e6} }
 .nc-list{display:flex;flex-direction:column;gap:8px}
-.nc-item{display:flex;align-items:flex-start;gap:9px;width:100%;text-align:left;padding:9px 10px;
-  border-radius:10px;background:var(--paper-2);border:1px solid var(--line)}
+/* 공지 항목 — 은은한 남색 배경·테두리와 왼쪽 강조선으로 한눈에 띄게 */
+.nc-item{display:flex;align-items:flex-start;gap:9px;width:100%;text-align:left;padding:10px 11px;
+  border-radius:10px;background:rgba(29,78,158,.055);border:1px solid rgba(29,78,158,.24);
+  border-left:3px solid var(--header)}
+body[data-theme="dark"] .nc-item{background:rgba(143,176,230,.10);border-color:rgba(143,176,230,.30);border-left-color:#8fb0e6}
+@media (prefers-color-scheme: dark){ body:not([data-theme="light"]) .nc-item{background:rgba(143,176,230,.10);border-color:rgba(143,176,230,.30);border-left-color:#8fb0e6} }
 .nc-item:active{filter:brightness(.96)}
 .nc-tag{flex:none;font-size:10px;font-weight:600;padding:2px 6px;border-radius:6px;
   background:var(--header);color:#fff;margin-top:1px}
 .nc-tag.ad{background:var(--seal)}
 .nc-text{flex:1;min-width:0}
-.nc-main{font-size:12.5px;font-weight:600;color:var(--ink);line-height:1.4;
+/* 제목·요약 모두 자간을 줄여 한 줄에서 더 또렷하고 단단하게 읽히도록 */
+.nc-main{font-size:13.5px;font-weight:700;color:var(--ink);line-height:1.4;letter-spacing:-.035em;
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.nc-sub{font-size:11px;font-weight:500;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nc-sub{font-size:11.5px;font-weight:600;color:var(--ink-soft);margin-top:2px;letter-spacing:-.03em;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
 .ycard{margin:12px 16px 0;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
 .yt-video{display:block;text-decoration:none;color:inherit;border-radius:10px;overflow:hidden;border:1px solid var(--line);background:var(--paper)}
@@ -550,9 +557,12 @@ body.chrome-tabbar-hidden .tabbar{max-height:0;padding-bottom:0;opacity:0;border
 .sheet-body{flex:1;min-height:0;overflow-y:auto;padding:14px 18px 22px}
 .sheet-p{margin:0 0 12px;font-size:13px;line-height:1.95;color:var(--ink-soft)}
 .sheet-p b{color:var(--ink)}
-/* 공지 상세 — 보낸 글의 줄바꿈과 빈 줄을 그대로 살린다 */
-.sheet-p.notice-body{white-space:pre-line}
-.notice-body .nb-h{font-weight:700;color:var(--ink)}
+/* 공지 상세 — 보낸 글의 줄바꿈과 빈 줄을 그대로 살린다.
+   자간·줄간격을 타이트하게 맞추고, 항목 이름(목표·방법·예배설교·프로그램)은 남색으로 강조 */
+.sheet-p.notice-body{white-space:pre-line;font-size:13.5px;line-height:1.58;letter-spacing:-.03em;color:var(--ink)}
+.sheet-p.notice-body .nb-h{font-weight:800;color:var(--header);letter-spacing:-.03em}
+body[data-theme="dark"] .sheet-p.notice-body .nb-h{color:#8fb0e6}
+@media (prefers-color-scheme: dark){ body:not([data-theme="light"]) .sheet-p.notice-body .nb-h{color:#8fb0e6} }
 .sheet-list{display:flex;flex-direction:column}
 .sheet-row{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid var(--line);width:100%;text-align:left}
 .sheet-row:active{background:var(--paper-2)}
@@ -669,8 +679,6 @@ body.chrome-tabbar-hidden .tabbar{max-height:0;padding-bottom:0;opacity:0;border
         <div class="hh-rule"></div>
         <div class="hh-sub">도전! 4복음서 읽기</div>
       </div>
-      <div class="notice" id="notice" hidden></div>
-
       <div class="daycard" id="daycard">
         <div class="dc-top">
           <span class="round-badge" id="round-badge">—</span>
@@ -3199,7 +3207,7 @@ const BIBLE = {"translation":"개역한글 (성경전서 개역한글판, 대한
   })();
 
   /* ── 시작 ───────────────────────────────── */
-  var APP_VERSION = "2026.12.17.1925";
+  var APP_VERSION = "2026.12.17.1945";
   applySettings();
 
   /* ── 홈 화면 앱 설치(PWA) ─────────────────
@@ -3224,7 +3232,6 @@ const BIBLE = {"translation":"개역한글 (성경전서 개역한글판, 대한
   })();
 
   (function boot() {
-    var notice = $("notice"), msg = "";
     /* 마지막으로 보던 곳 — 저장된 값이 하나도 없으면 '처음 접속'이다 */
     var saved = { any: false, idx: null, tab: "", scroll: 0 };
     try {
@@ -3242,19 +3249,13 @@ const BIBLE = {"translation":"개역한글 (성경전서 개역한글판, 대한
       }
     } catch (e) { }
 
+    /* 개강 전 안내 박스는 화면에서 뺐다 — 개강 전에도 1일차 분량을 그대로 보여 준다 */
     if (targetIdx < 0) {
       if (todayISO < START_ISO) {
-        var dd = daysBetween(todayISO, START_ISO);
-        msg = "<b>개강까지 " + dd + "일</b> · 2027년 1월 1일 (금) 시작. 1일차 분량(" + LIST[0].chapterLabel + ")을 미리 보여드립니다.";
         viewIdx = 0;                      /* 처음 접속 — 1일차(마태복음 1장) 맨 위 */
       } else {
-        msg = "<b>2027년 일정이 끝났습니다.</b> 마지막 날을 보여드립니다.";
         viewIdx = DAYS - 1;
       }
-      notice.innerHTML = msg;
-      notice.hidden = !(todayISO < START_ISO);
-    } else {
-      notice.hidden = true;
     }
 
     /* 저장된 날이 있으면 그 날을 열고, 없으면(처음 접속) 1일차 맨 위에서 시작 */
