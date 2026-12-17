@@ -674,7 +674,7 @@ body[data-theme="dark"] .sheet-p.notice-body .nb-h{color:#8fb0e6}
    상장처럼 격식 있게: 남색 이중 테두리의 종이 본지 위에 제목·회독 기간·읽은 범위·발급일을
    두고, 오른쪽 아래에 붉은 원형 인장을 찍는다. 12독은 금색 테두리·금장 휘장으로 한눈에
    구분한다. 화면이 작아도 잘리지 않도록 카드 안쪽(.cert-scroll)만 스크롤하고,
-   문자 보고·확인 버튼은 바닥에 붙여 둔다. */
+   확인 버튼은 바닥에 붙여 둔다. */
 .cert-wrap{position:fixed;inset:0;z-index:35;display:flex;align-items:center;justify-content:center;
   padding:14px;background:rgba(12,9,4,.62);backdrop-filter:blur(3px)}
 .cert-wrap[hidden]{display:none !important}
@@ -732,13 +732,11 @@ body[data-theme="dark"] .sheet-p.notice-body .nb-h{color:#8fb0e6}
   background:var(--gold-soft)}
 .cert-foot{flex:none;display:flex;align-items:center;gap:8px;
   padding:9px 11px calc(9px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:var(--card)}
-.cert-sms{flex:1;display:flex;align-items:center;justify-content:center;min-height:44px;padding:6px 9px;
-  border-radius:10px;background:var(--header);color:var(--header-ink);text-decoration:none;
-  font-size:12.5px;font-weight:700;letter-spacing:-.02em;line-height:1.25;text-align:center;word-break:keep-all}
-.cert-sms:active{filter:brightness(.92)}
-.cert-ok{flex:none;min-width:62px;min-height:44px;padding:0 13px;border-radius:10px;border:1px solid var(--line);
-  background:var(--paper-2);color:var(--cert-line);font-size:13px;font-weight:700}
-.cert-ok:active{filter:brightness(.96)}
+/* 증명서에는 문자 보내기 버튼을 두지 않는다 — 바닥에는 '확인' 하나만 꽉 차게 */
+.cert-ok{flex:1 1 100%;width:100%;min-height:46px;padding:6px 12px;border-radius:10px;border:1px solid var(--header-2);
+  background:var(--header);color:var(--header-ink);font-size:14px;font-weight:700;letter-spacing:-.01em;
+  box-shadow:0 3px 0 rgba(23,63,131,.22)}
+.cert-ok:active{filter:brightness(.94)}
 /* 아주 작은 화면(iPhone SE 1세대 등 320×568)에서도 한눈에 들어오게 */
 @media (max-height:640px){
   .cert-scroll{padding:9px 8px 4px}
@@ -757,8 +755,7 @@ body[data-theme="dark"] .sheet-p.notice-body .nb-h{color:#8fb0e6}
   .cert-seal small{font-size:8px}
   .cert-note{font-size:9.5px}
   .cert-foot{padding:7px 9px calc(7px + env(safe-area-inset-bottom))}
-  .cert-sms{min-height:40px;font-size:12px}
-  .cert-ok{min-height:40px}
+  .cert-ok{min-height:42px;font-size:13.5px}
 }
 
 @media (prefers-reduced-motion: reduce){
@@ -1531,18 +1528,6 @@ const BIBLE = {"translation":"개역한글 (성경전서 개역한글판, 대한
     var days = LIST.filter(function (x) { return x.round === round && !isRest(x); });
     return { days: days, first: days[0] || null, last: days[days.length - 1] || null };
   }
-  /* 발급 문구 — 문자 보고에도 같은 문구를 쓴다 */
-  function certMsg(round, isFinal, allDone) {
-    var name = "";
-    try { name = window.localStorage.getItem("userName") || ""; } catch (e) { }
-    var who = name ? name + " 성도" : "성도";
-    if (!isFinal) return buildRoundMsg(round, roundSpanOf(round) ? roundSpanOf(round).chapters : 89,
-      roundSpanOf(round) ? roundSpanOf(round).chapters : 89);
-    return "[Four Gospels 89 · 삼호교회 2027] " + who + " 사복음서 12독 완독증명서 발급 보고드립니다.\n" +
-      (allDone ? "· 1년 12독 전체 완독: 89장 × 12독 = " + ncomma(PLAN.totalChapters) + "장\n" : "· 12월 12독 완독: 89장\n") +
-      "· 완료일: " + todayISO;
-  }
-
   function openCert(round) {
     var wrap = $("cert-wrap"), card = $("cert-card");
     if (!wrap || !card) return;
@@ -1561,7 +1546,6 @@ const BIBLE = {"translation":"개역한글 (성경전서 개역한글판, 대한
     var fromTxt = fl.first ? (fl.first.book + " " + (fl.first.chapterStart || fl.first.chapter) + "장") : "마태복음 1장";
     var toTxt = fl.last ? (fl.last.book + " " + (fl.last.chapterEnd || fl.last.chapter) + "장") : "요한복음 21장";
     var rangeTxt = fromTxt + " – " + toTxt + " · " + totalCh + "장 완독";
-    var smsHref = roundSmsHref(certMsg(round, isFinal, allDone)).replace(/&/g, "&amp;");
 
     var html = "";
     html += '<div class="cert-scroll"><div class="cert-sheet"><div class="cert-inner">';
@@ -1588,8 +1572,6 @@ const BIBLE = {"translation":"개역한글 (성경전서 개역한글판, 대한
     html += '<p class="cert-note">이 증명서는 도전!일독에서 언제든 다시 볼 수 있습니다.</p>';
     html += "</div></div></div>";
     html += '<div class="cert-foot">';
-    html += '<a class="cert-sms" id="cert-sms" href="' + smsHref + '">' +
-      (isFinal ? "📩 " + REPORT_PHONE + " 완독 문자 보고" : "📩 " + REPORT_PHONE + " 문자 보고") + "</a>";
     html += '<button type="button" class="cert-ok" id="cert-ok">확인</button>';
     html += "</div>";
 
@@ -1602,11 +1584,6 @@ const BIBLE = {"translation":"개역한글 (성경전서 개역한글판, 대한
     if (sc) sc.scrollTop = 0;
     var okBtn = $("cert-ok");
     if (okBtn) okBtn.addEventListener("click", function () { closeCert(); });
-    var sms = $("cert-sms");
-    if (sms) sms.addEventListener("click", function () {
-      markRoundSent(round);
-      toast("문자 앱에 " + REPORT_PHONE + "과 완독 문구를 채웠어요");
-    });
     wrap.hidden = false;
     certRound = round;
     navFlushSoon();               /* 증명서도 뒤로가기 한 칸 — 뒤로가면 증명서부터 닫힌다 */
@@ -3675,7 +3652,7 @@ const BIBLE = {"translation":"개역한글 (성경전서 개역한글판, 대한
   }
 
   /* ── 시작 ───────────────────────────────── */
-  var APP_VERSION = "2026.12.17.2301";
+  var APP_VERSION = "2026.12.17.2307";
   applySettings();
 
   /* ── 홈 화면 앱 설치(PWA) ─────────────────
