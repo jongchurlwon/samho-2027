@@ -652,7 +652,7 @@ body.chrome-tabbar-hidden .tabbar{max-height:0;padding-bottom:0;opacity:0;border
 
       <div class="ncard">
         <div class="nc-head">
-          <span class="nc-title">교회 소식 · 알림</span>
+          <span class="nc-title">교회 소식</span>
           <button type="button" class="nc-more" id="btn-notices">전체 보기 ›</button>
         </div>
         <div class="nc-list" id="hv-notices"></div>
@@ -762,7 +762,7 @@ body.chrome-tabbar-hidden .tabbar{max-height:0;padding-bottom:0;opacity:0;border
         <p><b>삼호교회 2027 — 사복음서 1년 12독</b> 앱의 동작하는 시제품입니다. 화면과 흐름을 확인하기 위한 것이며 실제 서비스가 아닙니다.</p>
         <p>365일 = 한 달 1독씩 12독입니다. 하루 2~4장(대부분 3장)씩 달마다 마태복음 1장에서 요한복음 21장까지 89장을 읽고, 1년에 1,068장(3,779절 × 12)을 읽습니다.</p>
         <p>본문은 개역한글(대한성서공회, 1961) 사복음서 전문 3,779절입니다. 개역개정은 저작권이 있어 넣지 않았습니다.</p>
-        <p class="fine">도장과 설정은 이 기기 브라우저에만 저장됩니다. 로그인·서버·알림은 아직 없습니다. (버전 <span id="app-ver">2026.12.17.1711</span>)</p>
+        <p class="fine">도장과 설정은 이 기기 브라우저에만 저장됩니다. 로그인·서버·알림은 아직 없습니다. (버전 <span id="app-ver">2026.12.17.1716</span>)</p>
       </div>
     </div>
   </section>
@@ -1301,8 +1301,7 @@ const BIBLE = {"translation":"개역한글 (성경전서 개역한글판, 대한
       title: "Four Gospels 89 연간 계획 안내",
       sub: "매월 1독 · 연 12독 · 하루 3장 · 앱 체크",
       body: FG89_BODY
-    },
-    { tag: "알림", isAd: true, title: "각 독 완료 시 010-4750-3481로 문자 보고하기", sub: "도전!일독 탭에서 완독 보고 문자를 바로 보낼 수 있어요", body: "1독부터 12독(각 89장)까지 마칠 때마다 '도전!일독' 화면의 보고 버튼을 눌러 주세요. 버튼을 누르면 010-4750-3481로 보낼 번호와 완독 문구가 채워진 문자 앱이 바로 열립니다. 카카오톡으로 보내려면 같은 화면의 '카톡 등 다른 앱으로 공유'를 쓰시면 됩니다." }
+    }
   ];
 
   function openNoticeDetail(idx) {
@@ -1317,7 +1316,7 @@ const BIBLE = {"translation":"개역한글 (성경전서 개역한글판, 대한
   }
 
   function openAllNotices() {
-    openSheet("교회 소식 · 알림", function (body) {
+    openSheet("교회 소식", function (body) {
       CHURCH_NOTICES.forEach(function (n, idx) {
         sheetRow(body, "[" + n.tag + "] " + n.title, "보기 ›", function () {
           openNoticeDetail(idx);
@@ -3047,7 +3046,7 @@ const BIBLE = {"translation":"개역한글 (성경전서 개역한글판, 대한
   })();
 
   /* ── 시작 ───────────────────────────────── */
-  var APP_VERSION = "2026.12.17.1711";
+  var APP_VERSION = "2026.12.17.1716";
   applySettings();
 
   /* ── 홈 화면 앱 설치(PWA) ─────────────────
