@@ -320,7 +320,7 @@ body[data-theme="dark"] .v .vn{color:#bdbdbd}
 .v.speaking{background:var(--seal-soft)}
 .v.target{background:var(--seal-soft)}
 .v.missing .vt{color:var(--muted);font-style:italic}
-.bible-end{margin-top:26px;padding-top:18px;border-top:1px solid var(--line);display:flex;flex-direction:column;align-items:center;gap:6px}
+.bible-end{position:relative;margin-top:26px;padding-top:18px;border-top:1px solid var(--line);display:flex;flex-direction:column;align-items:center;gap:6px}
 /* 본문 끝 맨 위 — 지금 읽은 장 범위 (참 잘했어요! 도장 위) */
 .be-range{display:inline-flex;align-items:baseline;gap:7px;margin:0 0 6px;padding:7px 15px;
   border-radius:999px;background:rgba(36,88,166,.08);color:#1f4c8c;
@@ -332,7 +332,10 @@ body[data-theme="dark"] .be-range .br-cnt{color:#7da9f0}
   body:not([data-theme="light"]) .be-range{background:rgba(125,169,240,.16);color:#9dc0f5}
   body:not([data-theme="light"]) .be-range .br-cnt{color:#7da9f0}
 }
-.bible-end .be-stamp{position:relative;right:auto;top:auto;margin:4px 0 12px}
+/* 장 범위 배지는 줄 왼쪽, 도장은 그 오른쪽 빈 자리에 얹는다 (도장은 흐름에서 뺀다) */
+.bible-end .be-range{align-self:flex-start}
+/* 도장은 종이 위에 톡 얹히듯 — 흐름에서 빼 두어서 찍혀도 '다음 읽기'와 하단 버튼이 1px도 밀리지 않는다 */
+.bible-end .be-stamp{position:absolute;right:0;top:2px;margin:0}
 /* 이전/다음 읽기 줄 — 참고 화면(성경 앱)처럼 좌우 끝에 크고 시원하게 */
 .be-nav{display:flex;align-items:center;justify-content:space-between;width:100%;margin:6px 0 2px}
 .be-nav button{flex:none;font-size:20px;font-weight:700;letter-spacing:-.01em;color:#2458a6;
@@ -343,19 +346,24 @@ body[data-theme="dark"] .be-nav button{color:#7da9f0}
 @media (prefers-color-scheme: dark){ body:not([data-theme="light"]) .be-nav button{color:#7da9f0} }
 /* 하단 메인 버튼 — 참고 화면처럼 둥근 사각 테두리.
    색이 없다가 왼쪽에서 오른쪽으로 파란색이 차오르고, 다 채워진 뒤 시간차를 두고 도장이 찍힌다. */
-.bible-end .btn-check{flex:none;position:relative;overflow:hidden;width:100%;min-width:240px;max-width:340px;height:54px;
+.bible-end .btn-check{flex:none;position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;
+  width:100%;min-width:240px;max-width:340px;height:54px;
   border-radius:12px;border:2px solid var(--brand);color:var(--brand);background:transparent;
-  font-size:clamp(14px,4.4vw,18px);font-weight:700;letter-spacing:-.03em;gap:8px;margin-top:10px;
+  font-size:clamp(14px,4.4vw,18px);font-weight:700;letter-spacing:-.03em;margin-top:10px;
   padding:0 12px;white-space:nowrap}
-/* 차오르는 색 — ::before가 본문 글자를 덮고, ::after가 같은 글자를 흰색으로 얹는다.
-   그래서 색이 지나간 자리부터 글자색이 파란색 → 흰색으로 자연스럽게 바뀐다. */
+/* 차오르는 색 — ::before가 본문 글자를 덮고, 같은 글자를 흰색으로 쌓아 둔 .bc-ink가 그 위에서 같이 드러난다.
+   두 글자가 같은 flex 규칙으로 놓이므로, 색이 지나간 자리부터 글자색만 파란색 → 흰색으로 바뀐다. */
 .bible-end .btn-check::before{content:"";position:absolute;left:0;top:0;bottom:0;width:0;
   background:var(--brand);transition:width .65s ease-out;pointer-events:none}
 .bible-end .btn-check.is-filling::before{width:100%}
-.bible-end .btn-check::after{content:"";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
-  gap:8px;padding:0 12px;color:var(--brand-ink);font:inherit;letter-spacing:inherit;
-  clip-path:inset(0 100% 0 0);transition:clip-path .65s ease-out;pointer-events:none}
-.bible-end .btn-check.is-filling::after{content:attr(data-fill-label);clip-path:inset(0 0 0 0)}
+/* 버튼 안 한 줄 — 큰 '참 잘했어요!'와 작은 보조 표기('자동확인' / '취소') */
+.bible-end .btn-check .bc-row{display:flex;align-items:center;justify-content:center;gap:9px;pointer-events:none}
+.bible-end .btn-check .bc-sub{font-size:.72em;font-weight:600;letter-spacing:-.01em;opacity:.62}
+/* 색이 차오르는 동안 그 위에 얹히는 흰색 글자 — 같은 내용·같은 배치라 글자가 어긋나지 않는다 */
+.bible-end .btn-check .bc-ink{position:absolute;inset:0;padding:0 12px;color:var(--brand-ink);
+  clip-path:inset(0 100% 0 0);transition:clip-path .65s ease-out}
+.bible-end .btn-check.is-filling .bc-ink{clip-path:inset(0 0 0 0)}
+.bible-end .btn-check.checked .bc-ink{display:none}
 .bible-end .btn-check:active{background:rgba(36,88,166,.09)}
 .bible-end .btn-check.checked{background:var(--brand);border-color:var(--brand);color:var(--brand-ink)}
 /* 딸깍 — 도장이 찍히는 순간 버튼도 살짝 눌린다 */
@@ -794,7 +802,7 @@ body.chrome-tabbar-hidden .tabbar{max-height:0;padding-bottom:0;opacity:0;border
         <p><b>삼호교회 2027 — 사복음서 1년 12독</b> 앱의 동작하는 시제품입니다. 화면과 흐름을 확인하기 위한 것이며 실제 서비스가 아닙니다.</p>
         <p>365일 = 한 달 1독씩 12독입니다. 하루 2~4장(대부분 3장)씩 달마다 마태복음 1장에서 요한복음 21장까지 89장을 읽고, 1년에 1,068장(3,779절 × 12)을 읽습니다.</p>
         <p>본문은 개역한글(대한성서공회, 1961) 사복음서 전문 3,779절입니다. 개역개정은 저작권이 있어 넣지 않았습니다.</p>
-        <p class="fine">도장과 설정은 이 기기 브라우저에만 저장됩니다. 로그인·서버 기능은 아직 없습니다. (버전 <span id="app-ver">2026.12.17.1825</span>)</p>
+        <p class="fine">도장과 설정은 이 기기 브라우저에만 저장됩니다. 로그인·서버 기능은 아직 없습니다. (버전 <span id="app-ver">2026.12.17.1913</span>)</p>
       </div>
     </div>
   </section>
@@ -1098,7 +1106,7 @@ const BIBLE = {"translation":"개역한글 (성경전서 개역한글판, 대한
   var currentVerses = [];
   var verseEls = [];
   var chMarks = [];      /* 지금 본문의 장 완료 체크 — 장 제목(.ch)과 장 경계(.ch-done) 한 쌍 */
-  var bibleFillBtn = null;  /* 본문 끝 '참 잘했어요! (자동확인)' 버튼 — 색 채움 상태를 걸 대상 */
+  var bibleFillBtn = null;  /* 본문 끝 '참 잘했어요!' 버튼 — 색 채움 상태를 걸 대상 */
 
   /* ── 공통: 머리글·플레이어 ───────────────── */
   function paintTopbar() {
@@ -1106,23 +1114,22 @@ const BIBLE = {"translation":"개역한글 (성경전서 개역한글판, 대한
     $("tb-book-label").textContent = isRest(d) ? roundLabel(d.round) + " 보충일" : d.chapterLabel;
   }
 
-  /* 성경 본문 끝 버튼 문구 — 참고 화면의 큰 테두리 버튼에 맞춘 형태.
-     색이 차오르는 동안에도 같은 문구를 유지하고, 도장까지 찍혀야 완료 문구로 바뀐다. */
-  var BIBLE_CHECKED_LABEL = "참 잘했어요! (자동확인) ✓ (취소)";
-  var BIBLE_UNCHECKED_LABEL = "참 잘했어요! (자동확인) ○";
+  /* 본문 끝 버튼 문구 — 큰 '참 잘했어요!'와 작은 보조 표기('자동확인' / '취소')를 한 줄로 둔다.
+     색이 차오르는 동안 위에 얹히는 흰색 글자(.bc-ink)도 같은 내용·같은 배치라서,
+     색이 지나간 자리부터 글자색만 파란색 → 흰색으로 바뀐다. */
+  function bibleCheckLabel(read) {
+    return "참 잘했어요!" + (read ? '<span class="chk-mark">✓</span>' : "") +
+      '<span class="bc-sub">' + (read ? "취소" : "자동확인") + "</span>";
+  }
 
   /* 본문 끝 버튼 문구 — 완료한 날은 체크를 동그란 배지로 감싸 한눈에 띄게 */
   function setBibleCheckText(btn, read, rest) {
     if (!btn) return;
     if (rest) { btn.textContent = read ? "묵상 완료 · 취소" : "보충·묵상 완료"; return; }
-    /* 색이 차오르는 동안 글자 위에 얹을 흰색 글자(::after)도 같은 문구를 쓴다 */
-    if (btn.setAttribute) btn.setAttribute("data-fill-label", BIBLE_UNCHECKED_LABEL);
-    if (read) {
-      if (btn.classList) btn.classList.remove("is-filling", "is-fill-instant");
-      btn.innerHTML = '참 잘했어요! (자동확인) <span class="chk-mark">✓</span> (취소)';
-    } else {
-      btn.textContent = BIBLE_UNCHECKED_LABEL;
-    }
+    if (read && btn.classList) btn.classList.remove("is-filling", "is-fill-instant");
+    if (btn.innerHTML === undefined) return;
+    btn.innerHTML = '<span class="bc-row">' + bibleCheckLabel(!!read) + "</span>" +
+      '<span class="bc-row bc-ink" aria-hidden="true">' + bibleCheckLabel(false) + "</span>";
   }
 
   /* 성경 본문 끝 도장 — 참고 화면에는 없지만 '참 잘했어요!'를 그대로 살린다 */
@@ -3074,7 +3081,6 @@ const BIBLE = {"translation":"개역한글 (성경전서 개역한글판, 대한
     var b = bibleFillBtn;
     if (!b) return false;
     b.classList.add("is-filling");
-    if (b.setAttribute) b.setAttribute("data-fill-label", BIBLE_UNCHECKED_LABEL);
     return true;
   }
 
@@ -3192,7 +3198,7 @@ const BIBLE = {"translation":"개역한글 (성경전서 개역한글판, 대한
   })();
 
   /* ── 시작 ───────────────────────────────── */
-  var APP_VERSION = "2026.12.17.1825";
+  var APP_VERSION = "2026.12.17.1913";
   applySettings();
 
   /* ── 홈 화면 앱 설치(PWA) ─────────────────
