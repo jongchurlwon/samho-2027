@@ -236,6 +236,15 @@ body[data-theme="dark"] .nc-item{background:rgba(143,176,230,.10);border-color:r
 .yt-title{font-size:13px;font-weight:600;line-height:1.45;color:var(--ink);
   display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .yt-meta{font-size:11px;color:var(--muted);margin-top:4px}
+.yt-quiz{display:flex;align-items:center;gap:10px;margin-top:10px;padding:11px 13px;border-radius:10px;
+  border:1px solid var(--line);background:var(--paper);text-decoration:none;color:inherit;letter-spacing:-.02em}
+.yt-quiz:active{background:var(--paper-2)}
+.yq-badge{flex:0 0 auto;display:inline-flex;align-items:center;height:22px;padding:0 8px;border-radius:999px;
+  background:#dc2626;color:#fff;font-size:11px;font-weight:700;letter-spacing:-.02em}
+.yq-body{display:flex;flex-direction:column;min-width:0}
+.yq-title{font-size:13px;font-weight:700;color:var(--ink);line-height:1.35;letter-spacing:-.02em;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.yq-sub{font-size:11px;font-weight:600;color:var(--muted);margin-top:2px;letter-spacing:-.02em}
 .qlinks{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
 .qlink{display:flex;align-items:center;justify-content:center;gap:6px;height:40px;border-radius:10px;
   border:1px solid var(--line);background:var(--paper);color:var(--ink);font-size:12.5px;font-weight:600;text-decoration:none}
@@ -724,6 +733,13 @@ body[data-theme="dark"] .sheet-p.notice-body .nb-h{color:#8fb0e6}
             <div class="yt-meta" id="yt-video-meta">삼호교회TV · 눌러서 유튜브로 보기</div>
           </a>
         </div>
+        <a class="yt-quiz" id="yt-quiz" href="https://youtube.com/post/UgkxhLR-jT0ni054SQjWjUC-EFEyHSONjKNy?si=0NgWRK_3wjCIyB6D" target="_blank" rel="noopener" aria-label="삼호교회TV 유튜브 커뮤니티 성경 퀴즈 게시물 바로가기">
+          <span class="yq-badge">퀴즈</span>
+          <span class="yq-body">
+            <span class="yq-title">바로의 꿈을 풀이한 사람은?</span>
+            <span class="yq-sub">유튜브 게시물 바로가기 ›</span>
+          </span>
+        </a>
         <div class="qlinks">
           <a class="qlink" href="https://www.youtube.com/@TV-gu9xm" target="_blank" rel="noopener">▶ 삼호교회TV</a>
           <a class="qlink" href="http://samho.or.kr/" target="_blank" rel="noopener">🌐 교회 홈페이지</a>
@@ -3207,7 +3223,7 @@ const BIBLE = {"translation":"개역한글 (성경전서 개역한글판, 대한
   })();
 
   /* ── 시작 ───────────────────────────────── */
-  var APP_VERSION = "2026.12.17.1945";
+  var APP_VERSION = "2026.12.17.2211";
   applySettings();
 
   /* ── 홈 화면 앱 설치(PWA) ─────────────────
