@@ -497,6 +497,9 @@ body.chrome-tabbar-hidden .tabbar{max-height:0;padding-bottom:0;opacity:0;border
 .sheet-body{flex:1;min-height:0;overflow-y:auto;padding:14px 18px 22px}
 .sheet-p{margin:0 0 12px;font-size:13px;line-height:1.95;color:var(--ink-soft)}
 .sheet-p b{color:var(--ink)}
+/* 공지 상세 — 보낸 글의 줄바꿈과 빈 줄을 그대로 살린다 */
+.sheet-p.notice-body{white-space:pre-line}
+.notice-body .nb-h{font-weight:700;color:var(--ink)}
 .sheet-list{display:flex;flex-direction:column}
 .sheet-row{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid var(--line);width:100%;text-align:left}
 .sheet-row:active{background:var(--paper-2)}
@@ -1273,7 +1276,12 @@ const BIBLE = {"translation":"개역한글 (성경전서 개역한글판, 대한
   if ($("popup-wrap")) $("popup-wrap").addEventListener("click", function (e) { if (e.target === $("popup-wrap")) closePopupNotice(); });
 
   var CHURCH_NOTICES = [
-    { tag: "공지", isAd: false, title: "2027년 영성훈련 · 사복음서 1년 12독 캠프 안내", sub: "1월 1일 시작 · 한 달에 1독, 하루 2~4장", body: "삼호교회 온 성도가 2027년 한 해 동안 마태·마가·누가·요한복음(89장)을 달마다 한 번씩, 모두 12번 완독하는 영성훈련 캠프입니다. 달마다 1일부터 말일까지 하루 2~4장씩 읽고 말씀 끝의 '읽음 도장'을 눌러 주세요." },
+    {
+      tag: "공지", isAd: false,
+      title: "Four Gospels 89 연간 계획 안내",
+      sub: "매월 1독 · 연 12독 · 하루 3장 · 앱 체크",
+      body: "목표\n4복음서를 매월 1번 통독, 연 12번 통독\n\n방법\n1) 하루에 3장\n2) 앱을 통하여 체크\n\n예배설교\n1. 주일설교: 마가복음 강해\n2. 주일저녁: 비유, 질문\n3. 수요설교: 8복, 인물\n4. 금요설교: 기적, 치유\n5. 새벽설교: 마태, 누가, 요한 큐티\n\n프로그램\n1. 신년특별새벽기도회 (1월)\n2. 예수님 말씀 필사 (노트)\n3. 쇼츠 퀴즈 (앱 활용)\n4. 성지순례(이스라엘) (9월)"
+    },
     { tag: "알림", isAd: true, title: "각 독 완료 시 목사님께 카톡 보고하기", sub: "도전!일독 탭에서 완독 보고를 보낼 수 있어요", body: "1독부터 12독(각 89장)까지 마칠 때마다 '도전!일독' 화면에서 목사님께 완독 보고 카톡을 보내 주세요. 구역별 진행 현황도 함께 응원합니다." }
   ];
 
@@ -1282,8 +1290,13 @@ const BIBLE = {"translation":"개역한글 (성경전서 개역한글판, 대한
     if (!item) return;
     openSheet(item.tag + " · " + item.title, function (body) {
       var p = document.createElement("p");
-      p.className = "sheet-p";
-      p.textContent = item.body;
+      p.className = "sheet-p notice-body";
+      /* 첫 줄에 홀로 선 항목 이름(목표·방법·예배설교·프로그램)은 굵게 */
+      p.innerHTML = String(item.body || "").split("\n").map(function (ln) {
+        var esc = ln.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+        if (/^(목표|방법|예배설교|프로그램)$/.test(ln.trim())) return '<b class="nb-h">' + esc + "</b>";
+        return esc;
+      }).join("\n");
       body.appendChild(p);
     });
   }
@@ -2972,7 +2985,7 @@ const BIBLE = {"translation":"개역한글 (성경전서 개역한글판, 대한
   })();
 
   /* ── 시작 ───────────────────────────────── */
-  var APP_VERSION = "2026.12.15.1155";
+  var APP_VERSION = "2026.12.17.1545";
   applySettings();
 
   (function () {
