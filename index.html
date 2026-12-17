@@ -560,6 +560,15 @@ body.chrome-tabbar-hidden .tabbar{max-height:0;padding-bottom:0;opacity:0;border
 .popup-foot button{padding:8px 14px;font-size:13.5px;font-weight:700;color:var(--header);border-radius:8px}
 .popup-foot button + button{border-left:1px solid var(--line);color:var(--header)}
 .popup-foot button:active{background:var(--paper-2)}
+/* 아주 작은 화면(iPhone SE 1세대 등 320×568)에서도 한 번에 보이도록 조금 더 씨줄하게 */
+@media (max-height:640px){
+  .popup-hero{height:104px}
+  .popup-hero-text{padding:0 14px 9px;gap:4px}
+  .popup-badge{font-size:10px;padding:2px 8px}
+  .popup-title{font-size:19px}
+  .popup-body{padding:9px 14px 7px}
+  .popup-text{font-size:11.8px;line-height:1.4}
+}
 
 @media (prefers-reduced-motion: reduce){
   .stamp.on{animation:none;opacity:.86;transform:rotate(-11deg) scale(1)}
@@ -742,7 +751,7 @@ body.chrome-tabbar-hidden .tabbar{max-height:0;padding-bottom:0;opacity:0;border
         <p><b>삼호교회 2027 — 사복음서 1년 12독</b> 앱의 동작하는 시제품입니다. 화면과 흐름을 확인하기 위한 것이며 실제 서비스가 아닙니다.</p>
         <p>365일 = 한 달 1독씩 12독입니다. 하루 2~4장(대부분 3장)씩 달마다 마태복음 1장에서 요한복음 21장까지 89장을 읽고, 1년에 1,068장(3,779절 × 12)을 읽습니다.</p>
         <p>본문은 개역한글(대한성서공회, 1961) 사복음서 전문 3,779절입니다. 개역개정은 저작권이 있어 넣지 않았습니다.</p>
-        <p class="fine">도장과 설정은 이 기기 브라우저에만 저장됩니다. 로그인·서버·알림은 아직 없습니다. (버전 <span id="app-ver">2026.12.17.1632</span>)</p>
+        <p class="fine">도장과 설정은 이 기기 브라우저에만 저장됩니다. 로그인·서버·알림은 아직 없습니다. (버전 <span id="app-ver">2026.12.17.1655</span>)</p>
       </div>
     </div>
   </section>
@@ -2960,7 +2969,7 @@ const BIBLE = {"translation":"개역한글 (성경전서 개역한글판, 대한
   })();
 
   /* ── 시작 ───────────────────────────────── */
-  var APP_VERSION = "2026.12.17.1645";
+  var APP_VERSION = "2026.12.17.1655";
   applySettings();
 
   /* ── 홈 화면 앱 설치(PWA) ─────────────────
