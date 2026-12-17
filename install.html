@@ -98,8 +98,7 @@ h1{
 .switcher button svg{width:18px;height:18px;flex:none}
 .switcher button[aria-selected="true"]{
   background:var(--card);color:var(--header);box-shadow:0 1px 4px rgba(0,0,0,.12);
-}
-.switcher button:active{color:var(--header)}
+}.switcher button:active{color:var(--header)}
 
 /* ── 패널 ─────────────────────────────── */
 .panel{
@@ -226,6 +225,19 @@ h1{
   opacity:0;transition:opacity .18s ease;
 }
 .toast.on{opacity:1}
+
+/* 글자가 줄 끝에서 "("만 떨어지지 않게 */
+.nw{white-space:nowrap}
+
+/* 다크 모드 — 어두운 배경 위의 남색 글자를 밝게 */
+@media (prefers-color-scheme: dark){
+  .switcher button[aria-selected="true"],
+  .switcher button:active,
+  .btn.ghost,
+  .mockhead .c{color:#a9c6fa}
+  .btn.ghost{border-color:rgba(169,198,250,.34)}
+  .switcher button[aria-selected="true"]{background:rgba(169,198,250,.16);box-shadow:none}
+}
 </style>
 <script>
   /* 설치 안내 이벤트는 페이지 스크립트보다 먼저 올 수 있어서 여기서 잡아 둔다. */
@@ -392,7 +404,7 @@ h1{
           <li>
             <span class="num">1</span>
             <div class="step-body">
-              <div class="step-title">화면 <b>아래쪽 가운데</b>의 <b>공유</b> 버튼(<b class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3"/><path d="m8 7 4-4 4 4"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg></b>) 누르기</div>
+              <div class="step-title">화면 <b>아래쪽 가운데</b>의 <b>공유</b> 버튼<span class="nw">(<b class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3"/><path d="m8 7 4-4 4 4"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg></b>)</span> 누르기</div>
               <div class="mockbar" aria-hidden="true">
                 <span class="i"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 5H7a3 3 0 0 0-3 3v9a3 3 0 0 0 3 3h9a3 3 0 0 0 3-3v-7"/><path d="M16 3h5v5"/><path d="M21 3 12 12"/></svg></span>
                 <span class="i"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
