@@ -840,7 +840,7 @@ body[data-theme="dark"] .sheet-p.notice-body .nb-h{color:#8fb0e6}
         <p><b>삼호교회 2027 — 사복음서 1년 12독</b> 앱의 동작하는 시제품입니다. 화면과 흐름을 확인하기 위한 것이며 실제 서비스가 아닙니다.</p>
         <p>365일 = 한 달 1독씩 12독입니다. 하루 2~4장(대부분 3장)씩 달마다 마태복음 1장에서 요한복음 21장까지 89장을 읽고, 1년에 1,068장(3,779절 × 12)을 읽습니다.</p>
         <p>본문은 개역한글(대한성서공회, 1961) 사복음서 전문 3,779절입니다. 개역개정은 저작권이 있어 넣지 않았습니다.</p>
-        <p class="fine">도장과 설정은 이 기기 브라우저에만 저장됩니다. 로그인·서버 기능은 아직 없습니다. (버전 <span id="app-ver">2026.12.17.2217</span>)</p>
+        <p class="fine">도장과 설정은 이 기기 브라우저에만 저장됩니다. 로그인·서버 기능은 아직 없습니다. (버전 <span id="app-ver">2026.12.17.2249</span>)</p>
       </div>
     </div>
   </section>
@@ -1275,13 +1275,13 @@ const BIBLE = {"translation":"개역한글 (성경전서 개역한글판, 대한
       t.style.bottom = "calc(env(safe-area-inset-bottom) + 96px)";
     }
   }
-  function toast(msg) {
+  function toast(msg, ms) {
     var t = $("toast");
     t.textContent = msg;
     placeToast();
     t.classList.add("on");
     if (toastTimer) window.clearTimeout(toastTimer);
-    toastTimer = window.setTimeout(function () { t.classList.remove("on"); }, 1900);
+    toastTimer = window.setTimeout(function () { t.classList.remove("on"); }, ms > 0 ? ms : 1900);
   }
 
   /* ── 홈 ─────────────────────────────────── */
@@ -1383,6 +1383,7 @@ const BIBLE = {"translation":"개역한글 (성경전서 개역한글판, 대한
     var body = $("popup-body");
     if (body) body.scrollTop = 0;
     wrap.hidden = false;
+    navFlushSoon();               /* 팝업도 뒤로가기 한 칸 — 뒤로가면 팝업부터 닫힌다 */
   }
 
   function closePopupNotice() {
@@ -1392,6 +1393,7 @@ const BIBLE = {"translation":"개역한글 (성경전서 개역한글판, 대한
       try { window.localStorage.setItem("popup:hide:" + POPUP_NOTICE.id, toISO(new Date())); } catch (e) { }
     }
     if (wrap) wrap.hidden = true;
+    navFlushSoon();
   }
 
   if ($("popup-close")) $("popup-close").addEventListener("click", function () { closePopupNotice(); });
@@ -2487,14 +2489,31 @@ const BIBLE = {"translation":"개역한글 (성경전서 개역한글판, 대한
   }
 
   /* ── 시트 ───────────────────────────────── */
-  function openSheet(title, builder) {
-    $("sheet-title").textContent = title;
+  /* 시트 묶음 — 시트 위에 시트를 열면(교회 소식 › 공지 상세 등) 쌓아 두고,
+     안드로이드 뒤로가기가 오면 하나씩 되돌려 앞 시트를 다시 그린다. */
+  var sheetStack = [];
+
+  function renderSheetTop() {
+    var top = sheetStack[sheetStack.length - 1];
+    var wrap = $("sheet-wrap");
     var body = $("sheet-body");
-    body.innerHTML = "";
-    builder(body);
-    $("sheet-wrap").hidden = false;
+    if (!top) { if (body) body.innerHTML = ""; if (wrap) wrap.hidden = true; return; }
+    if ($("sheet-title")) $("sheet-title").textContent = top.title;
+    if (body) { body.innerHTML = ""; top.builder(body); }
+    if (wrap) wrap.hidden = false;
   }
-  function closeSheet() { $("sheet-wrap").hidden = true; }
+
+  function openSheet(title, builder) {
+    sheetStack.push({ title: title, builder: builder });
+    renderSheetTop();
+    navFlushSoon();               /* 시트도 뒤로가기 한 칸 */
+  }
+  function closeSheet() {
+    sheetStack = [];
+    var wrap = $("sheet-wrap");
+    if (wrap) wrap.hidden = true;
+    navFlushSoon();
+  }
 
   function sheetRow(host, main, side, onPick) {
     var b = document.createElement("button");
@@ -2822,6 +2841,7 @@ const BIBLE = {"translation":"개역한글 (성경전서 개역한글판, 대한
         else applyPendingPos();
       }
     }
+    navFlushSoon();               /* 탭 이동도 뒤로가기 한 칸 */
   }
 
   /* ── 한 날짜 그리기 ───────────────────────── */
@@ -2952,6 +2972,7 @@ const BIBLE = {"translation":"개역한글 (성경전서 개역한글판, 대한
     resetReaderPosition();
     /* 새 분량으로 그린 뒤에 저장 — 저장되는 절이 새 본문의 첫 절이 된다 */
     if (booted) saveLastPos(viewIdx, changed ? 0 : undefined);
+    navFlushSoon();               /* 다른 날(장)로 옮긴 것도 뒤로가기 한 칸 */
   }
 
   function refresh() { renderDay(viewIdx); }
@@ -3236,8 +3257,176 @@ const BIBLE = {"translation":"개역한글 (성경전서 개역한글판, 대한
     });
   })();
 
+  /* ── 뒤로가기 = 앱 안에서 한 단계 되돌리기 ────────
+     안드로이드(크롬·홈 화면에 추가한 앱)에서 시스템 뒤로가기 버튼/제스처를 누르면
+     웹 히스토리가 비어 있어 앱이 곧바로 닫힌다. 그래서 화면이 바뀔 때마다
+     히스토리에 한 칸씩 쌓아 두고(pushState), 뒤로가기가 오면(popstate) 그 한 칸을
+     되돌린다 — 팝업 → 시트 → 이전 탭/장 → 홈 → (한 번 더 누르면 종료).
+     http(s)로 연 최상위 창에서만 켜고, 피클 미니앱(iframe)·file:// 에서는 조용히 쉰다. */
+  var nav = {
+    ok: false,          /* 이 화면에서 히스토리를 쓸 수 있는가 */
+    depth: 0,           /* 기준 엔트리 위로 쌓인 칸 수 */
+    base: null,         /* 기준 엔트리가 담고 있는 화면 상태(맨 처음 화면) */
+    committed: null,    /* 지금 히스토리 맨 위 칸이 담고 있는 화면 상태 */
+    stack: [],          /* 되돌릴 화면 상태 — 한 칸에 하나씩 */
+    self: 0,            /* 우리가 부른 history.back() — 그 popstate는 되돌리기가 아니다 */
+    pending: false,     /* 곧 커밋할 변경이 있는가 */
+    restoring: false,   /* 뒤로가기로 되돌리는 중 — 그 사이 변경은 커밋하지 않는다 */
+    rootAt: 0,          /* 마지막 '한 번 더 누르면 종료됩니다' 안내 시각 */
+    exitOK: false,      /* 두 번째 뒤로가기 — 더 붙잡지 않고 브라우저에 맡긴다 */
+    exitTimer: null
+  };
+
+  function navCanUse() {
+    try {
+      if (!window.history || typeof window.history.pushState !== "function") return false;
+      var proto = window.location && window.location.protocol;
+      if (proto !== "http:" && proto !== "https:") return false;
+      if (window.self !== window.top) return false;   /* 피클 미니앱(iframe) 안에서는 끼어들지 않는다 */
+      return true;
+    } catch (e) { return false; }
+  }
+
+  /* 지금 화면의 상태 — 탭·날(장)·팝업·시트 묶음 */
+  function navSnap() {
+    var pop = $("popup-wrap");
+    var titles = [];
+    for (var i = 0; i < sheetStack.length; i++) titles.push(sheetStack[i].title);
+    return {
+      tab: tabId || "home",
+      day: viewIdx,
+      popup: (pop && !pop.hidden) ? 1 : 0,
+      sheet: titles.length,
+      titles: titles.join("\u0001"),
+      sheets: sheetStack.slice(0)
+    };
+  }
+  function navSame(a, b) {
+    return !!a && !!b && a.tab === b.tab && a.day === b.day &&
+      a.popup === b.popup && a.sheet === b.sheet && a.titles === b.titles;
+  }
+
+  /* 화면이 바뀌었으면 히스토리에 반영한다.
+     새로 연 것(팝업·시트·다른 탭·다른 날)은 칸을 쌓고,
+     닫은 것은 쌓은 칸을 지운다 — 그래야 뒤로가기가 한 번에 한 단계씩 움직인다. */
+  function navCommit() {
+    if (!nav || !nav.ok || nav.restoring) return;
+    var cur = navSnap();
+    var prev = nav.committed || nav.base;
+    if (navSame(cur, prev)) return;
+    if (prev && (cur.sheet < prev.sheet || cur.popup < prev.popup)) {
+      nav.committed = cur;
+      var top = nav.stack[nav.stack.length - 1];
+      /* 열었던 것을 그대로 닫기만 했다면 그 칸을 히스토리에서도 지운다
+         (지우지 않으면 뒤로가기를 한 번 헛되이 눌러야 한다) */
+      if (top && navSame(top, cur) && nav.depth > 1 && nav.stack.length) {
+        nav.stack.pop();
+        nav.depth--;
+        nav.self++;
+        try { window.history.back(); return; } catch (e) {
+          nav.self--; nav.depth++; nav.stack.push(top);
+        }
+      }
+      /* 닫으면서 다른 화면으로 옮겼다면(예: 책·장 바로가기로 이동) 그 칸을 새 화면으로 바꾼다 */
+      try { window.history.replaceState({ app: 1 }, ""); } catch (e) { }
+      return;
+    }
+    nav.committed = cur;
+    nav.stack.push(prev);
+    try {
+      window.history.pushState({ app: 1 }, "");
+      nav.depth++;
+    } catch (e) {
+      nav.stack.pop();
+      nav.committed = prev;
+    }
+  }
+
+  /* 한 번의 조작에서 탭·날·시트가 함께 바뀌면(예: 책·장 바로가기로 이동) 한 칸으로 묶는다 */
+  function navFlushSoon() {
+    if (!nav || !nav.ok || nav.pending) return;
+    nav.pending = true;
+    var run = function () { nav.pending = false; navCommit(); };
+    try {
+      if (typeof Promise === "function" && Promise.resolve) Promise.resolve().then(run);
+      else if (window.setTimeout) window.setTimeout(run, 0);
+      else run();
+    } catch (e) { nav.pending = false; }
+  }
+  function navFlush() {
+    if (!nav || !nav.ok) return;
+    nav.pending = false;
+    navCommit();
+  }
+
+  /* 스냅샷의 화면으로 되돌린다 — 팝업·시트를 닫고 탭·날을 옮긴다 */
+  function navRestore(snap) {
+    if (!snap) return;
+    nav.restoring = true;
+    try {
+      var pop = $("popup-wrap");
+      if (snap.popup) { if (pop && pop.hidden) showPopupNotice(); }
+      else if (pop && !pop.hidden) closePopupNotice();
+      sheetStack = (snap.sheets || []).slice(0);
+      renderSheetTop();
+      if (snap.day !== viewIdx) renderDay(snap.day);
+      if (snap.tab !== tabId) showTab(snap.tab);
+    } catch (e) { }
+    nav.restoring = false;
+  }
+
+  /* 안드로이드 뒤로가기(popstate) — 열린 것부터 한 단계씩 되돌린다 */
+  function navPop() {
+    if (!nav || !nav.ok) return;
+    nav.pending = false;
+    if (nav.self > 0) {                      /* 우리가 닫으면서 부른 back — 이미 화면은 그 상태다 */
+      nav.self--;
+      nav.committed = navSnap();
+      return;
+    }
+    if (nav.restoring) return;
+    if (nav.stack.length) {
+      var snap = nav.stack.pop();
+      if (nav.depth > 0) nav.depth--;
+      navRestore(snap);
+      nav.committed = navSnap();
+      return;
+    }
+    /* 여기부터는 최상단 — 홈이고 팝업·시트도 없다 */
+    nav.committed = navSnap();
+    if (nav.exitOK) return;                      /* 이미 두 번 눌렀다 — 브라우저에 맡긴다 */
+    var now = Date.now();
+    if (nav.rootAt && now - nav.rootAt <= 2000) {
+      nav.exitOK = true;                         /* 한 번 더 눌렀으니 나가게 둔다 */
+      if (nav.exitTimer) window.clearTimeout(nav.exitTimer);
+      nav.exitTimer = window.setTimeout(function () { nav.exitOK = false; }, 4000);
+      try { window.history.back(); } catch (e) { }   /* 앞 페이지가 있으면 그리로 나간다 */
+      return;
+    }
+    nav.rootAt = now;
+    toast("한 번 더 누르면 종료됩니다", 2000);
+    try { window.history.pushState({ app: 1 }, ""); nav.depth++; } catch (e) { }
+  }
+
+  /* 앱을 열 때 — 기준 엔트리 하나와 가드 한 칸을 미리 깔아 둔다.
+     그래야 첫 화면에서 뒤로가기를 눌러도 앱이 곧바로 닫히지 않는다. */
+  function navBoot() {
+    nav.ok = navCanUse();
+    if (!nav.ok) return;
+    nav.base = navSnap();
+    nav.base.tab = "home";        /* 뒤로가기는 언제나 홈까지 — 시작 탭이 성경이어도 */
+    nav.base.popup = 0;
+    nav.base.sheet = 0; nav.base.titles = ""; nav.base.sheets = [];
+    nav.committed = nav.base;
+    nav.stack = [];
+    nav.depth = 1;
+    try { window.history.replaceState({ app: 1 }, ""); } catch (e) { }
+    try { window.history.pushState({ app: 1 }, ""); } catch (e) { nav.depth = 0; }
+    try { window.addEventListener("popstate", navPop); } catch (e) { }
+  }
+
   /* ── 시작 ───────────────────────────────── */
-  var APP_VERSION = "2026.12.17.2217";
+  var APP_VERSION = "2026.12.17.2249";
   applySettings();
 
   /* ── 홈 화면 앱 설치(PWA) ─────────────────
@@ -3292,16 +3481,19 @@ const BIBLE = {"translation":"개역한글 (성경전서 개역한글판, 대한
     if (saved.idx !== null) viewIdx = saved.idx;
     renderDay(viewIdx);
     booted = true;
+    navBoot();                     /* 뒤로가기 한 칸씩 되돌리기 시작 */
 
     /* 읽던 자리·음성 듣던 절 복원 */
     var restoredRef = restoreSavedPos();
     var startTab = (saved.tab === "bible") ? "bible" : "home";
     showTab(startTab);
+    navFlush();                    /* 시작 탭은 따로 한 칸 */
     if (startTab === "bible" && restoredRef) {
       toast("지난번 읽던 " + verseLabel(restoredRef) + "부터 이어서 봅니다");
     }
     paintPlayer();
     showPopupNotice();
+    navFlush();                    /* 공지 팝업도 따로 한 칸 — 뒤로가면 팝업부터 닫힌다 */
     refreshLatestYoutube();
     mountYoutubeIfPossible();
     checkAppUpdate();
@@ -3609,7 +3801,15 @@ const BIBLE = {"translation":"개역한글 (성경전서 개역한글판, 대한
     },
     state: function () {
       return { viewIdx: viewIdx, tab: tabId, today: todayISO, target: targetIdx, rest: isRest(LIST[viewIdx]) };
-    }
+    },
+    /* 뒤로가기(히스토리) 상태 — 배포본에서 뒤로가기 시나리오를 확인할 때 */
+    nav: function () {
+      var s = navSnap();
+      return { ok: nav.ok, depth: nav.depth, stack: nav.stack.length,
+        tab: s.tab, day: s.day, popup: s.popup, sheets: s.sheet, titles: s.titles.split("\u0001").join(" | "),
+        rootAt: nav.rootAt, exitOK: nav.exitOK };
+    },
+    backHint: function () { return "한 번 더 누르면 종료됩니다"; }
   };
 })();
 </script>
