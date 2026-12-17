@@ -18,9 +18,9 @@
   --paper:#f7f2e6;
   --paper-2:#efe7d4;
   --card:#fffdf7;
-  --ink:#241f18;
-  --ink-soft:#4c4439;
-  --muted:#6f6350;
+  --ink:#111111;
+  --ink-soft:#2b2620;
+  --muted:#504638;
   --line:rgba(60,48,30,.14);
   --cell-line:rgba(0,0,0,.18);
   --seal:#9c3423;
@@ -37,9 +37,9 @@
     --paper:#12100c;
     --paper-2:#1b1812;
     --card:#1b1812;
-    --ink:#e9e1d1;
-    --ink-soft:#c8beab;
-    --muted:#9c9280;
+    --ink:#f4efe4;
+    --ink-soft:#d9d0be;
+    --muted:#b3a894;
     --line:rgba(233,225,209,.14);
     --cell-line:rgba(255,255,255,.24);
     --seal:#d4705a;
@@ -53,13 +53,13 @@
 }
 body[data-theme="light"]{
   --paper:#f7f2e6; --paper-2:#efe7d4; --card:#fffdf7;
-  --ink:#241f18; --ink-soft:#4c4439; --muted:#6f6350;
+  --ink:#111111; --ink-soft:#2b2620; --muted:#504638;
   --line:rgba(60,48,30,.14); --cell-line:rgba(0,0,0,.18); --seal:#9c3423; --seal-soft:rgba(156,52,35,.12); --holiday:#d93829;
   --header:#1d4e9e; --header-2:#173f83; --header-ink:#ffffff; --pill:#5c9e9a;
 }
 body[data-theme="dark"]{
   --paper:#12100c; --paper-2:#1b1812; --card:#1b1812;
-  --ink:#e9e1d1; --ink-soft:#c8beab; --muted:#9c9280;
+  --ink:#f4efe4; --ink-soft:#d9d0be; --muted:#b3a894;
   --line:rgba(233,225,209,.14); --cell-line:rgba(255,255,255,.24); --seal:#d4705a; --seal-soft:rgba(212,112,90,.16); --holiday:#f26b5e;
   --header:#132c53; --header-2:#0e2140; --header-ink:#e8eefb; --pill:#3f7b78;
 }
@@ -69,8 +69,8 @@ html{-webkit-text-size-adjust:100%}
 html,body{height:100%}
 body{
   margin:0;background:var(--paper);color:var(--ink);
-  font-family:"Hahmlet","Nanum Myeongjo","Noto Serif KR","AppleMyungjo",-apple-system,"Apple SD Gothic Neo","Malgun Gothic",serif;
-  font-size:16px;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
+  font-family:"Pretendard","Noto Sans KR","Noto Sans CJK KR","SamsungOneUI","SamsungOne","Roboto",-apple-system,"Apple SD Gothic Neo","Malgun Gothic","Helvetica Neue",Arial,sans-serif;
+  font-size:16px;font-weight:500;-webkit-text-size-adjust:100%;
 }
 button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
 input,select{font:inherit;color:inherit}
@@ -117,7 +117,7 @@ input,select{font:inherit;color:inherit}
   background:linear-gradient(180deg,rgba(14,33,64,.55),rgba(14,33,64,.74)),url("samho-church.webp") center 32%/cover no-repeat;
   color:#ffffff;box-shadow:0 4px 14px rgba(23,63,131,.24);text-shadow:0 1px 6px rgba(0,0,0,.45)}
 .hh-eyebrow{font-size:17px;font-weight:700;letter-spacing:.06em;color:#ffe082}
-.hh-title{margin:8px 0 0;font-family:"Do Hyeon","Pretendard",-apple-system,"Apple SD Gothic Neo",sans-serif;
+.hh-title{margin:8px 0 0;font-family:"Do Hyeon","Pretendard","Noto Sans KR","Noto Sans CJK KR","Roboto",-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
   font-size:clamp(26px,8.1vw,35px);line-height:1.14;font-weight:800;letter-spacing:0;white-space:nowrap}
 /* 제목 속 숫자 89를 금색으로 크게 — 배너에서 가장 먼저 눈에 들어오게 */
 .hh-num{display:inline-block;margin-left:.09em;font-size:1.28em;line-height:.9;vertical-align:-.07em;
@@ -126,7 +126,7 @@ input,select{font:inherit;color:inherit}
   background:linear-gradient(90deg,rgba(255,224,130,.2),rgba(255,224,130,.9),rgba(255,224,130,.2))}
 .hh-sub{margin-top:9px;font-size:12.5px;font-weight:500;letter-spacing:.06em;color:rgba(255,255,255,.92)}
 .notice{margin:12px 18px 0;padding:9px 12px;border:1px solid var(--line);border-radius:10px;
-  font-size:11.5px;line-height:1.6;color:var(--ink-soft);letter-spacing:.01em;background:var(--paper-2)}
+  font-size:11.5px;line-height:1.6;color:var(--ink-soft);letter-spacing:.01em;background:var(--paper-2);font-weight:500}
 .notice b{font-weight:600}
 .daycard{position:relative;margin:14px 18px 0;padding:16px 18px 15px;border-radius:16px;
   background:var(--card);border:1px solid var(--line);box-shadow:0 1px 0 rgba(0,0,0,.02);cursor:pointer}
@@ -139,9 +139,9 @@ input,select{font:inherit;color:inherit}
 .dc-count{font-size:11.5px;color:var(--muted);letter-spacing:.03em;white-space:nowrap}
 .dc-ref{margin:0;font-size:clamp(21px,6.2vw,26px);line-height:1.34;font-weight:600;letter-spacing:-.01em}
 .ref-n{font-size:.56em;font-weight:400;color:var(--muted);letter-spacing:0;margin-left:.25em;white-space:nowrap}
-.dc-meta{font-size:11.5px;color:var(--muted);margin-top:9px;letter-spacing:.02em}
+.dc-meta{font-size:11.5px;color:var(--ink-soft);margin-top:9px;letter-spacing:.02em;font-weight:600}
 .dc-meta .ok{color:var(--seal)}
-.dc-next{font-size:11.5px;color:var(--muted);margin-top:5px;letter-spacing:.02em}
+.dc-next{font-size:11.5px;color:var(--ink-soft);margin-top:5px;letter-spacing:.02em;font-weight:600}
 .dc-actions{display:flex;gap:8px;margin-top:15px;cursor:default}
 .btn-primary{flex:1;height:44px;border-radius:12px;background:var(--header);color:#fff;
   font-size:14px;letter-spacing:.04em;display:flex;align-items:center;justify-content:center}
@@ -202,9 +202,9 @@ body[data-theme="dark"] .nc-more{color:#8fb0e6}
   background:var(--header);color:#fff;margin-top:1px}
 .nc-tag.ad{background:var(--seal)}
 .nc-text{flex:1;min-width:0}
-.nc-main{font-size:12.5px;font-weight:500;color:var(--ink);line-height:1.4;
+.nc-main{font-size:12.5px;font-weight:600;color:var(--ink);line-height:1.4;
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.nc-sub{font-size:11px;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nc-sub{font-size:11px;font-weight:500;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
 .ycard{margin:12px 16px 0;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
 .yt-video{display:block;text-decoration:none;color:inherit;border-radius:10px;overflow:hidden;border:1px solid var(--line);background:var(--paper)}
@@ -231,10 +231,10 @@ body[data-theme="dark"] .nc-more{color:#8fb0e6}
 .sv-link-row:active{background:var(--paper-2)}
 
 /* ── 성경 ───────────────────────────────── */
-#view-bible{background:#ffffff;color:#111111;
-  font-family:"Pretendard",-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif}
-body[data-theme="dark"] #view-bible{background:#141414;color:#ececec}
-@media (prefers-color-scheme: dark){ body:not([data-theme="light"]) #view-bible{background:#141414;color:#ececec} }
+#view-bible{background:#ffffff;color:#0d0d0d;font-weight:500;
+  font-family:"Pretendard","Noto Sans KR","Noto Sans CJK KR","SamsungOneUI","Roboto",-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif}
+body[data-theme="dark"] #view-bible{background:#141414;color:#f2f2f2}
+@media (prefers-color-scheme: dark){ body:not([data-theme="light"]) #view-bible{background:#141414;color:#f2f2f2} }
 .pills{flex:none;display:flex;justify-content:center;gap:7px;padding:12px 18px 6px;overflow-x:auto;
   scrollbar-width:none}
 .pills::-webkit-scrollbar{display:none}
@@ -297,9 +297,9 @@ body[data-theme="dark"] .ch{color:#7da9f0;background:rgba(125,169,240,.14)}
 .verse-list{display:flex;flex-direction:column;gap:7px}
 .v{display:flex;align-items:flex-start;gap:9px;font-size:var(--body-size);line-height:1.45;letter-spacing:-.01em;
   transition:background-color .3s ease;padding:1px 4px;margin:0 -4px;border-radius:6px}
-.v .vn{flex:none;width:24px;text-align:left;font-size:.92em;color:#666666;font-variant-numeric:tabular-nums;padding-top:1px}
-body[data-theme="dark"] .v .vn{color:#9a9a9a}
-@media (prefers-color-scheme: dark){ body:not([data-theme="light"]) .v .vn{color:#9a9a9a} }
+.v .vn{flex:none;width:24px;text-align:left;font-size:.92em;color:#4a4a4a;font-variant-numeric:tabular-nums;padding-top:1px}
+body[data-theme="dark"] .v .vn{color:#bdbdbd}
+@media (prefers-color-scheme: dark){ body:not([data-theme="light"]) .v .vn{color:#bdbdbd} }
 .v .vt{flex:1;min-width:0;word-break:keep-all;overflow-wrap:break-word}
 .v.speaking{background:var(--seal-soft)}
 .v.target{background:var(--seal-soft)}
@@ -397,10 +397,21 @@ body[data-theme="dark"] .bible-end .btn-check.checked .chk-mark{background:#1414
 .rb-pct{font-size:13px;font-weight:600;color:var(--ink-soft);font-variant-numeric:tabular-nums;flex:none}
 .rb-share{margin-top:10px;display:flex;align-items:center;justify-content:space-between;gap:8px}
 .kakao-btn{width:100%;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;gap:6px;
-  font-size:13px;font-weight:600;border:1px solid var(--line);background:var(--card);color:var(--ink-soft)}
-.kakao-btn.ready{background:#FEE500;color:#191919;border-color:#e5ce00}
+  font-size:13px;font-weight:600;border:1px solid var(--line);background:var(--card);color:var(--ink-soft);
+  line-height:1.2;white-space:normal;padding:0 8px;text-align:center}
+.kakao-btn.ready{background:var(--header);color:#ffffff;border-color:var(--header)}
 .kakao-btn.sent{background:var(--paper-2);color:var(--seal);border-color:var(--seal)}
 .kakao-btn:active{filter:brightness(.95)}
+/* 완독 보고 시트 — 문자 앱으로 바로 보내는 주 버튼과 보조 버튼 */
+.sms-btn{display:flex;align-items:center;justify-content:center;gap:7px;width:100%;min-height:50px;
+  padding:11px 12px;border-radius:12px;background:var(--header);color:#ffffff;text-decoration:none;
+  font-size:14.5px;font-weight:700;letter-spacing:-.01em;box-shadow:0 3px 0 rgba(23,63,131,.26);text-align:center}
+.sms-btn:active{filter:brightness(.92)}
+.sms-sub{display:flex;gap:8px;margin-top:9px}
+.sms-sub button,.sms-sub a{flex:1;display:flex;align-items:center;justify-content:center;min-height:42px;padding:6px 8px;
+  border-radius:10px;border:1px solid var(--line);background:var(--paper);color:var(--ink-soft);
+  font-size:12.5px;font-weight:600;text-decoration:none;text-align:center;line-height:1.2}
+.sms-sub button:active,.sms-sub a:active{background:var(--paper-2)}
 .share-box{padding:12px;border-radius:10px;background:var(--paper-2);border:1px solid var(--line);
   font-size:13px;line-height:1.65;color:var(--ink);white-space:pre-wrap;margin-bottom:12px;
   -webkit-user-select:text;user-select:text}
@@ -410,7 +421,7 @@ body[data-theme="dark"] .bible-end .btn-check.checked .chk-mark{background:#1414
 .wk{display:flex;align-items:center;gap:7px;margin-bottom:6px}
 .wk-label{width:32px;flex:none;text-align:right;font-size:11px;font-weight:600;color:var(--ink-soft);font-variant-numeric:tabular-nums;letter-spacing:0}
 .wk-cells{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;flex:1;min-width:0}
-.cell{height:30px;border-radius:6px;border:1px solid var(--cell-line);font-size:10.5px;font-weight:600;letter-spacing:-.04em;color:var(--ink);
+.cell{height:30px;border-radius:6px;border:1px solid var(--cell-line);font-size:10.5px;font-weight:700;letter-spacing:-.04em;color:var(--ink);
   display:grid;place-items:center;font-variant-numeric:tabular-nums;transition:background-color .2s;white-space:nowrap;overflow:hidden}
 .cell.rng{font-size:9.5px;font-weight:600;letter-spacing:-.06em}
 .cell.on{background:var(--seal);border-color:var(--seal);color:#fff;font-weight:700}
@@ -450,9 +461,9 @@ body[data-theme="dark"] .bible-end .btn-check.checked .chk-mark{background:#1414
 .seg button.on{border-color:var(--header);color:var(--header);font-weight:600;background:rgba(29,78,158,.06)}
 body[data-theme="dark"] .seg button.on{background:rgba(255,255,255,.06)}
 .seg .s1{font-size:13px}.seg .s2{font-size:15px}.seg .s3{font-size:17px}.seg .s4{font-size:19px}
-.sv-note{font-size:11.5px;color:var(--muted);line-height:1.85;margin:10px 0 0}
+.sv-note{font-size:11.5px;color:var(--ink-soft);font-weight:500;line-height:1.85;margin:10px 0 0}
 .sv-card{margin-top:20px;padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
-.sv-card p{margin:0 0 8px;font-size:12.5px;line-height:1.9;color:var(--ink-soft)}
+.sv-card p{margin:0 0 8px;font-size:12.5px;line-height:1.9;color:var(--ink-soft);font-weight:500}
 .sv-card p:last-child{margin-bottom:0}
 .sv-card .fine{font-size:11.5px;color:var(--muted)}
 .sv-card b{color:var(--ink)}
@@ -461,9 +472,9 @@ body[data-theme="dark"] .seg button.on{background:rgba(255,255,255,.06)}
 .sv-day{padding:14px 15px 15px;border:1px solid var(--line);border-radius:14px;background:var(--card)}
 .sv-day-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:9px}
 .sv-day-ref{font-size:19px;line-height:1.36;font-weight:600;letter-spacing:-.01em;color:var(--ink)}
-.sv-day-meta{font-size:11.5px;color:var(--muted);margin-top:7px;letter-spacing:.02em;line-height:1.55}
+.sv-day-meta{font-size:11.5px;color:var(--ink-soft);font-weight:500;margin-top:7px;letter-spacing:.02em;line-height:1.55}
 .sv-day-meta .ok{color:var(--seal)}
-.sv-day-next{font-size:11.5px;color:var(--muted);margin-top:4px;letter-spacing:.02em;line-height:1.55}
+.sv-day-next{font-size:11.5px;color:var(--ink-soft);font-weight:500;margin-top:4px;letter-spacing:.02em;line-height:1.55}
 .sv-day .dc-actions{margin-top:13px}
 
 /* ── 하단 탭 ────────────────────────────── */
@@ -551,7 +562,7 @@ body.chrome-tabbar-hidden .tabbar{max-height:0;padding-bottom:0;opacity:0;border
   text-shadow:0 2px 8px rgba(16,24,40,.72),0 1px 2px rgba(16,24,40,.6)}
 .popup-title .popup-title-num{color:#ffe082}
 .popup-body{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:11px 16px 9px}
-.popup-text{margin:0;font-size:12.5px;line-height:1.45;letter-spacing:-.03em;color:var(--ink-soft);white-space:pre-line;word-break:keep-all;overflow-wrap:break-word}
+.popup-text{margin:0;font-size:12.5px;line-height:1.45;letter-spacing:-.03em;color:var(--ink-soft);font-weight:500;white-space:pre-line;word-break:keep-all;overflow-wrap:break-word}
 .popup-text .nb-h{font-weight:700;color:var(--ink);letter-spacing:-.03em}
 .popup-foot{flex:none;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 14px;
   min-height:52px;border-top:1px solid var(--line);background:var(--paper);padding-bottom:env(safe-area-inset-bottom)}
@@ -751,7 +762,7 @@ body.chrome-tabbar-hidden .tabbar{max-height:0;padding-bottom:0;opacity:0;border
         <p><b>삼호교회 2027 — 사복음서 1년 12독</b> 앱의 동작하는 시제품입니다. 화면과 흐름을 확인하기 위한 것이며 실제 서비스가 아닙니다.</p>
         <p>365일 = 한 달 1독씩 12독입니다. 하루 2~4장(대부분 3장)씩 달마다 마태복음 1장에서 요한복음 21장까지 89장을 읽고, 1년에 1,068장(3,779절 × 12)을 읽습니다.</p>
         <p>본문은 개역한글(대한성서공회, 1961) 사복음서 전문 3,779절입니다. 개역개정은 저작권이 있어 넣지 않았습니다.</p>
-        <p class="fine">도장과 설정은 이 기기 브라우저에만 저장됩니다. 로그인·서버·알림은 아직 없습니다. (버전 <span id="app-ver">2026.12.17.1655</span>)</p>
+        <p class="fine">도장과 설정은 이 기기 브라우저에만 저장됩니다. 로그인·서버·알림은 아직 없습니다. (버전 <span id="app-ver">2026.12.17.1711</span>)</p>
       </div>
     </div>
   </section>
@@ -1291,7 +1302,7 @@ const BIBLE = {"translation":"개역한글 (성경전서 개역한글판, 대한
       sub: "매월 1독 · 연 12독 · 하루 3장 · 앱 체크",
       body: FG89_BODY
     },
-    { tag: "알림", isAd: true, title: "각 독 완료 시 목사님께 카톡 보고하기", sub: "도전!일독 탭에서 완독 보고를 보낼 수 있어요", body: "1독부터 12독(각 89장)까지 마칠 때마다 '도전!일독' 화면에서 목사님께 완독 보고 카톡을 보내 주세요. 구역별 진행 현황도 함께 응원합니다." }
+    { tag: "알림", isAd: true, title: "각 독 완료 시 010-4750-3481로 문자 보고하기", sub: "도전!일독 탭에서 완독 보고 문자를 바로 보낼 수 있어요", body: "1독부터 12독(각 89장)까지 마칠 때마다 '도전!일독' 화면의 보고 버튼을 눌러 주세요. 버튼을 누르면 010-4750-3481로 보낼 번호와 완독 문구가 채워진 문자 앱이 바로 열립니다. 카카오톡으로 보내려면 같은 화면의 '카톡 등 다른 앱으로 공유'를 쓰시면 됩니다." }
   ];
 
   function openNoticeDetail(idx) {
@@ -1720,39 +1731,80 @@ const BIBLE = {"translation":"개역한글 (성경전서 개역한글판, 대한
     pageInner.appendChild(box);
   }
 
+  var REPORT_PHONE = "010-4750-3481";
+
   function buildRoundMsg(roundNum, doneCount, totalChapters) {
     var name = "";
     try { name = localStorage.getItem("userName") || ""; } catch (e) { }
     var who = name ? name + " 성도" : "성도";
-    return "[삼호교회 2027] " + who + " 사복음서 " + roundLabel(roundNum) + " 완료 보고드립니다!\n" +
+    return "[Four Gospels 89 · 삼호교회 2027] " + who + " 사복음서 " + roundLabel(roundNum) + " 완독 보고드립니다.\n" +
       "· 진행: " + doneCount + " / " + totalChapters + "장\n" +
       "· 완료일: " + todayISO;
   }
 
+  /* 문자 앱에 번호와 완독 문구를 채워 연다 — iOS는 &body=, 안드로이드·기타는 ?body= */
+  function roundSmsHref(msg) {
+    var num = REPORT_PHONE.replace(/[^0-9]/g, "");
+    var ua = (window.navigator && window.navigator.userAgent) || "";
+    var sep = /iPad|iPhone|iPod/i.test(ua) ? "&" : "?";
+    return "sms:" + num + sep + "body=" + encodeURIComponent(msg);
+  }
+
+  function copyRoundMsg(msg) {
+    var ok = function () { toast("완독 문구를 복사했어요 — 문자나 카톡에 붙여 넣으세요"); };
+    var fail = function () { toast("복사하지 못했어요. 위 문구를 길게 눌러 복사해 주세요"); };
+    var nav = window.navigator || {};
+    if (nav.clipboard && nav.clipboard.writeText) {
+      nav.clipboard.writeText(msg).then(ok, function () { fallbackCopy(msg) ? ok() : fail(); });
+      return;
+    }
+    fallbackCopy(msg) ? ok() : fail();
+  }
+
+  function fallbackCopy(msg) {
+    try {
+      var ta = document.createElement("textarea");
+      ta.value = msg;
+      ta.style.position = "fixed";
+      ta.style.top = "-1000px";
+      ta.setAttribute("readonly", "readonly");
+      document.body.appendChild(ta);
+      ta.select();
+      var ok = document.execCommand("copy");
+      document.body.removeChild(ta);
+      return ok;
+    } catch (e) { return false; }
+  }
+
+  function markRoundSent(roundNum) {
+    try { window.localStorage.setItem("round_sent:" + roundNum, todayISO); } catch (e) { }
+    if (tabId === "challenge") renderChallenge();
+  }
+
   function sendRoundKakao(roundNum, doneCount, totalChapters) {
     var msg = buildRoundMsg(roundNum, doneCount, totalChapters);
-    try { localStorage.setItem("round_sent:" + roundNum, todayISO); } catch (e) { }
+    try { window.localStorage.setItem("round_sent:" + roundNum, todayISO); } catch (e) { }
     if (navigator.share) {
-      navigator.share({ title: "삼호교회 2027 " + roundLabel(roundNum) + " 완료 보고", text: msg })
+      navigator.share({ title: "Four Gospels 89 " + roundLabel(roundNum) + " 완독 보고", text: msg })
         .then(function () {
-          toast("공유 창에서 카카오톡으로 목사님께 보내 주세요");
+          toast("공유 창에서 카카오톡을 고르시면 됩니다");
           if (tabId === "challenge") renderChallenge();
         })
         .catch(function () { });
       return;
     }
-    toast("위 문구를 길게 눌러 복사한 뒤 카카오톡으로 보내 주세요");
+    copyRoundMsg(msg);
   }
 
   function openRoundShare(roundNum, doneCount, totalChapters) {
     var isDone = doneCount >= totalChapters;
     var msg = buildRoundMsg(roundNum, doneCount, totalChapters);
-    openSheet(isDone ? "🎉 " + roundLabel(roundNum) + " 완료! 목사님께 카톡 전송" : roundLabel(roundNum) + " 완료 보고 미리보기", function (body) {
+    openSheet(isDone ? "🎉 " + roundLabel(roundNum) + " 완료! 문자로 완독 보고" : roundLabel(roundNum) + " 완독 보고 미리보기", function (body) {
       var note = document.createElement("p");
       note.className = "share-note";
       note.textContent = isDone
-        ? roundLabel(roundNum) + " " + totalChapters + "장을 모두 읽었습니다. 아래 버튼을 누르면 카카오톡 공유 창이 열립니다."
-        : "아직 " + (totalChapters - doneCount) + "장이 남아 있어요. 완독 후 누르시면 아래 메시지가 목사님께 보낼 수 있게 열립니다.";
+        ? roundLabel(roundNum) + " " + totalChapters + "장을 모두 읽었습니다. 아래 버튼을 누르면 " + REPORT_PHONE + "로 보낼 완독 문구가 채워진 문자 앱이 열립니다."
+        : "아직 " + (totalChapters - doneCount) + "장이 남아 있어요. 완독 후 누르시면 아래 문구로 문자를 바로 보낼 수 있습니다.";
       body.appendChild(note);
 
       var box = document.createElement("div");
@@ -1760,15 +1812,41 @@ const BIBLE = {"translation":"개역한글 (성경전서 개역한글판, 대한
       box.textContent = msg;
       body.appendChild(box);
 
-      var btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = "kakao-btn ready";
-      btn.textContent = "💬 목사님께 카톡으로 전송";
-      btn.addEventListener("click", function () {
-        sendRoundKakao(roundNum, doneCount, totalChapters);
-        closeSheet();
+      /* 주 버튼 — 문자 앱을 문구·번호와 함께 연다. 링크(<a>)로 두어야 피클 미니앱(웹뷰)에서도
+         외부 앱 열기 확인을 거칠 수 있다. */
+      var sms = document.createElement("a");
+      sms.className = "sms-btn";
+      sms.id = "sms-send";
+      sms.href = roundSmsHref(msg);
+      sms.textContent = "📩 " + REPORT_PHONE + " 문자로 바로 보내기";
+      sms.addEventListener("click", function () {
+        markRoundSent(roundNum);
+        toast("문자 앱에 " + REPORT_PHONE + "과 완독 문구를 채웠어요");
       });
-      body.appendChild(btn);
+      body.appendChild(sms);
+
+      var sub = document.createElement("div");
+      sub.className = "sms-sub";
+      var copy = document.createElement("button");
+      copy.type = "button";
+      copy.id = "sms-copy";
+      copy.textContent = "📋 문구 복사";
+      copy.addEventListener("click", function () { copyRoundMsg(msg); });
+      sub.appendChild(copy);
+
+      var share = document.createElement("button");
+      share.type = "button";
+      share.id = "sms-share";
+      share.textContent = "💬 카톡 등 다른 앱으로 공유";
+      share.addEventListener("click", function () { sendRoundKakao(roundNum, doneCount, totalChapters); });
+      sub.appendChild(share);
+      body.appendChild(sub);
+
+      var tip = document.createElement("p");
+      tip.className = "share-note";
+      tip.style.marginTop = "10px";
+      tip.textContent = "문자 앱이 바로 열리지 않는 곳(피클 미니앱·인앱 브라우저)에서는 '문구 복사'를 눌러 문자나 카톡에 붙여 넣어 주세요.";
+      body.appendChild(tip);
     });
   }
 
@@ -1863,13 +1941,13 @@ const BIBLE = {"translation":"개역한글 (성경전서 개역한글판, 대한
     shareRow.className = "rb-share";
     var isDone = done >= rs.chapters;
     var sentDate = "";
-    try { sentDate = localStorage.getItem("round_sent:" + rs.round) || ""; } catch (e) { }
+    try { sentDate = window.localStorage.getItem("round_sent:" + rs.round) || ""; } catch (e) { }
     var kbtn = document.createElement("button");
     kbtn.type = "button";
     kbtn.className = "kakao-btn" + (isDone ? (sentDate ? " sent" : " ready") : "");
     kbtn.textContent = isDone
-      ? (sentDate ? "✓ " + roundLabel(rs.round) + " 완료 카톡 전송됨 (" + sentDate + ")" : "💬 " + roundLabel(rs.round) + " 완료 · 목사님께 카톡 전송")
-      : "💬 " + roundLabel(rs.round) + " 완료 후 목사님께 카톡 전송 (" + done + "/" + rs.chapters + "장)";
+      ? (sentDate ? "✓ " + roundLabel(rs.round) + " 완료 문자 보고됨 (" + sentDate + ")" : "📩 " + roundLabel(rs.round) + " 완료 · " + REPORT_PHONE + " 문자 보내기")
+      : "📩 " + roundLabel(rs.round) + " 완료 후 문자 보고 (" + done + "/" + rs.chapters + "장)";
     kbtn.addEventListener("click", function () {
       openRoundShare(rs.round, done, rs.chapters);
     });
@@ -2890,7 +2968,7 @@ const BIBLE = {"translation":"개역한글 (성경전서 개역한글판, 대한
     var rMap = readDays();
     var rDone = rDays.filter(function (x) { return rMap[x.date]; }).length;
     if (rDone >= rDays.length) {
-      toast(roundLabel(d.round) + " 완독! 도전!일독에서 보고하세요");
+      toast(roundLabel(d.round) + " 완독! 도전!일독에서 문자로 보고하세요");
     } else {
       toast(source === "speech" ? "말씀을 다 들어 읽음 도장이 자동으로 찍혔어요" : "말씀을 다 읽어 읽음 도장이 자동으로 찍혔어요");
     }
@@ -2969,7 +3047,7 @@ const BIBLE = {"translation":"개역한글 (성경전서 개역한글판, 대한
   })();
 
   /* ── 시작 ───────────────────────────────── */
-  var APP_VERSION = "2026.12.17.1655";
+  var APP_VERSION = "2026.12.17.1711";
   applySettings();
 
   /* ── 홈 화면 앱 설치(PWA) ─────────────────
@@ -3332,6 +3410,9 @@ const BIBLE = {"translation":"개역한글 (성경전서 개역한글판, 대한
         watchdog: !!wdTimer, media: !!navi.mediaSession, voice: sp.voice ? sp.voice.lang : "" };
     },
     ytEmbedUrl: ytEmbedUrl, mountYoutube: mountYoutubeEmbed, ytSkip: ytSkip,
+    openRoundShare: openRoundShare, roundSmsHref: roundSmsHref, buildRoundMsg: buildRoundMsg,
+    roundSent: function (round) { return lsGet("round_sent:" + round) || ""; },
+    reportPhone: REPORT_PHONE,
     ytState: function () {
       return { candIdx: ytCandIdx, id: YT_VIDEO_ID, embedded: ytEmbedded, cands: ytCands.length,
         last: { state: ytLast.state, time: ytLast.time, duration: ytLast.duration, error: ytLast.error } };
