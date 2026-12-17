@@ -30,6 +30,9 @@
   --header-2:#173f83;
   --header-ink:#ffffff;
   --pill:#5c9e9a;
+  /* 본문 끝 '참 잘했어요! (자동확인)' 버튼 — 색이 차오르는 파란색과 그 위에 얹는 글자색 */
+  --brand:#2458a6;
+  --brand-ink:#ffffff;
   --body-size:19px;
 }
 @media (prefers-color-scheme: dark){
@@ -49,6 +52,8 @@
     --header-2:#0e2140;
     --header-ink:#e8eefb;
     --pill:#3f7b78;
+    --brand:#7da9f0;
+    --brand-ink:#141414;
   }
 }
 body[data-theme="light"]{
@@ -56,12 +61,14 @@ body[data-theme="light"]{
   --ink:#111111; --ink-soft:#2b2620; --muted:#504638;
   --line:rgba(60,48,30,.14); --cell-line:rgba(0,0,0,.18); --seal:#9c3423; --seal-soft:rgba(156,52,35,.12); --holiday:#d93829;
   --header:#1d4e9e; --header-2:#173f83; --header-ink:#ffffff; --pill:#5c9e9a;
+  --brand:#2458a6; --brand-ink:#ffffff;
 }
 body[data-theme="dark"]{
   --paper:#12100c; --paper-2:#1b1812; --card:#1b1812;
   --ink:#f4efe4; --ink-soft:#d9d0be; --muted:#b3a894;
   --line:rgba(233,225,209,.14); --cell-line:rgba(255,255,255,.24); --seal:#d4705a; --seal-soft:rgba(212,112,90,.16); --holiday:#f26b5e;
   --header:#132c53; --header-2:#0e2140; --header-ink:#e8eefb; --pill:#3f7b78;
+  --brand:#7da9f0; --brand-ink:#141414;
 }
 *{box-sizing:border-box}
 [hidden]{display:none !important}
@@ -334,12 +341,23 @@ body[data-theme="dark"] .be-range .br-cnt{color:#7da9f0}
 .be-nav button:disabled{visibility:hidden}   /* 그 방향이 없으면 자리만 남긴다 */
 body[data-theme="dark"] .be-nav button{color:#7da9f0}
 @media (prefers-color-scheme: dark){ body:not([data-theme="light"]) .be-nav button{color:#7da9f0} }
-/* 하단 메인 버튼 — 참고 화면처럼 둥근 사각 테두리 */
-.bible-end .btn-check{flex:none;width:100%;min-width:240px;max-width:300px;height:54px;border-radius:12px;
-  border:2px solid #2458a6;color:#2458a6;background:transparent;
-  font-size:18px;font-weight:700;letter-spacing:-.02em;gap:8px;margin-top:10px}
+/* 하단 메인 버튼 — 참고 화면처럼 둥근 사각 테두리.
+   색이 없다가 왼쪽에서 오른쪽으로 파란색이 차오르고, 다 채워진 뒤 시간차를 두고 도장이 찍힌다. */
+.bible-end .btn-check{flex:none;position:relative;overflow:hidden;width:100%;min-width:240px;max-width:340px;height:54px;
+  border-radius:12px;border:2px solid var(--brand);color:var(--brand);background:transparent;
+  font-size:clamp(14px,4.4vw,18px);font-weight:700;letter-spacing:-.03em;gap:8px;margin-top:10px;
+  padding:0 12px;white-space:nowrap}
+/* 차오르는 색 — ::before가 본문 글자를 덮고, ::after가 같은 글자를 흰색으로 얹는다.
+   그래서 색이 지나간 자리부터 글자색이 파란색 → 흰색으로 자연스럽게 바뀐다. */
+.bible-end .btn-check::before{content:"";position:absolute;left:0;top:0;bottom:0;width:0;
+  background:var(--brand);transition:width .65s ease-out;pointer-events:none}
+.bible-end .btn-check.is-filling::before{width:100%}
+.bible-end .btn-check::after{content:"";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  gap:8px;padding:0 12px;color:var(--brand-ink);font:inherit;letter-spacing:inherit;
+  clip-path:inset(0 100% 0 0);transition:clip-path .65s ease-out;pointer-events:none}
+.bible-end .btn-check.is-filling::after{content:attr(data-fill-label);clip-path:inset(0 0 0 0)}
 .bible-end .btn-check:active{background:rgba(36,88,166,.09)}
-.bible-end .btn-check.checked{background:#2458a6;border-color:#2458a6;color:#fff}
+.bible-end .btn-check.checked{background:var(--brand);border-color:var(--brand);color:var(--brand-ink)}
 /* 딸깍 — 도장이 찍히는 순간 버튼도 살짝 눌린다 */
 @keyframes btn-click{0%{transform:scale(.97)}42%{transform:scale(1.016)}100%{transform:scale(1)}}
 .bible-end .btn-check.click{animation:btn-click .42s cubic-bezier(.2,.9,.3,1.3)}
@@ -776,7 +794,7 @@ body.chrome-tabbar-hidden .tabbar{max-height:0;padding-bottom:0;opacity:0;border
         <p><b>삼호교회 2027 — 사복음서 1년 12독</b> 앱의 동작하는 시제품입니다. 화면과 흐름을 확인하기 위한 것이며 실제 서비스가 아닙니다.</p>
         <p>365일 = 한 달 1독씩 12독입니다. 하루 2~4장(대부분 3장)씩 달마다 마태복음 1장에서 요한복음 21장까지 89장을 읽고, 1년에 1,068장(3,779절 × 12)을 읽습니다.</p>
         <p>본문은 개역한글(대한성서공회, 1961) 사복음서 전문 3,779절입니다. 개역개정은 저작권이 있어 넣지 않았습니다.</p>
-        <p class="fine">도장과 설정은 이 기기 브라우저에만 저장됩니다. 로그인·서버 기능은 아직 없습니다. (버전 <span id="app-ver">2026.12.17.1756</span>)</p>
+        <p class="fine">도장과 설정은 이 기기 브라우저에만 저장됩니다. 로그인·서버 기능은 아직 없습니다. (버전 <span id="app-ver">2026.12.17.1825</span>)</p>
       </div>
     </div>
   </section>
@@ -1080,6 +1098,7 @@ const BIBLE = {"translation":"개역한글 (성경전서 개역한글판, 대한
   var currentVerses = [];
   var verseEls = [];
   var chMarks = [];      /* 지금 본문의 장 완료 체크 — 장 제목(.ch)과 장 경계(.ch-done) 한 쌍 */
+  var bibleFillBtn = null;  /* 본문 끝 '참 잘했어요! (자동확인)' 버튼 — 색 채움 상태를 걸 대상 */
 
   /* ── 공통: 머리글·플레이어 ───────────────── */
   function paintTopbar() {
@@ -1087,16 +1106,23 @@ const BIBLE = {"translation":"개역한글 (성경전서 개역한글판, 대한
     $("tb-book-label").textContent = isRest(d) ? roundLabel(d.round) + " 보충일" : d.chapterLabel;
   }
 
-  /* 성경 본문 끝 버튼 문구 — 참고 화면의 큰 테두리 버튼에 맞춘 형태 */
-  var BIBLE_CHECKED_LABEL = "참 잘했어요! ✓ (취소)";
-  var BIBLE_UNCHECKED_LABEL = "참 잘했어요! 도장 찍기 ○";
+  /* 성경 본문 끝 버튼 문구 — 참고 화면의 큰 테두리 버튼에 맞춘 형태.
+     색이 차오르는 동안에도 같은 문구를 유지하고, 도장까지 찍혀야 완료 문구로 바뀐다. */
+  var BIBLE_CHECKED_LABEL = "참 잘했어요! (자동확인) ✓ (취소)";
+  var BIBLE_UNCHECKED_LABEL = "참 잘했어요! (자동확인) ○";
 
   /* 본문 끝 버튼 문구 — 완료한 날은 체크를 동그란 배지로 감싸 한눈에 띄게 */
   function setBibleCheckText(btn, read, rest) {
     if (!btn) return;
     if (rest) { btn.textContent = read ? "묵상 완료 · 취소" : "보충·묵상 완료"; return; }
-    if (read) btn.innerHTML = '참 잘했어요! <span class="chk-mark">✓</span> (취소)';
-    else btn.textContent = BIBLE_UNCHECKED_LABEL;
+    /* 색이 차오르는 동안 글자 위에 얹을 흰색 글자(::after)도 같은 문구를 쓴다 */
+    if (btn.setAttribute) btn.setAttribute("data-fill-label", BIBLE_UNCHECKED_LABEL);
+    if (read) {
+      if (btn.classList) btn.classList.remove("is-filling", "is-fill-instant");
+      btn.innerHTML = '참 잘했어요! (자동확인) <span class="chk-mark">✓</span> (취소)';
+    } else {
+      btn.textContent = BIBLE_UNCHECKED_LABEL;
+    }
   }
 
   /* 성경 본문 끝 도장 — 참고 화면에는 없지만 '참 잘했어요!'를 그대로 살린다 */
@@ -1173,6 +1199,7 @@ const BIBLE = {"translation":"개역한글 (성경전서 개역한글판, 대한
       // 성경 본문 끝 버튼은 폭이 넓어 긴 문구를 그대로 쓴다.
       b2.classList.toggle("checked", !!read);
       setBibleCheckText(b2, !!read, !!rest);
+      if (read) clearBibleFill();                 /* 도장이 찍히면 차오르던 색은 걷는다 */
       /* 딸깍 — 버튼이 체크로 바뀌는 순간 살짝 눌렸다 풀린다 */
       if (read && animate !== false) {
         b2.classList.remove("click");
@@ -1683,6 +1710,7 @@ const BIBLE = {"translation":"개역한글 (성경전서 개역한글판, 대한
       bCheck.id = "btn-check-bible";
       setBibleCheckText(bCheck, isRead(d.date), false);
       bCheck.addEventListener("click", function () { $("btn-check").click(); });
+      bibleFillBtn = bCheck;
       endBox.appendChild(bCheck);
       pageInner.appendChild(endBox);
       /* 마지막 장의 끝 = 본문 끝 상자 — 그 장도 지나가면 체크가 채워진다 */
@@ -2969,8 +2997,9 @@ const BIBLE = {"translation":"개역한글 (성경전서 개역한글판, 대한
     userIntent: false,      /* 사용자가 실제로 손으로 스크롤했는가 (프로그램 스크롤과 구분) */
     ignoreUntil: 0,         /* 자동 스크롤 직후의 scroll 이벤트는 무시 */
     canceledInView: false,  /* 이 화면에서 도장을 직접 취소했는가 */
-    stampTimer: null,       /* 본문 끝에서 도장을 기다리는 타이머(0.7초) */
-    stampWaiting: false     /* 그 타이머가 살아 있는가 */
+    stampTimer: null,       /* 본문 끝에서 도장을 기다리는 타이머(1초) */
+    stampWaiting: false,    /* 그 타이머가 살아 있는가 */
+    filling: false          /* 하단 버튼에 색이 차오르는 중인가 */
   };
 
   function setPillsHidden(hide) {
@@ -3026,9 +3055,11 @@ const BIBLE = {"translation":"개역한글 (성경전서 개역한글판, 대한
   }
 
   /* ── 본문 끝 '딸깍' 도장 ────────────────────
-     끝까지 내려온 순간 바로 찍지 않고 0.7초 기다린 뒤, 참 잘했어요! 버튼이 보이는
-     상태에서 딸깍 찍힌다. 기다리는 동안 위로 올리거나 끝에서 벗어나면 취소된다. */
-  var AUTO_STAMP_DELAY = 700;
+     끝까지 내려온 순간 바로 찍지 않는다. 먼저 하단 버튼에 색이 왼쪽에서 오른쪽으로
+     차오르고(0.65초), 다 채워진 모습을 0.35초 더 보여 준 뒤에 참 잘했어요! 도장이
+     딸깍 찍힌다. 기다리는 동안 위로 올리거나 끝에서 벗어나면 취소된다. */
+  var AUTO_FILL_MS = 650;        /* 색이 차오르는 시간 — CSS 전환(.65s)과 같은 값 */
+  var AUTO_STAMP_DELAY = 1000;   /* 끝에 닿은 뒤 도장까지 — 0.65초 + 0.35초 시간차 */
 
   function nearEndOfPage(tol) {
     var box = $("page");
@@ -3037,10 +3068,26 @@ const BIBLE = {"translation":"개역한글 (성경전서 개역한글판, 대한
     return sh > h && (st + h) >= sh - (tol == null ? 70 : tol);
   }
 
+  /* 하단 버튼의 색 채움 — is-filling 이 붙으면 파란색이 차오르고 글자가 흰색으로 바뀐다 */
+  function startBibleFill() {
+    reader.filling = true;
+    var b = bibleFillBtn;
+    if (!b) return false;
+    b.classList.add("is-filling");
+    if (b.setAttribute) b.setAttribute("data-fill-label", BIBLE_UNCHECKED_LABEL);
+    return true;
+  }
+
+  function clearBibleFill() {
+    reader.filling = false;
+    var b = bibleFillBtn;
+    if (b && b.classList) b.classList.remove("is-filling", "is-fill-instant");
+  }
+
   function cancelAutoStamp() {
-    if (!reader.stampWaiting) return;
+    clearBibleFill();                            /* 차오르던 색은 빈 테두리 버튼으로 되돌린다 */
+    if (reader.stampWaiting && reader.stampTimer) window.clearTimeout(reader.stampTimer);
     reader.stampWaiting = false;
-    if (reader.stampTimer) window.clearTimeout(reader.stampTimer);
     reader.stampTimer = null;
   }
 
@@ -3048,10 +3095,11 @@ const BIBLE = {"translation":"개역한글 (성경전서 개역한글판, 대한
     reader.stampWaiting = false;
     reader.stampTimer = null;
     var d = LIST[viewIdx];
-    if (tabId !== "bible" || !d || isRest(d)) return false;
-    if (!nearEndOfPage(180)) return false;      /* 그새 끝에서 벗어났으면 찍지 않는다 */
+    if (tabId !== "bible" || !d || isRest(d)) { clearBibleFill(); return false; }
+    if (!nearEndOfPage(180)) { clearBibleFill(); return false; }   /* 그새 끝에서 벗어났으면 찍지 않는다 */
     var ok = autoCompleteRead("scroll");
     if (ok) pinReaderEnd();                     /* 도장이 붙어 본문이 길어졌으니 끝을 다시 화면에 붙인다 */
+    else clearBibleFill();
     return ok;
   }
 
@@ -3061,6 +3109,7 @@ const BIBLE = {"translation":"개역한글 (성경전서 개역한글판, 대한
     if (isRead(d.date) || reader.canceledInView) return;
     if (reader.stampWaiting) return;             /* 이미 기다리는 중 */
     reader.stampWaiting = true;
+    startBibleFill();                            /* 색이 차오르기 시작한다 */
     reader.stampTimer = window.setTimeout(runAutoStamp, AUTO_STAMP_DELAY);
   }
 
@@ -3143,7 +3192,7 @@ const BIBLE = {"translation":"개역한글 (성경전서 개역한글판, 대한
   })();
 
   /* ── 시작 ───────────────────────────────── */
-  var APP_VERSION = "2026.12.17.1756";
+  var APP_VERSION = "2026.12.17.1825";
   applySettings();
 
   /* ── 홈 화면 앱 설치(PWA) ─────────────────
@@ -3476,11 +3525,12 @@ const BIBLE = {"translation":"개역한글 (성경전서 개역한글판, 대한
     reader: function () {
       return { pills: reader.pillsHidden, tabbar: reader.tabbarHidden,
         canceled: reader.canceledInView, intent: reader.userIntent,
-        stampPending: reader.stampWaiting };
+        stampPending: reader.stampWaiting, filling: reader.filling };
     },
     autoStamp: {
       pending: function () { return reader.stampWaiting; },
-      run: runAutoStamp, cancel: cancelAutoStamp, delay: AUTO_STAMP_DELAY,
+      filling: function () { return reader.filling; },
+      run: runAutoStamp, cancel: cancelAutoStamp, delay: AUTO_STAMP_DELAY, fill: AUTO_FILL_MS,
       nearEnd: function (tol) { return nearEndOfPage(tol); }
     },
     readScroll: handleBibleScroll, autoRead: autoCompleteRead, clearChrome: clearReadingChrome,
