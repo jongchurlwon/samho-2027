@@ -1,0 +1,650 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1d4e9e" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#132c53" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="삼호교회 2027">
+<meta name="format-detection" content="telephone=no">
+<title>앱 설치 안내 — Four Gospels 89 · 삼호교회 2027</title>
+<meta name="description" content="삼호교회 2027(Four Gospels 89) 사복음서 읽기 앱을 안드로이드·아이폰 홈 화면에 설치하는 방법">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" href="app-icon-192.png">
+<link rel="apple-touch-icon" href="app-icon.png">
+<style>
+:root{
+  --paper:#f7f2e6;
+  --paper-2:#efe7d4;
+  --card:#fffdf7;
+  --ink:#241f18;
+  --ink-soft:#4c4439;
+  --muted:#6f6350;
+  --line:rgba(60,48,30,.14);
+  --seal:#9c3423;
+  --seal-soft:rgba(156,52,35,.10);
+  --header:#1d4e9e;
+  --header-2:#173f83;
+  --header-ink:#ffffff;
+  --pill:#5c9e9a;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --paper:#12100c;
+    --paper-2:#1b1812;
+    --card:#1b1812;
+    --ink:#e9e1d1;
+    --ink-soft:#c8beab;
+    --muted:#9c9280;
+    --line:rgba(233,225,209,.14);
+    --seal:#d4705a;
+    --seal-soft:rgba(212,112,90,.16);
+    --header:#132c53;
+    --header-2:#0e2140;
+    --header-ink:#e8eefb;
+    --pill:#3f7b78;
+  }
+}
+*{box-sizing:border-box}
+[hidden]{display:none !important}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;background:var(--paper);color:var(--ink);
+  font-family:"Pretendard",-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
+  font-size:15px;line-height:1.55;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
+  overflow-wrap:break-word;
+}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+a{-webkit-tap-highlight-color:transparent}
+
+.page{max-width:520px;margin:0 auto;padding:0 0 calc(30px + env(safe-area-inset-bottom))}
+
+/* ── 머리 ─────────────────────────────── */
+.hero{
+  display:flex;align-items:center;gap:13px;
+  padding:calc(16px + env(safe-area-inset-top)) 20px 18px;
+  background:linear-gradient(165deg,var(--header) 0%,var(--header-2) 100%);
+  color:var(--header-ink);
+  border-radius:0 0 22px 22px;
+  box-shadow:0 4px 18px rgba(23,63,131,.18);
+}
+.appicon{flex:none;width:56px;height:56px;border-radius:14px;display:block;background:#fff;
+  box-shadow:0 6px 16px rgba(0,0,0,.28)}
+.hero-t{min-width:0;flex:1}
+.hero-copy{
+  flex:none;width:38px;height:38px;border-radius:999px;display:grid;place-items:center;
+  background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.3);
+}
+.hero-copy svg{width:17px;height:17px}
+.hero-copy:active{background:rgba(255,255,255,.3)}
+.kicker{margin:0 0 3px;font-size:10.5px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;opacity:.78}
+h1{
+  margin:0;font-family:"Hahmlet","Nanum Myeongjo","Noto Serif KR","AppleMyungjo",serif;
+  font-size:21px;line-height:1.25;letter-spacing:-.01em;font-weight:700;
+}
+.hero-sub{margin:5px 0 0;font-size:11.5px;line-height:1.45;opacity:.85}
+
+/* ── 안드로이드 / 아이폰 선택 ─────────────── */
+.switcher{
+  display:grid;grid-template-columns:1fr 1fr;gap:5px;margin:14px 16px 0;padding:5px;
+  background:var(--paper-2);border:1px solid var(--line);border-radius:15px;
+}
+.switcher button{
+  display:flex;align-items:center;justify-content:center;gap:7px;height:42px;border-radius:11px;
+  font-size:15px;font-weight:700;color:var(--muted);letter-spacing:-.01em;
+  transition:background .15s ease,color .15s ease;
+}
+.switcher button svg{width:18px;height:18px;flex:none}
+.switcher button[aria-selected="true"]{
+  background:var(--card);color:var(--header);box-shadow:0 1px 4px rgba(0,0,0,.12);
+}
+.switcher button:active{color:var(--header)}
+
+/* ── 패널 ─────────────────────────────── */
+.panel{
+  margin:12px 16px 0;padding:16px 16px 15px;
+  background:var(--card);border:1px solid var(--line);border-radius:18px;
+}
+.panel h2{margin:0 0 10px;font-size:16px;font-weight:700;letter-spacing:-.01em}
+.lead{margin:0 0 12px;font-size:13.5px;line-height:1.6;color:var(--ink-soft)}
+.lead b{color:var(--ink);font-weight:700}
+.lead.done{display:flex;align-items:center;gap:8px;color:var(--seal);font-size:15px;font-weight:700}
+.hint{margin:9px 0 0;font-size:12px;line-height:1.55;color:var(--muted)}
+.hint b{color:var(--ink-soft)}
+.note{
+  margin:0 0 12px;padding:10px 12px;border-radius:11px;font-size:12.5px;line-height:1.55;
+  background:var(--seal-soft);color:var(--seal);
+}
+.brandnote{
+  display:flex;gap:9px;align-items:flex-start;margin:0 0 14px;padding:11px 12px;border-radius:11px;
+  background:var(--paper);border:1px solid var(--line);font-size:12.5px;line-height:1.55;color:var(--ink-soft);
+}
+.brandnote svg{flex:none;width:16px;height:16px;margin-top:1px;color:var(--header)}
+
+/* ── 버튼 ─────────────────────────────── */
+.btn{
+  display:flex;align-items:center;justify-content:center;gap:8px;width:100%;
+  min-height:53px;padding:12px 16px;border-radius:14px;
+  font-size:15.5px;font-weight:700;letter-spacing:-.01em;text-align:center;text-decoration:none;
+  cursor:pointer;transition:filter .12s ease;
+}
+.btn svg{width:19px;height:19px;flex:none}
+.btn.primary{background:var(--header);color:#fff;box-shadow:0 3px 0 rgba(23,63,131,.28)}
+.btn.primary:active{filter:brightness(.92)}
+.btn.primary[disabled]{opacity:.5}
+.btn.ghost{
+  margin-top:9px;min-height:47px;background:transparent;color:var(--header);
+  border:1.5px solid var(--line);font-size:14.5px;font-weight:600;
+}
+.btn.ghost:active{background:var(--paper-2)}
+.btn.small{min-height:44px;font-size:14px}
+
+/* ── 단계 ─────────────────────────────── */
+.steps{list-style:none;margin:0 0 12px;padding:0;display:flex;flex-direction:column;gap:8px}
+.steps>li{
+  display:flex;gap:10px;align-items:flex-start;
+  padding:11px;border:1px solid var(--line);border-radius:13px;background:var(--paper);
+}
+.num{
+  flex:none;width:22px;height:22px;border-radius:999px;background:var(--header);color:#fff;
+  font-size:11.5px;font-weight:700;display:grid;place-items:center;margin-top:1px;
+  font-variant-numeric:tabular-nums;
+}
+.step-body{flex:1;min-width:0}
+.step-title{font-size:13.5px;line-height:1.5;color:var(--ink-soft)}
+.step-title b{color:var(--ink);font-weight:700}
+.chip{
+  display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 4px;border-radius:6px;
+  background:var(--card);border:1px solid var(--line);font-size:12px;font-weight:700;color:var(--ink);
+  vertical-align:-4px;line-height:1;
+}
+.chip svg{width:13px;height:13px;display:block}
+
+/* 안드로이드 ⋮ 메뉴 그림 */
+.mockmenu{
+  margin-top:9px;background:var(--card);border:1px solid var(--line);border-radius:11px;
+  padding:5px;box-shadow:0 3px 10px rgba(0,0,0,.06);
+}
+.mockmenu .row{
+  display:flex;align-items:center;gap:9px;padding:8px 9px;border-radius:8px;
+  font-size:12.5px;color:var(--muted);
+}
+.mockmenu .row svg{width:15px;height:15px;flex:none}
+.mockmenu .row.on{background:var(--header);color:#fff;font-weight:700}
+
+/* 아이폰 — 사파리 아래쪽 막대 */
+.mockbar{
+  display:flex;align-items:center;justify-content:space-around;
+  margin-top:8px;padding:6px 8px;border:1px solid var(--line);border-radius:11px;background:var(--card);
+}
+.mockbar .i{width:28px;height:28px;display:grid;place-items:center;border-radius:999px;color:var(--muted)}
+.mockbar .i svg{width:15px;height:15px}
+.mockbar .i.hi{background:var(--header);color:#fff}
+.mockbar .i.hi svg{width:16px;height:16px}
+
+/* 아이폰 — 공유 시트 목록 */
+.mocksheet{
+  margin-top:8px;padding:5px;border:1px solid var(--line);border-radius:12px;background:var(--card);
+  box-shadow:0 3px 10px rgba(0,0,0,.06);
+}
+.mocksheet .row{
+  display:flex;align-items:center;gap:9px;padding:8px 9px;border-radius:8px;font-size:12.5px;color:var(--muted);
+}
+.mocksheet .row+.row{margin-top:2px}
+.mocksheet .row .sq{
+  flex:none;width:22px;height:22px;border-radius:6px;display:grid;place-items:center;
+  border:1.5px solid currentColor;font-size:13px;line-height:1;
+}
+.mocksheet .row svg{width:13px;height:13px}
+.mocksheet .row.on{background:var(--header);color:#fff;font-weight:700}
+
+/* 아이폰 — 위쪽 '추가' 막대 */
+.mockhead{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  margin-top:8px;padding:7px 10px;border:1px solid var(--line);border-radius:11px;background:var(--card);
+  font-size:12.5px;
+}
+.mockhead .c{color:var(--header);opacity:.55}
+.mockhead .t{font-weight:700;color:var(--ink-soft);font-size:12px}
+.mockhead .d{
+  padding:3px 9px;border-radius:8px;background:var(--header);color:#fff;font-weight:700;font-size:12px;
+}
+
+/* ── 아래 안내 ─────────────────────────── */
+.foot{margin:18px 16px 0}
+.fine{margin:0 0 10px;font-size:11.5px;line-height:1.6;color:var(--muted)}
+.fine b{color:var(--ink-soft)}
+.sign{margin:14px 0 0;text-align:center;font-size:11px;color:var(--muted);letter-spacing:.01em}
+
+/* ── 알림 ─────────────────────────────── */
+.toast{
+  position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);
+  max-width:min(440px,calc(100vw - 32px));padding:12px 16px;border-radius:12px;
+  background:rgba(28,24,18,.94);color:#fff;font-size:13px;line-height:1.5;text-align:center;
+  box-shadow:0 8px 24px rgba(0,0,0,.28);z-index:50;overflow-wrap:anywhere;
+  opacity:0;transition:opacity .18s ease;
+}
+.toast.on{opacity:1}
+</style>
+<script>
+  /* 설치 안내 이벤트는 페이지 스크립트보다 먼저 올 수 있어서 여기서 잡아 둔다. */
+  window.__bip = null;
+  window.addEventListener("beforeinstallprompt", function (e) {
+    e.preventDefault();
+    window.__bip = e;
+    try { document.dispatchEvent(new Event("bip-ready")); } catch (err) { }
+  });
+  window.addEventListener("appinstalled", function () {
+    try { document.dispatchEvent(new Event("app-installed")); } catch (err) { }
+  });
+</script>
+</head>
+<body>
+
+<div class="page">
+
+  <header class="hero">
+    <img class="appicon" src="app-icon-192.png" alt="Four Gospels 89 앱 아이콘">
+    <div class="hero-t">
+      <p class="kicker">Four Gospels 89</p>
+      <h1>삼호교회 2027</h1>
+      <p class="hero-sub">사복음서 1년 12독 · 홈 화면에 앱으로 설치하기</p>
+    </div>
+    <button type="button" class="hero-copy" data-copy aria-label="설치 링크 복사" title="설치 링크 복사">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.2"/><path d="M15 6.5V5.2A1.2 1.2 0 0 0 13.8 4H5.2A1.2 1.2 0 0 0 4 5.2v8.6A1.2 1.2 0 0 0 5.2 15h1.3"/></svg>
+    </button>
+  </header>
+
+  <nav class="switcher" role="tablist" aria-label="휴대폰 종류 선택">
+    <button type="button" id="tab-android" role="tab" aria-selected="true" aria-controls="panel-android">
+      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 9h12v9a2 2 0 0 1-2 2h-1v2.2a1.3 1.3 0 0 1-2.6 0V20h-1.8v2.2a1.3 1.3 0 0 1-2.6 0V20H8a2 2 0 0 1-2-2zM3.4 9.2a1.4 1.4 0 0 1 1.4 1.4v5.6a1.4 1.4 0 0 1-2.8 0v-5.6a1.4 1.4 0 0 1 1.4-1.4m17.2 0a1.4 1.4 0 0 1 1.4 1.4v5.6a1.4 1.4 0 0 1-2.8 0v-5.6a1.4 1.4 0 0 1 1.4-1.4M15.6 2.3l1.2-1.5a.4.4 0 0 0-.6-.5l-1.3 1.6A7.6 7.6 0 0 0 12 1.4c-.9 0-1.7.2-2.5.5L8.3.3a.4.4 0 0 0-.6.5l1.2 1.5A6.6 6.6 0 0 0 5.5 8h13a6.6 6.6 0 0 0-2.9-5.7M9.2 5.6a.8.8 0 1 1 0-1.6.8.8 0 0 1 0 1.6m5.6 0a.8.8 0 1 1 0-1.6.8.8 0 0 1 0 1.6"/></svg>
+      안드로이드
+    </button>
+    <button type="button" id="tab-ios" role="tab" aria-selected="false" aria-controls="panel-ios">
+      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.1 12.7c0-2.3 1.9-3.4 2-3.5-1.1-1.6-2.8-1.8-3.4-1.9-1.5-.1-2.8.8-3.6.8s-1.9-.8-3.1-.8c-1.6 0-3.1.9-3.9 2.3-1.7 2.9-.4 7.2 1.2 9.5.8 1.1 1.7 2.4 3 2.4 1.2 0 1.6-.8 3.1-.8s1.9.8 3.1.8c1.3 0 2.1-1.2 2.9-2.3.9-1.3 1.3-2.6 1.3-2.7-.1 0-2.6-1-2.6-3.8M14 5.6c.7-.8 1.1-1.9 1-3-1 0-2.2.6-2.9 1.5-.6.7-1.1 1.8-1 2.9 1.1.1 2.2-.6 2.9-1.4"/></svg>
+      아이폰
+    </button>
+  </nav>
+
+  <!-- ══ 안드로이드 ═══════════════════════════ -->
+  <section class="panel" id="panel-android" role="tabpanel" aria-labelledby="tab-android">
+
+    <p class="hint" id="pc-note" hidden>지금은 PC에서 보고 있습니다. 휴대폰으로 이 주소를 열면 홈 화면에 설치할 수 있어요.</p>
+
+    <!-- 인앱 브라우저 -->
+    <div id="and-inapp" hidden>
+      <p class="lead">지금 <b>카카오톡·네이버 같은 앱</b> 안에서 보고 있어요. 이런 앱 안에서는 설치 버튼이 나오지 않습니다.</p>
+      <a class="btn primary" href="intent://jongchurlwon.github.io/samho-2027/install.html#Intent;scheme=https;package=com.android.chrome;end" id="and-intent">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6"/><path d="M20 4 11 13"/><path d="M19 14v5a1.5 1.5 0 0 1-1.5 1.5h-12A1.5 1.5 0 0 1 4 19V7a1.5 1.5 0 0 1 1.5-1.5H10"/></svg>
+        크롬으로 열어서 바로 설치하기
+      </a>
+      <p class="hint">크롬이 열리면 화면 위쪽 <b>설치</b> 버튼을 누르세요. 안 보이면 오른쪽 위 <b class="chip">⋮</b> → <b>앱 설치</b>(또는 <b>홈 화면에 추가</b>)입니다.</p>
+      <button type="button" class="btn ghost" data-copy>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.2"/><path d="M15 6.5V5.2A1.2 1.2 0 0 0 13.8 4H5.2A1.2 1.2 0 0 0 4 5.2v8.6A1.2 1.2 0 0 0 5.2 15h1.3"/></svg>
+        링크 복사하기
+      </button>
+    </div>
+
+    <!-- 일반 브라우저 -->
+    <div id="and-browser">
+
+      <!-- ① 바로 설치 -->
+      <div id="and-state-installable" hidden>
+        <p class="lead">크롬으로 열렸습니다. 아래 버튼 <b>한 번</b>이면 홈 화면에 앱으로 설치됩니다.</p>
+        <button type="button" class="btn primary" id="and-install">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v11"/><path d="m7.5 9.5 4.5 4.5 4.5-4.5"/><path d="M5 19.5h14"/></svg>
+          앱 바로 설치하기
+        </button>
+        <p class="hint">설치 창이 뜨면 <b>설치</b>를 누르세요. 홈 화면과 앱 서랍에 <b>삼호교회 2027</b> 아이콘이 생깁니다.</p>
+      </div>
+
+      <!-- ② 이미 설치됨 -->
+      <div id="and-state-installed" hidden>
+        <p class="lead done">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="width:19px;height:19px;flex:none" aria-hidden="true"><path d="m4 12.5 5 5L20 6.5"/></svg>
+          이미 홈 화면에 설치되어 있어요
+        </p>
+        <a class="btn primary" href="./">앱 바로 열기</a>
+        <p class="hint">홈 화면의 <b>삼호교회 2027</b> 아이콘으로 열면 됩니다.</p>
+      </div>
+
+      <!-- ③ 브라우저 메뉴 안내 -->
+      <div id="and-state-manual">
+        <p class="lead" id="and-manual-lead">이 브라우저에서는 오른쪽 위 메뉴에서 설치합니다.</p>
+        <ol class="steps">
+          <li>
+            <span class="num">1</span>
+            <div class="step-body">
+              <div class="step-title">오른쪽 위 <b class="chip">⋮</b> (또는 <b class="chip">⋯</b>) 누르기</div>
+              <div class="mockmenu" aria-hidden="true">
+                <div class="row"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg>새 탭</div>
+                <div class="row on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v10"/><path d="m8 10 4 4 4-4"/><path d="M5 19h14"/></svg>앱 설치</div>
+                <div class="row"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2"/></svg>설정</div>
+              </div>
+            </div>
+          </li>
+          <li>
+            <span class="num">2</span>
+            <div class="step-body">
+              <div class="step-title"><b>앱 설치</b> 또는 <b>홈 화면에 추가</b> 누르기</div>
+            </div>
+          </li>
+          <li>
+            <span class="num">3</span>
+            <div class="step-body">
+              <div class="step-title">나타난 창에서 <b>설치</b>(또는 <b>추가</b>) 누르기</div>
+            </div>
+          </li>
+        </ol>
+        <a class="btn ghost" href="./">앱 바로 열기</a>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ══ 아이폰 ═══════════════════════════ -->
+  <section class="panel" id="panel-ios" role="tabpanel" aria-labelledby="tab-ios" hidden>
+
+    <!-- 인앱 브라우저 -->
+    <div id="ios-inapp" hidden>
+      <p class="lead">지금 <b>카카오톡·네이버 같은 앱</b> 안에서 보고 있어요. 아이폰은 <b>사파리</b>에서만 홈 화면에 추가할 수 있습니다.</p>
+      <ol class="steps">
+        <li>
+          <span class="num">1</span>
+          <div class="step-body">
+            <div class="step-title">오른쪽 아래 <b class="chip">⋯</b> (또는 <b class="chip">⋮</b>) 누르기</div>
+          </div>
+        </li>
+        <li>
+          <span class="num">2</span>
+          <div class="step-body">
+            <div class="step-title"><b>Safari로 열기</b> 누르기</div>
+          </div>
+        </li>
+      </ol>
+      <p class="hint">사파리가 열리면 아래 <b>아이폰</b> 안내를 그대로 따라 하시면 됩니다.</p>
+      <button type="button" class="btn ghost" data-copy>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.2"/><path d="M15 6.5V5.2A1.2 1.2 0 0 0 13.8 4H5.2A1.2 1.2 0 0 0 4 5.2v8.6A1.2 1.2 0 0 0 5.2 15h1.3"/></svg>
+        링크 복사하기
+      </button>
+    </div>
+
+    <!-- 사파리 -->
+    <div id="ios-safari">
+
+      <!-- 이미 설치됨 -->
+      <div id="ios-state-installed" hidden>
+        <p class="lead done">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="width:19px;height:19px;flex:none" aria-hidden="true"><path d="m4 12.5 5 5L20 6.5"/></svg>
+          이미 홈 화면에 설치되어 있어요
+        </p>
+        <a class="btn primary" href="./">앱 바로 열기</a>
+        <p class="hint">홈 화면의 <b>삼호교회 2027</b> 아이콘으로 열면 됩니다.</p>
+      </div>
+
+      <!-- 설치 단계 -->
+      <div id="ios-state-steps">
+        <p class="lead">사파리에서 <b>세 번만</b> 누르면 홈 화면에 앱이 생깁니다.</p>
+        <p class="note" id="ios-nonsafari" hidden>아이폰에서는 <b>사파리</b>에서 열어야 홈 화면에 추가할 수 있습니다. 아래 <b>링크 복사하기</b>로 주소를 복사해 사파리에 붙여 넣어 주세요.</p>
+
+        <ol class="steps">
+          <li>
+            <span class="num">1</span>
+            <div class="step-body">
+              <div class="step-title">화면 <b>아래쪽 가운데</b>의 <b>공유</b> 버튼(<b class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3"/><path d="m8 7 4-4 4 4"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg></b>) 누르기</div>
+              <div class="mockbar" aria-hidden="true">
+                <span class="i"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 5H7a3 3 0 0 0-3 3v9a3 3 0 0 0 3 3h9a3 3 0 0 0 3-3v-7"/><path d="M16 3h5v5"/><path d="M21 3 12 12"/></svg></span>
+                <span class="i"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+                <span class="i hi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3"/><path d="m8 7 4-4 4 4"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg></span>
+                <span class="i"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16v12H4z"/><path d="M4 10h16"/></svg></span>
+                <span class="i"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="7" height="7" rx="1.4"/><rect x="13" y="4" width="7" height="7" rx="1.4"/><rect x="4" y="13" width="7" height="7" rx="1.4"/><rect x="13" y="13" width="7" height="7" rx="1.4"/></svg></span>
+              </div>
+            </div>
+          </li>
+          <li>
+            <span class="num">2</span>
+            <div class="step-body">
+              <div class="step-title">목록에서 <b>홈 화면에 추가</b> 누르기</div>
+              <div class="mocksheet" aria-hidden="true">
+                <div class="row"><span class="sq">＋</span> 즐겨찾기에 추가</div>
+                <div class="row on"><span class="sq">＋</span> 홈 화면에 추가</div>
+                <div class="row"><span class="sq">⋯</span> 더 보기</div>
+              </div>
+            </div>
+          </li>
+          <li>
+            <span class="num">3</span>
+            <div class="step-body">
+              <div class="step-title">오른쪽 위 <b>추가</b> 누르기</div>
+              <div class="mockhead" aria-hidden="true">
+                <span class="c">취소</span>
+                <span class="t">홈 화면에 추가</span>
+                <span class="d">추가</span>
+              </div>
+            </div>
+          </li>
+        </ol>
+
+        <a class="btn primary" href="./">앱 바로 열기</a>
+        <p class="hint">설치한 뒤에는 <b>홈 화면의 삼호교회 2027 아이콘</b>으로 열면 됩니다. 사파리 주소창은 사라지고 앱처럼 전체 화면으로 뜹니다.</p>
+      </div>
+
+    </div>
+  </section>
+
+  <div class="foot">
+    <p class="fine">설치하면 주소를 찾지 않고 <b>홈 화면 아이콘</b>으로 바로 열 수 있습니다. 도장과 설정은 이 기기에 저장됩니다.</p>
+    <p class="sign">Four Gospels 89 · 삼호교회 2027 — 사복음서 1년 12독</p>
+  </div>
+
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  "use strict";
+
+  var LINK = "https://jongchurlwon.github.io/samho-2027/install.html";
+  var ua = navigator.userAgent || "";
+  var isIOS = /iPad|iPhone|iPod/.test(ua) ||
+    (navigator.platform === "MacIntel" && (navigator.maxTouchPoints || 0) > 1);
+  var isAndroid = /Android/i.test(ua);
+  var isInApp = /KAKAOTALK|NAVER|Instagram|FBAN|FBAV/i.test(ua);
+  var isIOSSafari = isIOS && /Safari\//.test(ua) && !/CriOS|FxiOS|EdgiOS|OPiOS|Whale/i.test(ua);
+
+  function byId(id) { return document.getElementById(id); }
+  function show(el, on) { if (el) el.hidden = !on; }
+
+  function isStandalone() {
+    try {
+      if (window.matchMedia) {
+        if (window.matchMedia("(display-mode: standalone)").matches) return true;
+        if (window.matchMedia("(display-mode: fullscreen)").matches) return true;
+        if (window.matchMedia("(display-mode: minimal-ui)").matches) return true;
+      }
+    } catch (e) { }
+    return navigator.standalone === true;
+  }
+
+  /* ── 알림 ── */
+  var toastEl = byId("toast"), toastTimer = null;
+  function toast(msg) {
+    if (!toastEl) return;
+    toastEl.textContent = msg;
+    toastEl.classList.add("on");
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { toastEl.classList.remove("on"); }, 2600);
+  }
+
+  /* ── 링크 복사 ── */
+  function copyLink() {
+    function fallback() {
+      var ok = false;
+      try {
+        var ta = document.createElement("textarea");
+        ta.value = LINK;
+        ta.setAttribute("readonly", "");
+        ta.style.position = "fixed";
+        ta.style.top = "-1000px";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        ta.setSelectionRange(0, LINK.length);
+        ok = document.execCommand("copy");
+        document.body.removeChild(ta);
+      } catch (e) { ok = false; }
+      toast(ok ? "설치 링크를 복사했어요" : "복사가 안 되면 주소를 길게 눌러 복사해 주세요: " + LINK);
+    }
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(LINK).then(function () {
+          toast("설치 링크를 복사했어요");
+        }, fallback);
+        return;
+      }
+    } catch (e) { }
+    fallback();
+  }
+
+  var copyBtns = document.querySelectorAll("[data-copy]");
+  for (var i = 0; i < copyBtns.length; i++) {
+    copyBtns[i].addEventListener("click", copyLink);
+  }
+
+  /* ── 안드로이드 / 아이폰 선택 ── */
+  var tabA = byId("tab-android"), tabI = byId("tab-ios");
+  var panelA = byId("panel-android"), panelI = byId("panel-ios");
+
+  function selectOS(os) {
+    var ios = os === "ios";
+    tabA.setAttribute("aria-selected", ios ? "false" : "true");
+    tabI.setAttribute("aria-selected", ios ? "true" : "false");
+    show(panelA, !ios);
+    show(panelI, ios);
+    try { window.scrollTo({ top: 0, behavior: "smooth" }); } catch (e) { }
+  }
+  tabA.addEventListener("click", function () { selectOS("android"); });
+  tabI.addEventListener("click", function () { selectOS("ios"); });
+
+  /* ── 안드로이드 상태 ── */
+  var andInApp = byId("and-inapp"), andBrowser = byId("and-browser");
+  var andStates = {
+    installable: byId("and-state-installable"),
+    installed: byId("and-state-installed"),
+    manual: byId("and-state-manual")
+  };
+
+  function setAndroidState(state) {
+    for (var k in andStates) {
+      if (!Object.prototype.hasOwnProperty.call(andStates, k)) continue;
+      show(andStates[k], k === state);
+    }
+    show(andBrowser, true);
+    show(andInApp, false);
+  }
+
+  /* ── 아이폰 상태 ── */
+  var iosInApp = byId("ios-inapp"), iosSafari = byId("ios-safari");
+  var iosInstalled = byId("ios-state-installed"), iosSteps = byId("ios-state-steps");
+
+  function setIOSState(state) {
+    if (state === "inapp") {
+      show(iosInApp, true);
+      show(iosSafari, false);
+      show(iosInstalled, false);
+      show(iosSteps, false);
+      return;
+    }
+    show(iosInApp, false);
+    show(iosSafari, true);
+    show(iosInstalled, state === "installed");
+    show(iosSteps, state !== "installed");
+    if (state !== "installed" && !isIOSSafari) show(byId("ios-nonsafari"), true);
+  }
+
+  /* ── 처음 화면 정하기 ── */
+  var standalone = isStandalone();
+
+  /* 안드로이드 */
+  if (standalone) {
+    setAndroidState("installed");
+  } else if (isInApp) {
+    show(andInApp, true);
+    show(andBrowser, false);
+  } else if (window.__bip) {
+    setAndroidState("installable");
+  } else {
+    setAndroidState("manual");
+    if (/Firefox|FxiOS|OPR\//i.test(ua)) {
+      byId("and-manual-lead").innerHTML = "이 브라우저에서는 홈 화면 추가를 지원하지 않습니다. <b>크롬</b>으로 열면 한 번에 설치됩니다.";
+    }
+  }
+  if (!isIOS && !isAndroid) show(byId("pc-note"), true);
+
+  /* 아이폰 */
+  if (standalone) setIOSState("installed");
+  else if (isInApp) setIOSState("inapp");
+  else setIOSState("steps");
+
+  /* 기기에 맞는 탭을 먼저 연다 (사용자는 언제든 바꿀 수 있다) */
+  selectOS(isIOS ? "ios" : "android");
+
+  /* ── 설치 버튼 ── */
+  var installBtn = byId("and-install");
+  if (installBtn) {
+    installBtn.addEventListener("click", function () {
+      var p = window.__bip;
+      if (!p) { setAndroidState("manual"); return; }
+      installBtn.disabled = true;
+      try {
+        p.prompt();
+        var choice = p.userChoice;
+        if (choice && choice.then) {
+          choice.then(function (res) {
+            installBtn.disabled = false;
+            window.__bip = null;
+            if (res && res.outcome === "accepted") {
+              setAndroidState("installed");
+              toast("설치를 시작했어요. 홈 화면을 확인해 보세요.");
+            } else {
+              setAndroidState("manual");
+              toast("설치를 취소하셨어요. 메뉴에서 언제든 설치할 수 있습니다.");
+            }
+          }, function () {
+            installBtn.disabled = false;
+            window.__bip = null;
+            setAndroidState("manual");
+          });
+        }
+      } catch (e) {
+        installBtn.disabled = false;
+        setAndroidState("manual");
+      }
+    });
+  }
+
+  /* 프롬프트가 조금 늦게 와도 설치 버튼으로 바꿔 준다 */
+  document.addEventListener("bip-ready", function () {
+    if (standalone || isInApp) return;
+    setAndroidState("installable");
+  });
+
+  document.addEventListener("app-installed", function () {
+    setAndroidState("installed");
+    setIOSState("installed");
+    toast("홈 화면에 설치했어요.");
+  });
+
+  /* ── 서비스 워커 등록 (beforeinstallprompt 조건) ── */
+  try {
+    var secure = location.protocol === "https:" || /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+    if ("serviceWorker" in navigator && secure) {
+      navigator.serviceWorker.register("sw.js", { scope: "./" }).catch(function () { });
+    }
+  } catch (e) { }
+})();
+</script>
+</body>
+</html>

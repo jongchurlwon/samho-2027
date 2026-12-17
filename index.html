@@ -443,6 +443,7 @@ body[data-theme="dark"] .bible-end .btn-check.checked .chk-mark{background:#1414
 .sv{flex:1;min-height:0;overflow-y:auto;padding:18px 18px 40px}
 .sv h2{font-size:10.5px;letter-spacing:.22em;color:var(--muted);font-weight:600;margin:24px 0 10px}
 .sv h2:first-child{margin-top:2px}
+.sv-label{font-size:10.5px;letter-spacing:.22em;color:var(--muted);font-weight:600;margin:24px 0 10px}
 .seg{display:flex;gap:6px}
 .seg button{flex:1;height:42px;border-radius:10px;border:1px solid var(--line);font-size:13px;color:var(--ink-soft)}
 .seg button.on{border-color:var(--header);color:var(--header);font-weight:600;background:rgba(29,78,158,.06)}
@@ -738,6 +739,13 @@ body[data-theme="dark"] .an-go{background:#7da9f0;color:#141414}
         <button data-speed="1.4">1.4x</button>
       </div>
 
+      <div class="sv-label">앱 설치</div>
+      <div class="sv-links">
+        <a class="sv-link-row" href="https://jongchurlwon.github.io/samho-2027/install.html" target="_blank" rel="noopener">
+          <span>📲 홈 화면에 앱 설치 안내</span><span>설치 ›</span>
+        </a>
+      </div>
+
       <div class="sv-label">삼호교회 바로가기</div>
       <div class="sv-links">
         <a class="sv-link-row" href="http://samho.or.kr/" target="_blank" rel="noopener">
@@ -752,7 +760,7 @@ body[data-theme="dark"] .an-go{background:#7da9f0;color:#141414}
         <p><b>삼호교회 2027 — 사복음서 1년 12독</b> 앱의 동작하는 시제품입니다. 화면과 흐름을 확인하기 위한 것이며 실제 서비스가 아닙니다.</p>
         <p>365일 = 한 달 1독씩 12독입니다. 하루 2~4장(대부분 3장)씩 달마다 마태복음 1장에서 요한복음 21장까지 89장을 읽고, 1년에 1,068장(3,779절 × 12)을 읽습니다.</p>
         <p>본문은 개역한글(대한성서공회, 1961) 사복음서 전문 3,779절입니다. 개역개정은 저작권이 있어 넣지 않았습니다.</p>
-        <p class="fine">도장과 설정은 이 기기 브라우저에만 저장됩니다. 로그인·서버·알림은 아직 없습니다. (버전 <span id="app-ver">2026.12.15.1155</span>)</p>
+        <p class="fine">도장과 설정은 이 기기 브라우저에만 저장됩니다. 로그인·서버·알림은 아직 없습니다. (버전 <span id="app-ver">2026.12.17.1608</span>)</p>
       </div>
     </div>
   </section>
@@ -3000,8 +3008,24 @@ const BIBLE = {"translation":"개역한글 (성경전서 개역한글판, 대한
   })();
 
   /* ── 시작 ───────────────────────────────── */
-  var APP_VERSION = "2026.12.17.1552";
+  var APP_VERSION = "2026.12.17.1608";
   applySettings();
+
+  /* ── 홈 화면 앱 설치(PWA) ─────────────────
+     크롬이 '앱 바로 설치하기'(beforeinstallprompt)를 주려면 서비스 워커가 필요하다.
+     sw.js는 캐시를 하지 않고 모든 요청을 네트워크로 넘기므로 위의 version.json
+     자동 업데이트를 막지 않는다. HTTPS(또는 localhost)에서만, iframe(피클 미니앱)
+     안에서는 건너뛴다 — 실패해도 앱 동작에는 영향이 없다. */
+  (function registerServiceWorker() {
+    try {
+      if (!("serviceWorker" in navigator)) return;
+      var https = window.location.protocol === "https:";
+      var local = /^(localhost|127\.0\.0\.1)$/.test(window.location.hostname);
+      if (!https && !local) return;
+      if (window.self !== window.top) return;
+      navigator.serviceWorker.register("sw.js", { scope: "./" }).catch(function () { });
+    } catch (e) { }
+  })();
 
   (function () {
     var verEl = document.getElementById("app-ver");
