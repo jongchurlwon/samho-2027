@@ -559,13 +559,19 @@ body[data-theme="dark"] .an-go{background:#7da9f0;color:#141414}
 
 .popup-wrap{position:fixed;inset:0;z-index:80;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(0,0,0,.52);backdrop-filter:blur(2px)}
 .popup-wrap[hidden]{display:none !important}
-.popup-card{width:100%;max-width:340px;background:var(--card);color:var(--ink);border-radius:16px;overflow:hidden;box-shadow:0 18px 44px rgba(0,0,0,.28);border:1px solid var(--line)}
-.popup-img{display:block;width:100%;aspect-ratio:16/10;object-fit:cover;background:var(--paper-2)}
-.popup-body{padding:16px 18px 14px}
-.popup-badge{display:inline-block;font-size:11px;font-weight:600;padding:3px 9px;border-radius:999px;background:var(--seal-soft);color:var(--seal);margin-bottom:8px}
-.popup-title{margin:0 0 7px;font-size:16px;font-weight:700;line-height:1.4;color:var(--ink)}
-.popup-text{margin:0;font-size:13.5px;line-height:1.7;color:var(--ink-soft)}
-.popup-foot{display:flex;align-items:center;justify-content:space-between;padding:0 14px;height:48px;border-top:1px solid var(--line);background:var(--paper)}
+/* 공지 팝업 — 본문이 길어도 카드가 화면을 넘지 않게: 카드를 세로 flex로 두고
+   본문(.popup-body)만 스크롤하며, 아래 '오늘 그만 보기 · 확인' 줄은 바닥에 붙여 둔다 */
+.popup-card{width:100%;max-width:344px;max-height:min(88dvh,720px);display:flex;flex-direction:column;
+  background:var(--card);color:var(--ink);border-radius:16px;overflow:hidden;
+  box-shadow:0 18px 44px rgba(0,0,0,.28);border:1px solid var(--line)}
+.popup-img{display:block;width:100%;height:112px;flex:none;object-fit:cover;object-position:center 60%;background:var(--paper-2)}
+.popup-body{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:14px 18px 13px}
+.popup-badge{display:inline-block;font-size:11px;font-weight:600;padding:3px 9px;border-radius:999px;background:var(--seal-soft);color:var(--seal);margin-bottom:7px}
+.popup-title{margin:0 0 6px;font-size:17px;font-weight:700;line-height:1.35;letter-spacing:-.01em;color:var(--ink)}
+.popup-text{margin:0;font-size:13.5px;line-height:1.72;color:var(--ink-soft);white-space:pre-line;word-break:keep-all;overflow-wrap:break-word}
+.popup-text .nb-h{font-weight:700;color:var(--ink);letter-spacing:-.01em}
+.popup-foot{flex:none;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 14px;
+  min-height:52px;border-top:1px solid var(--line);background:var(--paper);padding-bottom:env(safe-area-inset-bottom)}
 .popup-chk{display:flex;align-items:center;gap:7px;font-size:13px;color:var(--ink-soft);cursor:pointer;user-select:none}
 .popup-chk input{width:16px;height:16px;accent-color:var(--header);margin:0}
 .popup-foot button{padding:8px 14px;font-size:13.5px;font-weight:700;color:var(--header);border-radius:8px}
@@ -809,8 +815,8 @@ body[data-theme="dark"] .an-go{background:#7da9f0;color:#141414}
 
   <div class="popup-wrap" id="popup-wrap" hidden>
     <div class="popup-card" role="dialog" aria-modal="true" aria-labelledby="popup-title">
-      <img class="popup-img" id="popup-img" src="notice-2027.png" alt="2027년 영성훈련 사복음서 1년 12독 안내" />
-      <div class="popup-body">
+      <img class="popup-img" id="popup-img" src="notice-2027.png" alt="Four Gospels 89 — 2027년 영성훈련 사복음서 연간 계획" />
+      <div class="popup-body" id="popup-body">
         <span class="popup-badge" id="popup-badge">2027년 영성훈련 공지</span>
         <h3 class="popup-title" id="popup-title"></h3>
         <p class="popup-text" id="popup-text"></p>
@@ -1239,12 +1245,24 @@ const BIBLE = {"translation":"개역한글 (성경전서 개역한글판, 대한
     host.appendChild(buildRoundBlock(rs, readDays(), { inCard: true }));
   }
 
+  /* 공지 본문 — 보낸 글의 줄바꿈을 그대로 살리고, 홀로 선 항목 이름(목표·방법·예배설교·프로그램)은 굵게 */
+  function noticeBodyHTML(text) {
+    return String(text || "").split("\n").map(function (ln) {
+      var esc = ln.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+      if (/^(목표|방법|예배설교|프로그램)$/.test(ln.trim())) return '<b class="nb-h">' + esc + "</b>";
+      return esc;
+    }).join("\n");
+  }
+
+  /* 2027년 영성훈련 'Four Gospels 89' 연간 계획 — 홈 교회 소식과 팝업이 같은 글을 쓴다 */
+  var FG89_BODY = "목표\n4복음서를 매월 1번 통독, 연 12번 통독\n\n방법\n1) 하루에 3장\n2) 앱을 통하여 체크\n\n예배설교\n1. 주일설교: 마가복음 강해\n2. 주일저녁: 비유, 질문\n3. 수요설교: 8복, 인물\n4. 금요설교: 기적, 치유\n5. 새벽설교: 마태, 누가, 요한 큐티\n\n프로그램\n1. 신년특별새벽기도회 (1월)\n2. 예수님 말씀 필사 (노트)\n3. 쇼츠 퀴즈 (앱 활용)\n4. 성지순례(이스라엘) (9월)";
+
   var POPUP_NOTICE = {
-    id: "2027-spiritual-training-03",
+    id: "four-gospels-89-01",
     badge: "2027년 영성훈련 공지",
     img: "notice-2027.png",
-    title: "사복음서 1년 12독, 함께 걸어요!",
-    text: "2027년 삼호교회 영성훈련은 한 달에 한 번씩 예수님의 발자취를 따라가는 사복음서 1년 12독(하루 2~4장)입니다. 달마다 마태복음 1장에서 요한복음 21장까지 한 바퀴, 12번 예수님을 만나는 한 해를 만들어 가요."
+    title: "Four Gospels 89",
+    text: FG89_BODY
   };
 
   function showPopupNotice() {
@@ -1259,7 +1277,9 @@ const BIBLE = {"translation":"개역한글 (성경전서 개역한글판, 대한
     if (img && POPUP_NOTICE.img) img.src = POPUP_NOTICE.img;
     if ($("popup-badge")) $("popup-badge").textContent = POPUP_NOTICE.badge || "공지";
     if ($("popup-title")) $("popup-title").textContent = POPUP_NOTICE.title || "";
-    if ($("popup-text")) $("popup-text").textContent = POPUP_NOTICE.text || "";
+    if ($("popup-text")) $("popup-text").innerHTML = noticeBodyHTML(POPUP_NOTICE.text);
+    var body = $("popup-body");
+    if (body) body.scrollTop = 0;
     wrap.hidden = false;
   }
 
@@ -1280,7 +1300,7 @@ const BIBLE = {"translation":"개역한글 (성경전서 개역한글판, 대한
       tag: "공지", isAd: false,
       title: "Four Gospels 89 연간 계획 안내",
       sub: "매월 1독 · 연 12독 · 하루 3장 · 앱 체크",
-      body: "목표\n4복음서를 매월 1번 통독, 연 12번 통독\n\n방법\n1) 하루에 3장\n2) 앱을 통하여 체크\n\n예배설교\n1. 주일설교: 마가복음 강해\n2. 주일저녁: 비유, 질문\n3. 수요설교: 8복, 인물\n4. 금요설교: 기적, 치유\n5. 새벽설교: 마태, 누가, 요한 큐티\n\n프로그램\n1. 신년특별새벽기도회 (1월)\n2. 예수님 말씀 필사 (노트)\n3. 쇼츠 퀴즈 (앱 활용)\n4. 성지순례(이스라엘) (9월)"
+      body: FG89_BODY
     },
     { tag: "알림", isAd: true, title: "각 독 완료 시 목사님께 카톡 보고하기", sub: "도전!일독 탭에서 완독 보고를 보낼 수 있어요", body: "1독부터 12독(각 89장)까지 마칠 때마다 '도전!일독' 화면에서 목사님께 완독 보고 카톡을 보내 주세요. 구역별 진행 현황도 함께 응원합니다." }
   ];
@@ -1291,12 +1311,7 @@ const BIBLE = {"translation":"개역한글 (성경전서 개역한글판, 대한
     openSheet(item.tag + " · " + item.title, function (body) {
       var p = document.createElement("p");
       p.className = "sheet-p notice-body";
-      /* 첫 줄에 홀로 선 항목 이름(목표·방법·예배설교·프로그램)은 굵게 */
-      p.innerHTML = String(item.body || "").split("\n").map(function (ln) {
-        var esc = ln.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-        if (/^(목표|방법|예배설교|프로그램)$/.test(ln.trim())) return '<b class="nb-h">' + esc + "</b>";
-        return esc;
-      }).join("\n");
+      p.innerHTML = noticeBodyHTML(item.body);
       body.appendChild(p);
     });
   }
@@ -2985,7 +3000,7 @@ const BIBLE = {"translation":"개역한글 (성경전서 개역한글판, 대한
   })();
 
   /* ── 시작 ───────────────────────────────── */
-  var APP_VERSION = "2026.12.17.1545";
+  var APP_VERSION = "2026.12.17.1552";
   applySettings();
 
   (function () {
