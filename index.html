@@ -541,6 +541,39 @@ body[data-theme="dark"] .seg button.on{background:rgba(255,255,255,.06)}
 .sv-day-next{font-size:11.5px;color:var(--ink-soft);font-weight:500;margin-top:4px;letter-spacing:.02em;line-height:1.55}
 .sv-day .dc-actions{margin-top:13px}
 
+/* 설정 › 도장 관리 — '처음부터 다시 시작'(진행 기록 초기화) 버튼과 확인 팝업 */
+.sv-reset{margin-top:10px;display:flex;flex-direction:column;gap:8px}
+.sv-reset-note{margin:0;font-size:11.5px;line-height:1.6;color:var(--muted);font-weight:500;letter-spacing:.01em}
+.btn-reset{width:100%;height:44px;border-radius:12px;border:1px solid rgba(192,57,43,.55);
+  background:rgba(192,57,43,.07);color:#b3341f;font-size:13.5px;font-weight:700;letter-spacing:-.01em}
+.btn-reset:active{background:rgba(192,57,43,.16)}
+body[data-theme="dark"] .btn-reset{color:#f08a77;border-color:rgba(240,138,119,.55);background:rgba(240,138,119,.1)}
+@media (prefers-color-scheme: dark){ body:not([data-theme="light"]) .btn-reset{color:#f08a77;border-color:rgba(240,138,119,.55);background:rgba(240,138,119,.1)} }
+
+.reset-wrap{position:fixed;inset:0;z-index:82;display:flex;align-items:center;justify-content:center;padding:22px;
+  background:rgba(12,9,4,.58);backdrop-filter:blur(2px)}
+.reset-wrap[hidden]{display:none !important}
+.reset-card{width:100%;max-width:330px;padding:22px 18px 16px;border-radius:16px;background:var(--card);color:var(--ink);
+  border:1px solid var(--line);box-shadow:0 18px 44px rgba(0,0,0,.32);text-align:center;
+  animation:resetIn .2s ease both}
+@keyframes resetIn{from{opacity:0;transform:translateY(8px) scale(.98)}to{opacity:1;transform:none}}
+.reset-badge{width:44px;height:44px;margin:0 auto 10px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  background:rgba(192,57,43,.12);border:2px solid #c0392b;color:#c0392b;font-size:24px;font-weight:800;line-height:1}
+.reset-title{margin:0;font-size:17.5px;font-weight:800;letter-spacing:-.02em;line-height:1.35;word-break:keep-all}
+.reset-desc{margin:10px 0 0;font-size:13.5px;font-weight:700;line-height:1.6;letter-spacing:-.02em;color:#b3341f;word-break:keep-all}
+.reset-sub{margin:8px 0 0;font-size:12px;line-height:1.65;color:var(--ink-soft);font-weight:500;word-break:keep-all}
+body[data-theme="dark"] .reset-desc{color:#f08a77}
+body[data-theme="dark"] .reset-badge{color:#f08a77;border-color:#f08a77;background:rgba(240,138,119,.12)}
+@media (prefers-color-scheme: dark){ body:not([data-theme="light"]) .reset-desc{color:#f08a77}
+  body:not([data-theme="light"]) .reset-badge{color:#f08a77;border-color:#f08a77;background:rgba(240,138,119,.12)} }
+.reset-actions{display:flex;gap:8px;margin-top:18px}
+.reset-actions button{flex:1;min-height:46px;padding:6px 8px;border-radius:11px;font-size:13.5px;font-weight:700;letter-spacing:-.01em;line-height:1.25;word-break:keep-all}
+.reset-cancel{border:1px solid var(--line);background:var(--paper);color:var(--ink-soft)}
+.reset-cancel:active{background:var(--paper-2)}
+.reset-ok{border:1px solid #a52d1c;background:#c0392b;color:#ffffff;box-shadow:0 3px 0 rgba(165,45,28,.25)}
+.reset-ok:active{filter:brightness(.94)}
+@media (prefers-reduced-motion: reduce){ .reset-card{animation:none} }
+
 /* ── 하단 탭 ────────────────────────────── */
 .tabbar{flex:none;display:flex;border-top:1px solid var(--line);padding-bottom:calc(env(safe-area-inset-bottom) + 10px);background:var(--card)}
 .tabbar button{flex:1;padding:8px 0 8px;display:flex;flex-direction:column;align-items:center;gap:3px;
@@ -878,6 +911,10 @@ body[data-theme="dark"] .sheet-p.notice-body .nb-h{color:#8fb0e6}
           <button class="btn-check" id="btn-check"><span id="btn-check-label">읽음 도장 찍기</span></button>
         </div>
       </div>
+      <div class="sv-reset">
+        <p class="sv-reset-note">도장과 진행 기록을 모두 지우고 처음 상태로 되돌립니다.</p>
+        <button type="button" class="btn-reset" id="btn-reset">처음부터 다시 시작</button>
+      </div>
 
       <h2>본문 글자 크기</h2>
       <div class="seg" id="seg-font">
@@ -924,7 +961,7 @@ body[data-theme="dark"] .sheet-p.notice-body .nb-h{color:#8fb0e6}
         <p><b>삼호교회 2027 — 사복음서 1년 12독</b> 앱의 동작하는 시제품입니다. 화면과 흐름을 확인하기 위한 것이며 실제 서비스가 아닙니다.</p>
         <p>365일 = 한 달 1독씩 12독입니다. 하루 2~4장(대부분 3장)씩 달마다 마태복음 1장에서 요한복음 21장까지 89장을 읽고, 1년에 1,068장(3,779절 × 12)을 읽습니다.</p>
         <p>본문은 개역한글(대한성서공회, 1961) 사복음서 전문 3,779절입니다. 개역개정은 저작권이 있어 넣지 않았습니다.</p>
-        <p class="fine">도장과 설정은 이 기기 브라우저에만 저장됩니다. 로그인·서버 기능은 아직 없습니다. (버전 <span id="app-ver">2026.12.18.1248</span>)</p>
+        <p class="fine">도장과 설정은 이 기기 브라우저에만 저장됩니다. 로그인·서버 기능은 아직 없습니다. (버전 <span id="app-ver">2026.12.18.1320</span>)</p>
       </div>
     </div>
   </section>
@@ -989,6 +1026,20 @@ body[data-theme="dark"] .sheet-p.notice-body .nb-h{color:#8fb0e6}
       <div class="popup-foot">
         <label class="popup-chk"><input type="checkbox" id="popup-hide-chk"> 오늘 그만 보기</label>
         <button type="button" id="popup-close">확인</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── '처음부터 다시 시작' 확인 팝업 (브라우저 confirm 대신 앱 안 팝업) ── -->
+  <div class="reset-wrap" id="reset-wrap" hidden>
+    <div class="reset-card" role="alertdialog" aria-modal="true" aria-labelledby="reset-title" aria-describedby="reset-desc">
+      <div class="reset-badge" aria-hidden="true">!</div>
+      <h3 class="reset-title" id="reset-title">처음부터 다시 시작할까요?</h3>
+      <p class="reset-desc" id="reset-desc">지금까지 진행한 모든 말씀 읽기·도장 기록이 삭제됩니다. 정말 처음부터 다시 시작할까요?</p>
+      <p class="reset-sub">읽음 도장, 도전!일독 달력 진행률, 마지막으로 읽던 위치가 모두 지워지고 처음 화면으로 돌아갑니다. 이 작업은 되돌릴 수 없습니다.</p>
+      <div class="reset-actions">
+        <button type="button" class="reset-cancel" id="reset-cancel">취소</button>
+        <button type="button" class="reset-ok" id="reset-ok">처음부터 다시 시작</button>
       </div>
     </div>
   </div>
@@ -2834,8 +2885,26 @@ const BIBLE = {"translation":"개역한글 (성경전서 개역한글판, 대한
   }
 
   /* ── 이동 ───────────────────────────────── */
-  /* 홈에서 성경으로 — 마지막에 보던 절이 있으면 그 자리에서 이어 본다 */
+  /* 홈에서 성경으로 — 마지막으로 읽던 곳(책·장·절)이 있으면 그 자리에서 이어 본다.
+     아직 읽은 기록이 없거나 '처음부터 다시 시작'으로 비운 뒤에는 지금 카드에 보이는 날
+     (1일차·오늘 분량)을 맨 위에서 연다. */
   function enterBible() {
+    var lr = lastReadInfo();
+    if (lr) {
+      var moved = lr.idx !== viewIdx;
+      if (moved) {
+        renderDay(lr.idx, { keepLast: true });     /* 마지막으로 읽던 날로 옮긴다 */
+        lsSet(LAST.idx, lr.idx);
+      }
+      pendingVerse = null; pendingScroll = 0;
+      if (lr.verse && typeof lr.verse.i === "number") { pendingVerse = lr.verse; lsSet(LAST.verse, JSON.stringify(lr.verse)); }
+      if (typeof lr.scroll === "number" && lr.scroll > 0) { pendingScroll = lr.scroll; lsSet(LAST.scroll, Math.round(lr.scroll)); }
+      restoreTtsFromSaved();
+      showTab("bible");
+      if (lr.verse && lr.verse.i > 0) toast("지난번 읽던 " + verseLabel(lr.verse) + "부터 이어서 봅니다");
+      else if (moved) toast("지난번 읽던 " + LIST[lr.idx].chapterLabel + "부터 봅니다");
+      return;
+    }
     var ref = restoreSavedPos();
     showTab("bible");
     if (ref) toast("지난번 읽던 " + verseLabel(ref) + "부터 이어서 봅니다");
@@ -2869,6 +2938,7 @@ const BIBLE = {"translation":"개역한글 (성경전서 개역한글판, 대한
     reader.userIntent = false;
     pageBox.scrollTop = Math.max(0, el.offsetTop - pageBox.clientHeight * 0.3);
     reader.lastScroll = pageBox.scrollTop || 0;
+    if (booted) saveLastPos(viewIdx, pageBox.scrollTop);
     window.setTimeout(function () { el.classList.remove("target"); }, 2600);
   }
 
@@ -2896,7 +2966,16 @@ const BIBLE = {"translation":"개역한글 (성경전서 개역한글판, 대한
     ytPlayerCommand(name === "home" ? "playVideo" : "pauseVideo");
     if (name === "bible") {
       paintPlayer();
-      if ((pendingScroll > 0 || pendingVerse) && $("page")) {
+      if (pendingTop && $("page")) {
+        /* 초기화 뒤 처음 여는 성경 — 숨겨진 사이에는 scrollTop을 바꾸지 못하므로 여기서 맨 위로 */
+        pendingTop = false; pendingScroll = 0; pendingVerse = null;
+        var pbox = $("page");
+        reader.ignoreUntil = Date.now() + 800;
+        reader.userIntent = false;
+        pbox.scrollTop = 0;
+        reader.lastScroll = 0;
+        updateChapterMarks();
+      } else if ((pendingScroll > 0 || pendingVerse) && $("page")) {
         if (typeof window.requestAnimationFrame === "function") window.requestAnimationFrame(applyPendingPos);
         else applyPendingPos();
       }
@@ -2908,11 +2987,12 @@ const BIBLE = {"translation":"개역한글 (성경전서 개역한글판, 대한
   var booted = false;
   var pendingScroll = 0;
   var pendingVerse = null;      /* 복원할 때 화면 위쪽에 두게 될 절 {i,b,c,v} */
+  var pendingTop = false;       /* '처음부터 다시 시작' 뒤 처음 성경을 열 때 맨 위부터 */
 
   /* ── 마지막으로 읽던 곳 기억 ─────────────────
      날(last:idx) · 탭(last:tab) · 스크롤(last:scroll) · 화면 위쪽의 절(last:verse) ·
      음성으로 듣던 곳(last:tts)을 기기에 남겨 두었다가 다시 열었을 때 그 자리에서 시작한다. */
-  var LAST = { idx: "last:idx", tab: "last:tab", scroll: "last:scroll", verse: "last:verse", tts: "last:tts" };
+  var LAST = { idx: "last:idx", tab: "last:tab", scroll: "last:scroll", verse: "last:verse", tts: "last:tts", read: "last:read" };
 
   function lsGet(k) { try { return window.localStorage.getItem(k); } catch (e) { return null; } }
   function lsSet(k, v) { try { window.localStorage.setItem(k, String(v)); } catch (e) { } }
@@ -2962,17 +3042,56 @@ const BIBLE = {"translation":"개역한글 (성경전서 개역한글판, 대한
     lsSet(LAST.scroll, Math.max(0, Math.round(scroll)));
     var ref = verseRefAt(topVerseIdx(scroll));
     if (ref) lsSet(LAST.verse, JSON.stringify(ref));
+    /* 성경 화면에서 실제로 읽던 자리 — 홈의 '말씀 읽기'가 돌아갈 곳 (last:read) */
+    if (booted && tabId === "bible" && ref) recordLastRead(idx, scroll);
   }
+
+  /* ── 마지막으로 읽던 곳 (last:read) ─────────────
+     홈의 '말씀 읽기'가 돌아갈 자리. 성경 화면에서 읽고 스크롤하거나 장을 옮기고 낭독한
+     자리를 따로 남긴다. 달력에서 다른 날을 눌러 보기만 한 것은 여기에 남지 않는다. */
+  function lastReadInfo() {
+    var r = readJSON(LAST.read);
+    if (!r || typeof r.idx !== "number" || isNaN(r.idx) || r.idx < 0 || r.idx >= DAYS) return null;
+    return r;
+  }
+  function recordLastRead(idx, scroll) {
+    if (typeof idx !== "number" || isNaN(idx) || idx < 0 || idx >= DAYS) return;
+    var prev = lastReadInfo();
+    var rec = { idx: idx, date: (LIST[idx] && LIST[idx].date) || "" };
+    if (typeof scroll === "number" && isFinite(scroll)) {
+      rec.scroll = Math.max(0, Math.round(scroll));
+      var ref = verseRefAt(topVerseIdx(rec.scroll));
+      if (ref) rec.verse = ref;
+    } else if (prev && prev.idx === idx) {
+      if (typeof prev.scroll === "number") rec.scroll = prev.scroll;
+      if (prev.verse) rec.verse = prev.verse;
+    }
+    lsSet(LAST.read, JSON.stringify(rec));
+  }
+
   /* 음성으로 듣던 날·절 — 앱을 닫았다 열어도 그 절부터 이어 들을 수 있게 */
   function saveTtsPos(mode) {
     var d = LIST[viewIdx];
     if (!d || isRest(d) || !currentVerses.length) return;
     lsSet(LAST.tts, JSON.stringify({ date: d.date, idx: sp.idx, mode: mode || sp.mode }));
+    if (booted && tabId === "bible") {
+      var box = $("page");
+      recordLastRead(viewIdx, box ? (box.scrollTop || 0) : 0);
+    }
   }
   function ttsRestoreOf() {
     var t = readJSON(LAST.tts), d = LIST[viewIdx];
     if (!t || !d || t.date !== d.date) return null;
     if (typeof t.idx !== "number" || t.idx <= 0 || t.idx >= currentVerses.length) return null;
+    return t;
+  }
+  /* 음성 듣던 절을 플레이어에 되살린다 — ▶ 를 누르면 그 절부터 이어서 */
+  function restoreTtsFromSaved() {
+    var t = ttsRestoreOf();
+    if (!t) return null;
+    sp.idx = t.idx;
+    if (sp.mode === "idle") sp.mode = "paused";
+    paintPlayer();
     return t;
   }
 
@@ -2987,12 +3106,7 @@ const BIBLE = {"translation":"개역한글 (성경전서 개역한글판, 대한
     var scroll = Number(lsGet(LAST.scroll) || 0);
     if (verse && typeof verse.i === "number") pendingVerse = verse;
     if (!isNaN(scroll) && scroll > 0) pendingScroll = scroll;
-    var t = ttsRestoreOf();
-    if (t) {
-      sp.idx = t.idx;
-      if (sp.mode === "idle") sp.mode = "paused";   /* ▶ 를 누르면 그 절부터 이어서 */
-      paintPlayer();
-    }
+    restoreTtsFromSaved();
     if (!pendingVerse && !(pendingScroll > 0)) return null;
     return (verse && verse.i > 0) ? verse : null;
   }
@@ -3012,7 +3126,8 @@ const BIBLE = {"translation":"개역한글 (성경전서 개역한글판, 대한
     updateChapterMarks();
   }
 
-  function renderDay(idx) {
+  function renderDay(idx, opts) {
+    var keepLast = !!(opts && opts.keepLast);   /* 저장된 '마지막 읽던 곳'을 건드리지 않는다 */
     var next = Math.max(0, Math.min(DAYS - 1, idx));
     var changed = next !== viewIdx;
     if (changed) {
@@ -3031,7 +3146,7 @@ const BIBLE = {"translation":"개역한글 (성경전서 개역한글판, 대한
     }
     resetReaderPosition();
     /* 새 분량으로 그린 뒤에 저장 — 저장되는 절이 새 본문의 첫 절이 된다 */
-    if (booted) saveLastPos(viewIdx, changed ? 0 : undefined);
+    if (booted && !keepLast) saveLastPos(viewIdx, changed ? 0 : undefined);
     navFlushSoon();               /* 다른 날(장)로 옮긴 것도 뒤로가기 한 칸 */
   }
 
@@ -3101,7 +3216,7 @@ const BIBLE = {"translation":"개역한글 (성경전서 개역한글판, 대한
 
   $("sheet-close").addEventListener("click", closeSheet);
   $("sheet-bg").addEventListener("click", closeSheet);
-  document.addEventListener("keydown", function (e) { if (e.key === "Escape") { closeCert(); closeSheet(); } });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape") { closeResetConfirm(); closeCert(); closeSheet(); } });
 
   Array.prototype.forEach.call(document.querySelectorAll("#tabbar button"), function (b) {
     b.addEventListener("click", function () { showTab(b.getAttribute("data-tab")); });
@@ -3116,6 +3231,63 @@ const BIBLE = {"translation":"개역한글 (성경전서 개역한글판, 대한
   Array.prototype.forEach.call(document.querySelectorAll("#seg-speed button"), function (b) {
     b.addEventListener("click", function () { settings.speed = Number(b.getAttribute("data-speed")); saveSettings(); applySettings(); paintPlayer(); });
   });
+
+  /* ── 처음부터 다시 시작 ─────────────────────
+     설정 › 도장 관리의 '처음부터 다시 시작' — 브라우저 confirm() 대신 앱 안 확인 팝업(reset-wrap)을
+     띄운다(피클 미니앱에서는 confirm()이 늘 거짓이다). 확인하면 읽음 도장(check:*)과
+     마지막으로 읽던 곳(last:*)을 모두 지우고 처음 상태(1일차·오늘 분량)로 되돌린다.
+     글자 크기·테마·낭독 속도 같은 화면 설정(settings:v1)은 그대로 둔다. */
+  function openResetConfirm() {
+    var wrap = $("reset-wrap");
+    if (!wrap || !wrap.hidden) return;
+    wrap.hidden = false;
+    navFlushSoon();               /* 확인 팝업도 뒤로가기 한 칸 — 뒤로가면 팝업부터 닫힌다 */
+  }
+  function closeResetConfirm() {
+    var wrap = $("reset-wrap");
+    if (!wrap || wrap.hidden) return;
+    wrap.hidden = true;
+    navFlushSoon();
+  }
+  function clearProgressData() {
+    try {
+      var del = [], i, k, ls = window.localStorage;
+      for (i = 0; i < ls.length; i++) {
+        k = ls.key(i);
+        if (k && (k.indexOf(PREFIX) === 0 || k.indexOf("last:") === 0)) del.push(k);
+      }
+      for (i = 0; i < del.length; i++) ls.removeItem(del[i]);
+    } catch (e) { }
+  }
+  function resetProgress() {
+    if (certTimer) { window.clearTimeout(certTimer); certTimer = null; }
+    cancelAutoStamp();
+    stopSpeaking({ quiet: true });
+    reader.canceledInView = false;
+    pendingScroll = 0; pendingVerse = null;
+    sp.idx = 0; sp.mode = "idle"; sp.announcedKey = "";
+    clearProgressData();
+    /* 처음 상태 — 개강 전이면 1일차, 일정 중이면 오늘 분량 */
+    var defIdx = targetIdx >= 0 ? targetIdx : (todayISO < START_ISO ? 0 : DAYS - 1);
+    renderDay(defIdx, { keepLast: true });
+    var box = $("page");
+    if (box) box.scrollTop = 0;
+    pendingTop = true;            /* 성경 화면이 다시 보일 때 맨 위부터 (숨겨진 동안에는 scrollTop이 안 바뀐다) */
+    clearProgressData();          /* 그리면서 다시 남았을 수 있는 값까지 한 번 더 지운다 */
+    renderHome();
+    renderSettingsDay();
+    if (tabId === "challenge") renderChallenge();
+    paintPlayer();
+  }
+  function confirmReset() {
+    closeResetConfirm();
+    resetProgress();
+    toast("처음부터 다시 시작했습니다. 모든 기록이 지워졌습니다", 2600);
+  }
+  if ($("btn-reset")) $("btn-reset").addEventListener("click", openResetConfirm);
+  if ($("reset-cancel")) $("reset-cancel").addEventListener("click", closeResetConfirm);
+  if ($("reset-ok")) $("reset-ok").addEventListener("click", confirmReset);
+  if ($("reset-wrap")) $("reset-wrap").addEventListener("click", function (e) { if (e.target === $("reset-wrap")) closeResetConfirm(); });
 
   /* ── 읽기 몰입: 이해하기·하단바 숨김 + 다 읽으면 자동 도장 ── */
   var reader = {
@@ -3348,10 +3520,11 @@ const BIBLE = {"translation":"개역한글 (성경전서 개역한글판, 대한
     } catch (e) { return false; }
   }
 
-  /* 지금 화면의 상태 — 탭·날(장)·팝업·증명서·시트 묶음 */
+  /* 지금 화면의 상태 — 탭·날(장)·팝업·증명서·시트 묶음·초기화 확인 팝업 */
   function navSnap() {
     var pop = $("popup-wrap");
     var cert = $("cert-wrap");
+    var rst = $("reset-wrap");
     var titles = [];
     for (var i = 0; i < sheetStack.length; i++) titles.push(sheetStack[i].title);
     return {
@@ -3360,6 +3533,7 @@ const BIBLE = {"translation":"개역한글 (성경전서 개역한글판, 대한
       popup: (pop && !pop.hidden) ? 1 : 0,
       cert: (cert && !cert.hidden) ? 1 : 0,
       certRound: certRound || 0,
+      reset: (rst && !rst.hidden) ? 1 : 0,
       sheet: titles.length,
       titles: titles.join("\u0001"),
       sheets: sheetStack.slice(0)
@@ -3368,7 +3542,7 @@ const BIBLE = {"translation":"개역한글 (성경전서 개역한글판, 대한
   function navSame(a, b) {
     return !!a && !!b && a.tab === b.tab && a.day === b.day &&
       a.popup === b.popup && a.cert === b.cert && a.certRound === b.certRound &&
-      a.sheet === b.sheet && a.titles === b.titles;
+      a.reset === b.reset && a.sheet === b.sheet && a.titles === b.titles;
   }
 
   /* 화면이 바뀌었으면 히스토리에 반영한다.
@@ -3379,7 +3553,7 @@ const BIBLE = {"translation":"개역한글 (성경전서 개역한글판, 대한
     var cur = navSnap();
     var prev = nav.committed || nav.base;
     if (navSame(cur, prev)) return;
-    if (prev && (cur.sheet < prev.sheet || cur.popup < prev.popup || cur.cert < prev.cert)) {
+    if (prev && (cur.sheet < prev.sheet || cur.popup < prev.popup || cur.cert < prev.cert || cur.reset < prev.reset)) {
       nav.committed = cur;
       var top = nav.stack[nav.stack.length - 1];
       /* 열었던 것을 그대로 닫기만 했다면 그 칸을 히스토리에서도 지운다
@@ -3435,6 +3609,9 @@ const BIBLE = {"translation":"개역한글 (성경전서 개역한글판, 대한
       var cw = $("cert-wrap");
       if (snap.cert) { if (cw && cw.hidden) openCert(snap.certRound); }
       else if (cw && !cw.hidden) closeCert();
+      var rw = $("reset-wrap");
+      if (snap.reset) { if (rw && rw.hidden) rw.hidden = false; }
+      else if (rw && !rw.hidden) rw.hidden = true;
       sheetStack = (snap.sheets || []).slice(0);
       renderSheetTop();
       if (snap.day !== viewIdx) renderDay(snap.day);
@@ -3495,7 +3672,7 @@ const BIBLE = {"translation":"개역한글 (성경전서 개역한글판, 대한
   }
 
   /* ── 시작 ───────────────────────────────── */
-  var APP_VERSION = "2026.12.18.1248";
+  var APP_VERSION = "2026.12.18.1320";
   applySettings();
 
   /* ── 홈 화면 앱 설치(PWA) ─────────────────
@@ -3836,7 +4013,7 @@ const BIBLE = {"translation":"개역한글 (성경전서 개역한글판, 대한
     enterBible: enterBible, restoreSavedPos: restoreSavedPos, saveLastPos: saveLastPos,
     lastState: function () {
       return { idx: lsGet(LAST.idx), tab: lsGet(LAST.tab), scroll: lsGet(LAST.scroll),
-        verse: readJSON(LAST.verse), tts: readJSON(LAST.tts) };
+        verse: readJSON(LAST.verse), tts: readJSON(LAST.tts), read: readJSON(LAST.read) };
     },
     chapterNav: function () {
       var cur = currentChapterIdx();
@@ -3874,10 +4051,13 @@ const BIBLE = {"translation":"개역한글 (성경전서 개역한글판, 대한
     nav: function () {
       var s = navSnap();
       return { ok: nav.ok, depth: nav.depth, stack: nav.stack.length,
-        tab: s.tab, day: s.day, popup: s.popup, cert: s.cert, certRound: s.certRound,
+        tab: s.tab, day: s.day, popup: s.popup, cert: s.cert, certRound: s.certRound, reset: s.reset,
         sheets: s.sheet, titles: s.titles.split("\u0001").join(" | "),
         rootAt: nav.rootAt, exitOK: nav.exitOK };
     },
+    lastRead: function () { return lastReadInfo(); },
+    resetConfirm: openResetConfirm, resetCancel: closeResetConfirm, resetDo: confirmReset,
+    resetState: function () { var w = $("reset-wrap"); return { open: !!(w && !w.hidden) }; },
     backHint: function () { return "한 번 더 누르면 종료됩니다"; }
   };
 })();
