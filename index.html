@@ -263,7 +263,8 @@ body[data-theme="dark"] .yt-quiz{background:linear-gradient(135deg,#2c1b16 0%,#2
   box-shadow:0 2px 6px rgba(220,38,38,.30)}
 .yq-body{display:flex;flex-direction:column;min-width:0}
 .yq-title{font-size:15px;font-weight:800;color:var(--ink);line-height:1.35;letter-spacing:-.03em;
-  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+  word-break:keep-all;text-overflow:ellipsis}
 .yq-sub{font-size:11.5px;font-weight:700;color:#a03a26;margin-top:3px;letter-spacing:-.03em}
 body[data-theme="dark"] .yq-sub{color:#f0a08a}
 @media (prefers-color-scheme: dark){ body:not([data-theme="light"]) .yq-sub{color:#f0a08a} }
@@ -837,10 +838,10 @@ body[data-theme="dark"] .sheet-p.notice-body .nb-h{color:#8fb0e6}
         <div id="hv-cal"></div>
       </div>
 
-      <a class="yt-quiz" id="yt-quiz" href="https://youtube.com/post/UgkxhLR-jT0ni054SQjWjUC-EFEyHSONjKNy?si=0NgWRK_3wjCIyB6D" target="_blank" rel="noopener" aria-label="삼호교회TV 유튜브 커뮤니티 성경 퀴즈 게시물 바로가기">
+      <a class="yt-quiz" id="yt-quiz" href="https://www.youtube.com/post/UgkxoSv7mUyr5w1arcFFbnTIOVrVg8KcSU-f" target="_blank" rel="noopener" aria-label="삼호성경퀴즈 유튜브 커뮤니티 성경 퀴즈 게시물 바로가기">
         <span class="yq-badge">퀴즈</span>
         <span class="yq-body">
-          <span class="yq-title">바로의 꿈을 풀이한 사람은?</span>
+          <span class="yq-title">사복음서 저자 중 한 사람인 마태의 직업은 무엇이었을까요?</span>
           <span class="yq-sub">유튜브 게시물 바로가기 ›</span>
         </span>
       </a>
@@ -961,7 +962,7 @@ body[data-theme="dark"] .sheet-p.notice-body .nb-h{color:#8fb0e6}
         <p><b>삼호교회 2027 — 사복음서 1년 12독</b> 앱의 동작하는 시제품입니다. 화면과 흐름을 확인하기 위한 것이며 실제 서비스가 아닙니다.</p>
         <p>365일 = 한 달 1독씩 12독입니다. 하루 2~4장(대부분 3장)씩 달마다 마태복음 1장에서 요한복음 21장까지 89장을 읽고, 1년에 1,068장(3,779절 × 12)을 읽습니다.</p>
         <p>본문은 개역한글(대한성서공회, 1961) 사복음서 전문 3,779절입니다. 개역개정은 저작권이 있어 넣지 않았습니다.</p>
-        <p class="fine">도장과 설정은 이 기기 브라우저에만 저장됩니다. 로그인·서버 기능은 아직 없습니다. (버전 <span id="app-ver">2026.12.18.1320</span>)</p>
+        <p class="fine">도장과 설정은 이 기기 브라우저에만 저장됩니다. 로그인·서버 기능은 아직 없습니다. (버전 <span id="app-ver">2026.12.19.2000</span>)</p>
       </div>
     </div>
   </section>
@@ -3672,7 +3673,7 @@ const BIBLE = {"translation":"개역한글 (성경전서 개역한글판, 대한
   }
 
   /* ── 시작 ───────────────────────────────── */
-  var APP_VERSION = "2026.12.18.1320";
+  var APP_VERSION = "2026.12.19.2000";
   applySettings();
 
   /* ── 홈 화면 앱 설치(PWA) ─────────────────
