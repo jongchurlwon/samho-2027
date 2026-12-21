@@ -841,7 +841,7 @@ body[data-theme="dark"] .sheet-p.notice-body .nb-h{color:#8fb0e6}
       <a class="yt-quiz" id="yt-quiz" href="https://www.youtube.com/post/UgkxoSv7mUyr5w1arcFFbnTIOVrVg8KcSU-f" target="_blank" rel="noopener" aria-label="삼호성경퀴즈 유튜브 커뮤니티 성경 퀴즈 게시물 바로가기">
         <span class="yq-badge">퀴즈</span>
         <span class="yq-body">
-          <span class="yq-title">사복음서 저자 중 한 사람인 마태의 직업은 무엇이었을까요?</span>
+          <span class="yq-title" id="yt-quiz-title">사복음서 저자 중 한 사람인 마태의 직업은 무엇이었을까요?</span>
           <span class="yq-sub">유튜브 게시물 바로가기 ›</span>
         </span>
       </a>
@@ -865,10 +865,10 @@ body[data-theme="dark"] .sheet-p.notice-body .nb-h{color:#8fb0e6}
             <div class="yt-play" aria-hidden="true">
               <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
             </div>
-            <a class="yt-thumb-hit" id="yt-thumb-link" href="https://www.youtube.com/watch?v=RlD4XeoLnl8" target="_blank" rel="noopener" aria-label="삼호교회TV 최신 영상을 유튜브에서 보기"></a>
+            <a class="yt-thumb-hit" id="yt-thumb-link" href="https://www.youtube.com/watch?v=gJZ3ns4vdt0" target="_blank" rel="noopener" aria-label="삼호교회TV 최신 영상을 유튜브에서 보기"></a>
           </div>
-          <a class="yt-info" id="yt-video-link" href="https://www.youtube.com/watch?v=RlD4XeoLnl8" target="_blank" rel="noopener">
-            <div class="yt-title" id="yt-video-title">† 아름답고 빛나는 메신저(삼하 18:19~33) ㅣ 신정운 목사 ㅣ 26.12.14. 삼호교회 새벽예배</div>
+          <a class="yt-info" id="yt-video-link" href="https://www.youtube.com/watch?v=gJZ3ns4vdt0" target="_blank" rel="noopener">
+            <div class="yt-title" id="yt-video-title">† 2026 성탄축제(교육부) ㅣ 26.12.20. 삼호교회 성탄축제(교육부)</div>
             <div class="yt-meta" id="yt-video-meta">삼호교회TV · 눌러서 유튜브로 보기</div>
           </a>
         </div>
@@ -962,7 +962,7 @@ body[data-theme="dark"] .sheet-p.notice-body .nb-h{color:#8fb0e6}
         <p><b>삼호교회 2027 — 사복음서 1년 12독</b> 앱의 동작하는 시제품입니다. 화면과 흐름을 확인하기 위한 것이며 실제 서비스가 아닙니다.</p>
         <p>365일 = 한 달 1독씩 12독입니다. 하루 2~4장(대부분 3장)씩 달마다 마태복음 1장에서 요한복음 21장까지 89장을 읽고, 1년에 1,068장(3,779절 × 12)을 읽습니다.</p>
         <p>본문은 개역한글(대한성서공회, 1961) 사복음서 전문 3,779절입니다. 개역개정은 저작권이 있어 넣지 않았습니다.</p>
-        <p class="fine">도장과 설정은 이 기기 브라우저에만 저장됩니다. 로그인·서버 기능은 아직 없습니다. (버전 <span id="app-ver">2026.12.19.2000</span>)</p>
+        <p class="fine">도장과 설정은 이 기기 브라우저에만 저장됩니다. 로그인·서버 기능은 아직 없습니다. (버전 <span id="app-ver">2026.12.21.1230</span>)</p>
       </div>
     </div>
   </section>
@@ -2965,6 +2965,7 @@ const BIBLE = {"translation":"개역한글 (성경전서 개역한글판, 대한
     clearReadingChrome();
     resetReaderPosition();
     ytPlayerCommand(name === "home" ? "playVideo" : "pauseVideo");
+    if (name === "home") refreshLatestFeed(feedBootPhase);   /* 홈에 들어올 때 최신 TV·퀴즈 확인 */
     if (name === "bible") {
       paintPlayer();
       if (pendingTop && $("page")) {
@@ -3673,7 +3674,30 @@ const BIBLE = {"translation":"개역한글 (성경전서 개역한글판, 대한
   }
 
   /* ── 시작 ───────────────────────────────── */
-  var APP_VERSION = "2026.12.19.2000";
+  var APP_VERSION = "2026.12.21.1230";
+
+  /* 삼호교회TV · 삼호성경퀴즈 최신 피드 상태.
+     boot() 가 바로 아래에서 실행되고, 아래쪽 함수 선언은 호이스팅으로 불리지만
+     상태 변수는 선언 위치 전에는 undefined 이므로 여기서 먼저 초기화한다. */
+  var YT_FALLBACK_ID = "gJZ3ns4vdt0";
+  var YT_MAX_CANDS = 8;      /* 임베드 재생이 안 될 때 넘겨 볼 후보 수 */
+  var YT_GUARD_MS = 3800;    /* 임베드 후 재생이 시작되기를 기다리는 시간 */
+  var YT_VIDEO_ID = YT_FALLBACK_ID;
+  var ytEmbedded = false;
+  var ytCands = [];          /* [{id, title, link}] — 최신 순 */
+  var ytCandIdx = -1;        /* 지금 걸려 있는 후보 위치 (-1 = 기본 영상) */
+  var ytGuardTimer = null, ytGuardStart = 0, ytListenTimer = null, ytListenBeats = 0;
+  var ytFrameEl = null;      /* 지금 걸린 iframe */
+  var ytLast = { state: null, time: 0, duration: 0, error: false, heard: false };
+  var ytProbeSeq = 0;        /* 임베드 프로브 세대 — 새 피드로 바뀌면 이전 프로브 결과는 버린다 */
+  var FEED_REL = "latest.json";
+  var FEED_ABS = "https://jongchurlwon.github.io/samho-2027/latest.json";
+  var FEED_API = "api/feed";
+  var FEED_MIN_MS = 60000;   /* 홈에 다시 들어올 때 이 간격 안에는 다시 부르지 않는다 */
+  var feedLoaded = false;    /* 피드에서 받은 값이 하나라도 화면에 반영됐는지 */
+  var feedLastTry = 0;       /* 마지막으로 피드를 부른 시각 */
+  var feedBootPhase = true;  /* 시작 직후 — 피클 미니앱은 initialData만 쓰고 바로 또 부르지 않는다 */
+
   applySettings();
 
   /* ── 홈 화면 앱 설치(PWA) ─────────────────
@@ -3741,7 +3765,8 @@ const BIBLE = {"translation":"개역한글 (성경전서 개역한글판, 대한
     paintPlayer();
     showPopupNotice();
     navFlush();                    /* 공지 팝업도 따로 한 칸 — 뒤로가면 팝업부터 닫힌다 */
-    refreshLatestYoutube();
+    refreshLatestFeed(true);
+    feedBootPhase = false;
     mountYoutubeIfPossible();
     checkAppUpdate();
   })();
@@ -3766,31 +3791,24 @@ const BIBLE = {"translation":"개역한글 (성경전서 개역한글판, 대한
     if (document.visibilityState === "visible") {
       checkAppUpdate();
       showPopupNotice();
+      refreshLatestFeed();
     }
   });
   window.addEventListener("pageshow", function (e) {
     if (e && e.persisted) {
       checkAppUpdate();
       showPopupNotice();
+      refreshLatestFeed();
     }
   });
 
-  /* ── 삼호교회TV 최신 영상 ─────────────────────
+  /* ── 삼호교회TV 최신 영상 · 삼호성경퀴즈 최신 게시물 ─────────────────────
      웹(GitHub Pages)·PWA: 음소거 자동재생(iframe) — 모바일 브라우저는 소리 켠 자동재생을 막으므로
      autoplay=1&mute=1&playsinline=1 로 넣고, 소리는 플레이어에서 켜게 한다.
-     피클 미니앱: 외부 네트워크가 막히므로 썸네일 + “누르면 유튜브로 보기”가 그대로 남는다. */
-  /* 기본값: 최신 정상 영상. 인터넷이 막힌 피클 미니앱에서는 이 값과 yt-latest.jpg 가 그대로 쓰인다. */
-  var YT_FALLBACK_ID = "RlD4XeoLnl8";
-  var YT_MAX_CANDS = 8;      /* RSS에서 살펴볼 후보 수 */
-  var YT_GUARD_MS = 3800;    /* 임베드 후 재생이 시작되기를 기다리는 시간 */
-  var YT_VIDEO_ID = YT_FALLBACK_ID;
-  var ytEmbedded = false;
-  var ytCands = [];          /* [{id, link, title}] — RSS 최신 순 */
-  var ytCandIdx = -1;        /* 지금 걸려 있는 후보 위치 (-1 = 기본 영상) */
-  var ytGuardTimer = null, ytGuardStart = 0, ytListenTimer = null, ytListenBeats = 0;
-  var ytFrameEl = null;      /* 지금 걸린 iframe */
-  var ytLast = { state: null, time: 0, duration: 0, error: false, heard: false };
-  var ytRssDone = false;
+     피클 미니앱: 외부 네트워크가 막히므로 썸네일 + “누르면 유튜브로 보기”로 동작한다.
+     두 카드의 최신 내용은 GitHub Actions가 매시간 갱신하는 latest.json 에서 가져온다(아래 피드 코드). */
+  /* 기본값: 가장 최근에 확인한 정상 영상. 피드를 불러오지 못하면 이 값과 yt-latest.jpg 가 쓰인다. */
+  /* (YT_* · yt* 상태 변수는 위 APP_VERSION 아래에서 초기화한다) */
 
   function ytTimer(fn, ms) {
     try { if (window.setTimeout) return window.setTimeout(fn, ms); } catch (e) { }
@@ -3891,17 +3909,18 @@ const BIBLE = {"translation":"개역한글 (성경전서 개역한글판, 대한
     try {
       if (ytEmbedded) return;
       if (typeof window.Image !== "function") return;
+      var seq = ++ytProbeSeq;
       var settled = false;
       var timer = setTimeout(function () { settled = true; }, 8000);
       var probe = new window.Image();
       probe.onload = function () {
-        if (settled) return;
+        if (settled || seq !== ytProbeSeq) return;
         settled = true;
         clearTimeout(timer);
         mountYoutubeEmbed(YT_VIDEO_ID);
       };
       probe.onerror = function () {
-        if (settled) return;
+        if (seq !== ytProbeSeq) return;
         settled = true;
         clearTimeout(timer);
       };
@@ -3910,21 +3929,41 @@ const BIBLE = {"translation":"개역한글 (성경전서 개역한글판, 대한
     } catch (e) { }
   }
 
+  function ytInFrame() {
+    try { return window.self !== window.top; } catch (e) { return false; }
+  }
+
+  /* 썸네일은 받아진 뒤에만 바꿔 끼운다(막힌 곳에서 깨진 그림이 보이지 않게).
+     피클 미니앱(iframe)에서는 i.ytimg.com 이 막혀 있어 백엔드 중계(/api/thumb)를 쓰고,
+     웹에서는 유튜브 이미지 서버를 바로 쓴다. */
+  function ytLoadThumb(id, useProxy) {
+    var img = $("yt-video-thumb");
+    if (!img || typeof window.Image !== "function") return;
+    var src = useProxy ? ("api/thumb?id=" + encodeURIComponent(id))
+      : ("https://i.ytimg.com/vi/" + encodeURIComponent(id) + "/hqdefault.jpg");
+    var pre = new window.Image();
+    pre.referrerPolicy = "no-referrer";
+    pre.onload = function () { img.src = src; };
+    if (useProxy) {
+      /* 중계가 안 되면(보기 전용 링크 등) 유튜브 이미지 서버로 한 번 더 시도 */
+      pre.onerror = function () {
+        var p2 = new window.Image();
+        p2.onload = function () { img.src = p2.src; };
+        p2.src = "https://i.ytimg.com/vi/" + encodeURIComponent(id) + "/hqdefault.jpg";
+      };
+    }
+    pre.src = src;
+  }
+
   /* 카드의 링크·제목·썸네일을 이 영상으로 맞춘다 */
   function ytApplyMeta(c) {
     if (!c || !c.id) return;
     var link = c.link || ("https://www.youtube.com/watch?v=" + c.id);
-    var a = $("yt-video-link"), t = $("yt-video-title"), hit = $("yt-thumb-link"), img = $("yt-video-thumb");
+    var a = $("yt-video-link"), t = $("yt-video-title"), hit = $("yt-thumb-link");
     if (a) a.href = link;
     if (hit) hit.href = link;
     if (t && c.title) t.textContent = c.title;
-    /* 썸네일은 받아진 뒤에만 바꿔 끼운다(막힌 곳에서 깨진 그림이 보이지 않게) */
-    if (img && typeof window.Image === "function") {
-      var pre = new window.Image();
-      pre.referrerPolicy = "no-referrer";
-      pre.onload = function () { img.src = pre.src; };
-      pre.src = "https://i.ytimg.com/vi/" + encodeURIComponent(c.id) + "/hqdefault.jpg";
-    }
+    ytLoadThumb(c.id, ytInFrame());
   }
 
   function ytPlaying() {
@@ -3961,35 +4000,120 @@ const BIBLE = {"translation":"개역한글 (성경전서 개역한글판, 대한
     ytGuardTimer = ytTimer(step, 1600);
   }
 
-  function refreshLatestYoutube() {
+  /* ── 최신 피드(latest.json) — 삼호교회TV 최신 영상 · 삼호성경퀴즈 최신 게시물 ────────
+     GitHub Actions(.github/workflows/update-feed.yml)가 매시간 latest.json을 갱신한다.
+     웹(GitHub Pages): 실행·홈 진입·화면 복귀 때 latest.json?t=…(캐시 우회)을 읽어
+       TV 제목·링크·썸네일과 퀴즈 카드를 바꾸고, 임베드 후보 목록도 채운다.
+     피클 미니앱: 페이지가 바깥 인터넷에 닿지 못하므로 app.py 백엔드(/api/load·/api/feed)가
+       GitHub Pages의 latest.json을 대신 읽어 주고(열 때 window.initialData), 썸네일은
+       /api/thumb 으로 중계한다.
+     불러오지 못하면 내장 기본값(가장 최근에 확인한 값)을 그대로 둔다. */
+  /* (FEED_* · feed* 상태 변수는 위 APP_VERSION 아래에서 초기화한다) */
+
+  /* ── 최신 피드 반영 ─────────────────────────── */
+  function ytApplyList(list) {
+    var cands = [];
+    for (var i = 0; i < list.length && cands.length < YT_MAX_CANDS; i++) {
+      var it = list[i] || {};
+      if (!it.id) continue;
+      var dup = false;
+      for (var k = 0; k < cands.length; k++) if (cands[k].id === it.id) { dup = true; break; }
+      if (dup) continue;
+      cands.push({ id: String(it.id), title: it.title || "",
+        link: it.link || ("https://www.youtube.com/watch?v=" + it.id) });
+    }
+    if (!cands.length) return false;
+    ytCands = cands;
+    var cur = -1;
+    for (var j = 0; j < ytCands.length; j++) if (ytCands[j].id === YT_VIDEO_ID) { cur = j; break; }
+    if (ytEmbedded) {
+      if (cur >= 0) { ytCandIdx = cur; return true; }      /* 지금 걸린 영상이 이 목록에 있다 */
+      ytCandIdx = 0;                                       /* 새 영상이 올라왔으면 갈아 끼운다 */
+      YT_VIDEO_ID = ytCands[0].id;
+      ytApplyMeta(ytCands[0]);
+      mountYoutubeEmbed(YT_VIDEO_ID, true);
+      return true;
+    }
+    if (ytCandIdx < 0 || cur !== ytCandIdx) {
+      ytCandIdx = 0;
+      YT_VIDEO_ID = ytCands[0].id;
+      ytApplyMeta(ytCands[0]);
+      ytProbeSeq++;                                        /* 이전 프로브 결과는 버린다 */
+      mountYoutubeIfPossible();
+    }
+    return true;
+  }
+
+  function ytApplyFeedTv(tv) {
+    if (!tv || !tv.id) return false;
+    var list = [{ id: tv.id, title: tv.title || "",
+      link: tv.link || ("https://www.youtube.com/watch?v=" + tv.id) }];
+    var cands = tv.candidates || [];
+    for (var i = 0; i < cands.length; i++) list.push(cands[i]);
+    return ytApplyList(list);
+  }
+
+  function ytApplyQuiz(q) {
+    if (!q) return false;
+    var link = q.link || (q.id ? ("https://www.youtube.com/post/" + q.id) : "");
+    if (!link) return false;
+    var a = $("yt-quiz"), t = $("yt-quiz-title");
+    if (a) {
+      a.href = link;
+      a.setAttribute("aria-label", "삼호성경퀴즈 유튜브 커뮤니티 성경 퀴즈 게시물 바로가기");
+    }
+    if (t && q.title) t.textContent = q.title;
+    return true;
+  }
+
+  /* latest.json / api 응답 → 카드에 반영. 하나라도 반영했으면 true */
+  function applyFeed(data) {
+    var used = false;
     try {
+      if (data && data.tv) used = ytApplyFeedTv(data.tv) || used;
+      if (data && data.quiz) used = ytApplyQuiz(data.quiz) || used;
+    } catch (e) { }
+    if (used) feedLoaded = true;
+    return used;
+  }
+
+  /* 피클 미니앱: 열 때 백엔드(/api/load)가 window.initialData로 넣어 준 최신 피드 */
+  function feedFromInitial() {
+    try {
+      var d = window.initialData;
+      if (d && typeof d === "object" && (d.tv || d.quiz)) return applyFeed(d);
+    } catch (e) { }
+    return false;
+  }
+
+  function feedTry(urls, i) {
+    if (i >= urls.length) return;
+    try {
+      window.fetch(urls[i], { cache: "no-store" }).then(function (r) {
+        return r && r.ok ? r.json() : null;
+      }).then(function (data) {
+        if (data && applyFeed(data)) return;
+        feedTry(urls, i + 1);
+      }).catch(function () { feedTry(urls, i + 1); });
+    } catch (e) { feedTry(urls, i + 1); }
+  }
+
+  /* 실행·홈 진입·화면 복귀 때 부른다 — skipFetchIfInitial: 피클 미니앱 시작 직후엔
+     이미 initialData로 받았으니 곧바로 또 부르지 않는다. */
+  function refreshLatestFeed(skipFetchIfInitial) {
+    try {
+      var now = ytNow();
+      var min = feedLoaded ? FEED_MIN_MS : 15000;
+      if (feedLastTry && now - feedLastTry < min) return;
+      feedLastTry = now;
+      if (feedFromInitial() && skipFetchIfInitial) return;
       if (typeof window.fetch !== "function") return;
-      var rss = "https://www.youtube.com/feeds/videos.xml?channel_id=UCylciDvxuVADcakL9boEsXg";
-      var api = "https://api.rss2json.com/v1/api.json?rss_url=" + encodeURIComponent(rss);
-      /* RSS 가 늦거나 막혀도 화면이 비지 않게, 잠시 뒤에는 기본 영상으로 임베드를 시도한다 */
-      ytTimer(function () { if (!ytRssDone) mountYoutubeIfPossible(); }, 6000);
-      window.fetch(api).then(function (r) { return r.ok ? r.json() : null; }).then(function (data) {
-        ytRssDone = true;
-        if (!data || !data.items || !data.items.length) { mountYoutubeIfPossible(); return; }
-        var list = [];
-        for (var i = 0; i < data.items.length && list.length < YT_MAX_CANDS; i++) {
-          var it = data.items[i] || {};
-          var m = String(it.link || "").match(/[?&]v=([^&]+)/);
-          if (!m || !m[1]) continue;
-          list.push({ id: m[1], link: it.link, title: it.title || "" });
-        }
-        if (!list.length) { mountYoutubeIfPossible(); return; }
-        ytCands = list;
-        if (ytEmbedded) {
-          /* 이미 기본 영상이 떠 있으면 그대로 두고, 목록에서 그 영상의 위치부터 시작한다 */
-          ytCandIdx = -1;
-          for (var j = 0; j < ytCands.length; j++) if (ytCands[j].id === YT_VIDEO_ID) { ytCandIdx = j; break; }
-          return;
-        }
-        ytCandIdx = 0;
-        YT_VIDEO_ID = ytCands[0].id;
-        mountYoutubeIfPossible();
-      }).catch(function () { ytRssDone = true; mountYoutubeIfPossible(); });
+      var ts = "?t=" + now;
+      var urls = [];
+      if (ytInFrame()) urls.push(FEED_API + ts);    /* 피클 미니앱 백엔드 */
+      urls.push(FEED_REL + ts);                     /* GitHub Pages 상대 경로 */
+      urls.push(FEED_ABS + ts);                     /* GitHub Pages 절대 주소 */
+      feedTry(urls, 0);
     } catch (e) { }
   }
 
@@ -4039,6 +4163,13 @@ const BIBLE = {"translation":"개역한글 (성경전서 개역한글판, 대한
         watchdog: !!wdTimer, media: !!navi.mediaSession, voice: sp.voice ? sp.voice.lang : "" };
     },
     ytEmbedUrl: ytEmbedUrl, mountYoutube: mountYoutubeEmbed, ytSkip: ytSkip,
+    refreshFeed: refreshLatestFeed, applyFeed: applyFeed,
+    feedState: function () {
+      var q = $("yt-quiz"), t = $("yt-quiz-title");
+      return { loaded: feedLoaded, tvId: YT_VIDEO_ID, cands: ytCands.length,
+        candIdx: ytCandIdx, quizHref: q ? (q.href || "") : "",
+        quizTitle: t ? (t.textContent || "") : "" };
+    },
     openCert: openCert, closeCert: closeCert, certSoon: certSoon,
     certState: function () { return { round: certRound, open: !!($("cert-wrap") && !$("cert-wrap").hidden) }; },
     ytState: function () {

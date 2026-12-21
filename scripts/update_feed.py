@@ -1,0 +1,328 @@
+#!/usr/bin/env python3
+"""삼호교회 2027 — 최신 삼호교회TV 영상 · 삼호성경퀴즈 게시물 갱신 스크립트.
+
+GitHub Actions(.github/workflows/update-feed.yml)에서 매시간 실행되어
+  1) 삼호교회TV 유튜브 RSS(videos.xml)에서 가장 최신이면서 실제로 재생되는 영상과
+     다음 후보(최대 8개)를 골라 내고,
+  2) 삼호성경퀴즈(@SamhoBibleQuiz) 채널의 '게시물' 탭을 읽어 가장 최근 게시물(퀴즈)을
+     고른 뒤,
+`latest.json`(그리고 TV 최신 영상 썸네일 `yt-latest.jpg`)을 갱신한다.
+
+유튜브 커뮤니티 게시물은 videos.xml(RSS)에 나오지 않고, 브라우저에서 직접 부르면
+CORS에 막히므로, 저장소 안의 정적 파일 latest.json으로 만들어 GitHub Pages와
+피클 미니앱 백엔드(app.py)가 읽게 한다.
+
+실행: python3 scripts/update_feed.py
+"""
+import datetime
+import json
+import pathlib
+import re
+import sys
+import urllib.error
+import urllib.parse
+import urllib.request
+import xml.etree.ElementTree as ET
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+LATEST_PATH = ROOT / "latest.json"
+THUMB_PATH = ROOT / "yt-latest.jpg"
+
+TV_CHANNEL_ID = "UCylciDvxuVADcakL9boEsXg"
+QUIZ_CHANNEL_HANDLE = "@SamhoBibleQuiz"
+QUIZ_POSTS_URL = "https://www.youtube.com/%s/posts" % QUIZ_CHANNEL_HANDLE
+TV_RSS_URL = "https://www.youtube.com/feeds/videos.xml?channel_id=%s" % TV_CHANNEL_ID
+
+UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
+      "(KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36")
+MAX_CANDS = 8         # 앱이 임베드 재생 실패 시 넘겨 볼 후보 수
+MAX_TV_CHECK = 14     # oembed로 재생 가능 여부를 살펴볼 RSS 항목 수 (위에서부터)
+
+NS = {
+    "a": "http://www.w3.org/2005/Atom",
+    "yt": "http://www.youtube.com/xml/schemas/2015",
+}
+
+
+def log(msg):
+    print(msg, flush=True)
+
+
+def http_get(url, timeout=20, accept_language="ko-KR,ko;q=0.9,en;q=0.6"):
+    req = urllib.request.Request(url, headers={
+        "User-Agent": UA,
+        "Accept-Language": accept_language,
+        "Cache-Control": "no-cache",
+    })
+    with urllib.request.urlopen(req, timeout=timeout) as r:
+        return r.read()
+
+
+def parse_iso(s):
+    if not s:
+        return None
+    try:
+        return datetime.datetime.fromisoformat(s.replace("Z", "+00:00"))
+    except Exception:
+        return None
+
+
+def utc_iso(dt):
+    if dt is None:
+        return ""
+    return dt.astimezone(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def load_json(path):
+    try:
+        return json.loads(path.read_text(encoding="utf-8"))
+    except Exception:
+        return None
+
+
+# ── 1. 삼호교회TV 최신 영상 ──────────────────────────────────────────────
+def oembed_ok(video_id):
+    """oembed로 공개·재생 가능한 '일반 영상'인지 확인한다.
+
+    - 401/403/404 → 비공개·삭제·임베드 불가 → 건너뜀
+    - 응답에 title·thumbnail_url이 없으면 방금 올라온 라이브/프리미어 예약 영상
+      (오프라인 빈 스트림)이라 재생이 안 되므로 건너뜀
+    """
+    url = "https://www.youtube.com/oembed?format=json&url=" + urllib.parse.quote(
+        "https://www.youtube.com/watch?v=" + video_id, safe="")
+    try:
+        data = json.loads(http_get(url, timeout=15).decode("utf-8", "replace"))
+    except urllib.error.HTTPError as e:
+        log("  · oembed %s → HTTP %s (건너뜀)" % (video_id, e.code))
+        return False
+    except Exception as e:
+        log("  · oembed %s → 오류 %s (건너뜀)" % (video_id, e))
+        return False
+    if not data.get("title") or not data.get("thumbnail_url"):
+        log("  · oembed %s → 라이브/예약 영상으로 보임 (건너뜀)" % video_id)
+        return False
+    return True
+
+
+def fetch_tv_feed():
+    raw = http_get(TV_RSS_URL, timeout=20, accept_language="ko-KR,ko;q=0.9")
+    root = ET.fromstring(raw)
+    entries = []
+    for idx, e in enumerate(root.findall("a:entry", NS)):
+        vid = e.findtext("yt:videoId", default="", namespaces=NS).strip()
+        title = e.findtext("a:title", default="", namespaces=NS).strip()
+        link = ""
+        for le in e.findall("a:link", NS):
+            if le.get("rel") == "alternate" and le.get("href"):
+                link = le.get("href")
+                break
+        if not link and vid:
+            link = "https://www.youtube.com/watch?v=" + vid
+        pub = parse_iso(e.findtext("a:published", default="", namespaces=NS))
+        entries.append({"idx": idx, "id": vid, "title": title, "link": link, "published": pub})
+    entries = [x for x in entries if x["id"]]
+    # 최신순: 발행 시각 내림차순 (같으면 RSS 순서)
+    entries.sort(key=lambda x: (-(x["published"].timestamp() if x["published"] else 0), x["idx"]))
+
+    cands = []
+    checked = 0
+    for e in entries:
+        if len(cands) >= MAX_CANDS or checked >= MAX_TV_CHECK:
+            break
+        checked += 1
+        if not oembed_ok(e["id"]):
+            continue
+        cands.append({
+            "id": e["id"],
+            "title": e["title"],
+            "link": e["link"],
+            "published": utc_iso(e["published"]),
+        })
+    if not cands:
+        raise RuntimeError("삼호교회TV RSS에서 재생 가능한 영상을 찾지 못했습니다.")
+
+    top = cands[0]
+    tv = {
+        "id": top["id"],
+        "title": top["title"],
+        "link": top["link"],
+        "published": top["published"],
+        "thumbnail": "https://i.ytimg.com/vi/%s/hqdefault.jpg" % top["id"],
+        "candidates": [{"id": c["id"], "title": c["title"], "link": c["link"]} for c in cands],
+    }
+    return tv
+
+
+def update_thumb(video_id):
+    """최신 영상 썸네일을 yt-latest.jpg 로 내려받는다(바뀐 경우에만 기록)."""
+    url = "https://i.ytimg.com/vi/%s/hqdefault.jpg" % video_id
+    try:
+        data = http_get(url, timeout=20, accept_language="*")
+    except Exception as e:
+        log("  · 썸네일 내려받기 실패: %s" % e)
+        return
+    if len(data) < 500:
+        log("  · 썸네일이 너무 작음 (%d bytes) — 건너뜀" % len(data))
+        return
+    old = THUMB_PATH.read_bytes() if THUMB_PATH.exists() else b""
+    if old == data:
+        log("  · yt-latest.jpg 변경 없음")
+        return
+    THUMB_PATH.write_bytes(data)
+    log("  · yt-latest.jpg 갱신 (%d bytes)" % len(data))
+
+
+# ── 2. 삼호성경퀴즈 최신 게시물 ──────────────────────────────────────────
+def iter_named(obj, name):
+    if isinstance(obj, dict):
+        for k, v in obj.items():
+            if k == name:
+                yield v
+            else:
+                yield from iter_named(v, name)
+    elif isinstance(obj, list):
+        for v in obj:
+            yield from iter_named(v, name)
+
+
+def extract_yt_initial_data(html):
+    for pat in (r"var ytInitialData\s*=\s*(\{.*?\});\s*</script>",
+                r'ytInitialData"\s*\]\s*=\s*(\{.*?\});'):
+        m = re.search(pat, html, re.S)
+        if m:
+            try:
+                return json.loads(m.group(1))
+            except Exception:
+                continue
+    return None
+
+
+def post_text(p):
+    ct = p.get("contentText") or {}
+    runs = ct.get("runs")
+    if runs:
+        return "".join(r.get("text", "") for r in runs).strip()
+    return (ct.get("simpleText") or "").strip()
+
+
+def post_published_abs(post_id):
+    """게시물 상세 페이지의 publishDate(절대 시각)를 읽는다."""
+    url = "https://www.youtube.com/post/" + post_id
+    try:
+        html = http_get(url, timeout=20).decode("utf-8", "replace")
+    except Exception as e:
+        log("  · 게시물 %s 상세 조회 실패: %s" % (post_id, e))
+        return None
+    for key in ("publishDate", "datePublished"):
+        m = re.search(r'"%s"\s*:\s*"([^"]+)"' % key, html)
+        if m:
+            return parse_iso(m.group(1))
+    return None
+
+
+def fetch_quiz_feed():
+    html = http_get(QUIZ_POSTS_URL, timeout=25).decode("utf-8", "replace")
+    data = extract_yt_initial_data(html)
+    if data is None:
+        raise RuntimeError("삼호성경퀴즈 게시물 페이지에서 ytInitialData를 찾지 못했습니다.")
+
+    posts = []
+    seen = set()
+    for p in iter_named(data, "backstagePostRenderer"):
+        if not isinstance(p, dict):
+            continue
+        pid = (p.get("postId") or "").strip()
+        if not pid or pid in seen:
+            continue
+        seen.add(pid)
+        att = p.get("backstageAttachment") or {}
+        posts.append({
+            "order": len(posts),
+            "id": pid,
+            "text": post_text(p),
+            "attachment": next(iter(att.keys()), ""),
+            "published_rel": (p.get("publishedTimeText") or {}).get("runs", [{}])[0].get("text", ""),
+        })
+    if not posts:
+        raise RuntimeError("삼호성경퀴즈 게시물을 찾지 못했습니다.")
+
+    log("  · 게시물 %d개 (페이지 순서대로):" % len(posts))
+    for p in posts:
+        log("      - %s [%s] %s | %s" % (p["id"], p["attachment"] or "-", p["published_rel"], p["text"][:50]))
+
+    # 페이지 맨 위 몇 개의 절대 발행 시각을 확인해 가장 최근 것을 고른다
+    # (고정 게시물이 맨 위에 있어도 정확히 고르기 위함). 절대 시각을 못 읽으면 페이지 첫 항목.
+    best = posts[0]
+    got_abs = False
+    for p in posts[:5]:
+        dt = post_published_abs(p["id"])
+        if dt is not None:
+            p["published_dt"] = dt
+            got_abs = True
+    if got_abs:
+        dated = [p for p in posts[:5] if p.get("published_dt") is not None]
+        best = max(dated, key=lambda p: (p["published_dt"], -p["order"]))
+    title = best["text"] or "삼호성경퀴즈 새 게시물"
+    quiz = {
+        "id": best["id"],
+        "title": title,
+        "link": "https://www.youtube.com/post/" + best["id"],
+        "published": utc_iso(best.get("published_dt")),
+    }
+    return quiz
+
+
+def main():
+    old = load_json(LATEST_PATH) or {}
+    old_tv = old.get("tv") if isinstance(old, dict) else None
+    old_quiz = old.get("quiz") if isinstance(old, dict) else None
+
+    tv = None
+    quiz = None
+    tv_err = quiz_err = None
+
+    log("· 삼호교회TV RSS 조회")
+    try:
+        tv = fetch_tv_feed()
+        log("  → 최신 영상: %s | %s" % (tv["id"], tv["title"]))
+        log("  → 후보 %d개" % len(tv["candidates"]))
+    except Exception as e:
+        tv_err = e
+        log("  ✗ 실패: %s" % e)
+
+    log("· 삼호성경퀴즈 게시물 조회")
+    try:
+        quiz = fetch_quiz_feed()
+        log("  → 최신 퀴즈: %s | %s" % (quiz["id"], quiz["title"]))
+    except Exception as e:
+        quiz_err = e
+        log("  ✗ 실패: %s" % e)
+
+    if tv is None and old_tv:
+        log("  (이전 latest.json의 tv를 유지합니다)")
+        tv = old_tv
+    if quiz is None and old_quiz:
+        log("  (이전 latest.json의 quiz를 유지합니다)")
+        quiz = old_quiz
+    if tv is None or quiz is None:
+        log("✗ 최신 피드를 만들 수 없습니다 (tv=%s, quiz=%s)" % (tv_err, quiz_err))
+        return 1
+
+    if old.get("tv") == tv and old.get("quiz") == quiz and old.get("updated_at"):
+        log("• latest.json 변경 없음")
+    else:
+        feed = {
+            "updated_at": utc_iso(datetime.datetime.now(datetime.timezone.utc)),
+            "tv": tv,
+            "quiz": quiz,
+        }
+        LATEST_PATH.write_text(json.dumps(feed, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        log("• latest.json 갱신 (%s)" % feed["updated_at"])
+
+    log("· 썸네일 확인")
+    update_thumb(tv["id"])
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
