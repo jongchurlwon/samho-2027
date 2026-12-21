@@ -44,8 +44,12 @@ NS = {
 }
 
 
+CHECK_MODE = False
+
+
 def log(msg):
-    print(msg, flush=True)
+    """--check(조건 확인) 때는 stdout을 관찰 결과(JSON)로만 쓰므로 진행 로그는 stderr로 보낸다."""
+    print(msg, file=sys.stderr if CHECK_MODE else sys.stdout, flush=True)
 
 
 def http_get(url, timeout=20, accept_language="ko-KR,ko;q=0.9,en;q=0.6"):
@@ -324,5 +328,45 @@ def main():
     return 0
 
 
+def check_main():
+    """scheduled-action 의 check.sh 용 — 새 콘텐츠가 생겼을 때만 exit 0.
+
+    0: latest.json 과 달라짐(실행을 연다, stdout에 새 콘텐츠 JSON)
+    1: 달라진 것 없음(조용히 넘어감)
+    2: 확인 실패(stderr에 이유)
+    """
+    global CHECK_MODE
+    CHECK_MODE = True
+    try:
+        old = load_json(LATEST_PATH) or {}
+        old_tv = old.get("tv") or {}
+        old_quiz = old.get("quiz") or {}
+        tv = fetch_tv_feed()
+        quiz = fetch_quiz_feed()
+    except Exception as e:
+        print("check failed: %s" % e, file=sys.stderr)
+        return 2
+    changed = (
+        tv.get("id") != old_tv.get("id")
+        or tv.get("title") != old_tv.get("title")
+        or quiz.get("id") != old_quiz.get("id")
+        or quiz.get("title") != old_quiz.get("title")
+    )
+    if not changed:
+        log("변화 없음 — tv=%s quiz=%s" % (tv.get("id"), quiz.get("id")))
+        return 1
+    facts = {
+        "latest_json": str(LATEST_PATH),
+        "tv": {"id": tv.get("id"), "title": tv.get("title"), "link": tv.get("link")},
+        "quiz": {"id": quiz.get("id"), "title": quiz.get("title"), "link": quiz.get("link")},
+        "previous_tv": {"id": old_tv.get("id"), "title": old_tv.get("title")},
+        "previous_quiz": {"id": old_quiz.get("id"), "title": old_quiz.get("title")},
+    }
+    print(json.dumps(facts, ensure_ascii=False))
+    return 0
+
+
 if __name__ == "__main__":
+    if "--check" in sys.argv[1:]:
+        sys.exit(check_main())
     sys.exit(main())
