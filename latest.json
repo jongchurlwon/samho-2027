@@ -1,12 +1,17 @@
 {
-  "updated_at": "2026-12-22T10:38:22Z",
+  "updated_at": "2026-12-22T21:38:01Z",
   "tv": {
-    "id": "d7ORway_9qA",
-    "title": "† 은혜와 악인(욥 21:14~16) ㅣ 장은호 목사 ㅣ 26.12.22. 삼호교회 새벽예배",
-    "link": "https://www.youtube.com/watch?v=d7ORway_9qA",
-    "published": "2026-12-22T10:24:26Z",
-    "thumbnail": "https://i.ytimg.com/vi/d7ORway_9qA/hqdefault.jpg",
+    "id": "sqlPF0Li09Y",
+    "title": "†악인과 하나님의 보응(욥 21:17~26) ㅣ 장은호 목사 ㅣ 26.12.23. 삼호교회 새벽예배",
+    "link": "https://www.youtube.com/watch?v=sqlPF0Li09Y",
+    "published": "2026-12-22T20:48:58Z",
+    "thumbnail": "https://i.ytimg.com/vi/sqlPF0Li09Y/hqdefault.jpg",
     "candidates": [
+      {
+        "id": "sqlPF0Li09Y",
+        "title": "†악인과 하나님의 보응(욥 21:17~26) ㅣ 장은호 목사 ㅣ 26.12.23. 삼호교회 새벽예배",
+        "link": "https://www.youtube.com/watch?v=sqlPF0Li09Y"
+      },
       {
         "id": "d7ORway_9qA",
         "title": "† 은혜와 악인(욥 21:14~16) ㅣ 장은호 목사 ㅣ 26.12.22. 삼호교회 새벽예배",
@@ -41,11 +46,6 @@
         "id": "KCc467GEvRg",
         "title": "† 나는 여호와이니라(출 6:2~13) ㅣ이승원 목사ㅣ 26.12.18. 삼호교회 새벽예배",
         "link": "https://www.youtube.com/watch?v=KCc467GEvRg"
-      },
-      {
-        "id": "XjmEHPqbzT8",
-        "title": "† 강한 손으로 말미암아(출 5:15~6:1) ㅣ이승원 목사ㅣ 26.12.16. 삼호교회 수요예배",
-        "link": "https://www.youtube.com/watch?v=XjmEHPqbzT8"
       }
     ]
   },
