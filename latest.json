@@ -1,12 +1,17 @@
 {
-  "updated_at": "2026-12-22T21:38:01Z",
+  "updated_at": "2026-12-23T23:38:01Z",
   "tv": {
-    "id": "sqlPF0Li09Y",
-    "title": "†악인과 하나님의 보응(욥 21:17~26) ㅣ 장은호 목사 ㅣ 26.12.23. 삼호교회 새벽예배",
-    "link": "https://www.youtube.com/watch?v=sqlPF0Li09Y",
-    "published": "2026-12-22T20:48:58Z",
-    "thumbnail": "https://i.ytimg.com/vi/sqlPF0Li09Y/hqdefault.jpg",
+    "id": "xB_ZI2nobpU",
+    "title": "†두려움의 사슬을 끊어버리라(출 14:10~31) ㅣ 안철웅 담임목사 ㅣ 26.12.23. 삼호교회 수요예배",
+    "link": "https://www.youtube.com/watch?v=xB_ZI2nobpU",
+    "published": "2026-12-23T23:07:01Z",
+    "thumbnail": "https://i.ytimg.com/vi/xB_ZI2nobpU/hqdefault.jpg",
     "candidates": [
+      {
+        "id": "xB_ZI2nobpU",
+        "title": "†두려움의 사슬을 끊어버리라(출 14:10~31) ㅣ 안철웅 담임목사 ㅣ 26.12.23. 삼호교회 수요예배",
+        "link": "https://www.youtube.com/watch?v=xB_ZI2nobpU"
+      },
       {
         "id": "sqlPF0Li09Y",
         "title": "†악인과 하나님의 보응(욥 21:17~26) ㅣ 장은호 목사 ㅣ 26.12.23. 삼호교회 새벽예배",
@@ -41,11 +46,6 @@
         "id": "B_g2AWMQtk0",
         "title": "† 에벤에셀: 미래를 준비하는 태도(삼상 7:3~14) ㅣ안철웅 목사ㅣ 26.12.18. 삼호교회 금요철야예배",
         "link": "https://www.youtube.com/watch?v=B_g2AWMQtk0"
-      },
-      {
-        "id": "KCc467GEvRg",
-        "title": "† 나는 여호와이니라(출 6:2~13) ㅣ이승원 목사ㅣ 26.12.18. 삼호교회 새벽예배",
-        "link": "https://www.youtube.com/watch?v=KCc467GEvRg"
       }
     ]
   },
