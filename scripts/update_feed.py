@@ -19,6 +19,7 @@ import json
 import pathlib
 import re
 import sys
+import time
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -32,6 +33,8 @@ TV_CHANNEL_ID = "UCylciDvxuVADcakL9boEsXg"
 QUIZ_CHANNEL_HANDLE = "@SamhoBibleQuiz"
 QUIZ_POSTS_URL = "https://www.youtube.com/%s/posts" % QUIZ_CHANNEL_HANDLE
 TV_RSS_URL = "https://www.youtube.com/feeds/videos.xml?channel_id=%s" % TV_CHANNEL_ID
+# 채널 검색을 '라이브만' 필터(sp=EgJAAQ)로 열면 지금 방송 중인 스트림만 결과에 남는다(없으면 빈 목록)
+TV_LIVE_SEARCH_URL = ("https://www.youtube.com/channel/%s/search?query=&sp=EgJAAQ%%253D%%253D" % TV_CHANNEL_ID)
 
 UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
       "(KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36")
@@ -53,13 +56,29 @@ def log(msg):
 
 
 def http_get(url, timeout=20, accept_language="ko-KR,ko;q=0.9,en;q=0.6"):
-    req = urllib.request.Request(url, headers={
-        "User-Agent": UA,
-        "Accept-Language": accept_language,
-        "Cache-Control": "no-cache",
-    })
-    with urllib.request.urlopen(req, timeout=timeout) as r:
-        return r.read()
+    last_err = None
+    for attempt in range(3):
+        req = urllib.request.Request(url, headers={
+            "User-Agent": UA,
+            "Accept-Language": accept_language,
+            "Cache-Control": "no-cache",
+        })
+        try:
+            with urllib.request.urlopen(req, timeout=timeout) as r:
+                return r.read()
+        except urllib.error.HTTPError as e:
+            last_err = e
+            if e.code in (429, 500, 502, 503, 504) and attempt < 2:
+                time.sleep(2 * (attempt + 1))
+                continue
+            raise
+        except urllib.error.URLError as e:
+            last_err = e
+            if attempt < 2:
+                time.sleep(2 * (attempt + 1))
+                continue
+            raise
+    raise last_err
 
 
 def parse_iso(s):
@@ -108,7 +127,62 @@ def oembed_ok(video_id):
     return True
 
 
+def video_text(v):
+    t = v.get("title") or {}
+    runs = t.get("runs")
+    if runs:
+        return "".join(r.get("text", "") for r in runs).strip()
+    return (t.get("simpleText") or "").strip()
+
+
+def video_is_live(v):
+    """검색 결과의 영상 항목이 '지금 방송 중(라이브)'인지 — 라이브 배지가 붙어 있다."""
+    if isinstance(v.get("liveData"), dict) and v.get("liveData"):
+        return True
+    for ov in (v.get("thumbnailOverlays") or []):
+        st = (ov or {}).get("thumbnailOverlayTimeStatusRenderer") or {}
+        if str(st.get("style") or "").upper() == "LIVE":
+            return True
+    for b in (v.get("badges") or []):
+        mb = (b or {}).get("metadataBadgeRenderer") or {}
+        if "LIVE" in str(mb.get("style") or "").upper():
+            return True
+    return False
+
+
+def fetch_live_now():
+    """삼호교회TV가 지금 생방송(라이브) 중이면 {id,title,link}, 아니면 None.
+
+    유튜브 채널 검색을 '라이브만' 필터로 열어 방송 중인 스트림만 추린다.
+    페이지를 읽지 못하면 None(라이브 없음)이 아니라 오류를 올려, 부른 쪽이 기록하게 한다.
+    """
+    html = http_get(TV_LIVE_SEARCH_URL, timeout=25).decode("utf-8", "replace")
+    data = extract_yt_initial_data(html)
+    if data is None:
+        raise RuntimeError("삼호교회TV 라이브 검색 페이지에서 ytInitialData를 찾지 못했습니다.")
+    for v in iter_named(data, "videoRenderer"):
+        if not isinstance(v, dict):
+            continue
+        vid = (v.get("videoId") or "").strip()
+        if not vid or not video_is_live(v):
+            continue
+        return {"id": vid, "title": video_text(v) or "삼호교회TV 라이브",
+                "link": "https://www.youtube.com/watch?v=" + vid}
+    return None
+
+
 def fetch_tv_feed():
+    # 라이브가 있으면 라이브가 1순위, 없으면 최신 영상순(발행 시각 내림차순).
+    live = None
+    try:
+        live = fetch_live_now()
+        if live:
+            log("  → 라이브 방송 중: %s | %s" % (live["id"], live["title"]))
+        else:
+            log("  · 지금 라이브 방송 없음 — 최신 영상순")
+    except Exception as e:
+        log("  · 라이브 확인 실패(최신 영상으로 계속): %s" % e)
+
     raw = http_get(TV_RSS_URL, timeout=20, accept_language="ko-KR,ko;q=0.9")
     root = ET.fromstring(raw)
     entries = []
@@ -142,18 +216,31 @@ def fetch_tv_feed():
             "link": e["link"],
             "published": utc_iso(e["published"]),
         })
-    if not cands:
+    if not cands and not live:
         raise RuntimeError("삼호교회TV RSS에서 재생 가능한 영상을 찾지 못했습니다.")
 
-    top = cands[0]
+    ordered = []
+    if live:
+        ordered.append({"id": live["id"], "title": live["title"], "link": live["link"], "live": True})
+    for c in cands:
+        if live and c["id"] == live["id"]:
+            continue
+        ordered.append(c)
+    top = ordered[0]
     tv = {
         "id": top["id"],
         "title": top["title"],
         "link": top["link"],
-        "published": top["published"],
+        "published": utc_iso(datetime.datetime.now(datetime.timezone.utc)) if live else top["published"],
         "thumbnail": "https://i.ytimg.com/vi/%s/hqdefault.jpg" % top["id"],
-        "candidates": [{"id": c["id"], "title": c["title"], "link": c["link"]} for c in cands],
+        "live": bool(live),
+        "candidates": [],
     }
+    for c in ordered:
+        item = {"id": c["id"], "title": c["title"], "link": c["link"]}
+        if c.get("live"):
+            item["live"] = True
+        tv["candidates"].append(item)
     return tv
 
 
@@ -349,6 +436,7 @@ def check_main():
     changed = (
         tv.get("id") != old_tv.get("id")
         or tv.get("title") != old_tv.get("title")
+        or bool(tv.get("live")) != bool(old_tv.get("live"))
         or quiz.get("id") != old_quiz.get("id")
         or quiz.get("title") != old_quiz.get("title")
     )
@@ -357,9 +445,9 @@ def check_main():
         return 1
     facts = {
         "latest_json": str(LATEST_PATH),
-        "tv": {"id": tv.get("id"), "title": tv.get("title"), "link": tv.get("link")},
+        "tv": {"id": tv.get("id"), "title": tv.get("title"), "link": tv.get("link"), "live": bool(tv.get("live"))},
         "quiz": {"id": quiz.get("id"), "title": quiz.get("title"), "link": quiz.get("link")},
-        "previous_tv": {"id": old_tv.get("id"), "title": old_tv.get("title")},
+        "previous_tv": {"id": old_tv.get("id"), "title": old_tv.get("title"), "live": bool(old_tv.get("live"))},
         "previous_quiz": {"id": old_quiz.get("id"), "title": old_quiz.get("title")},
     }
     print(json.dumps(facts, ensure_ascii=False))

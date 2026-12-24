@@ -232,7 +232,7 @@ body[data-theme="dark"] .nc-item{background:rgba(143,176,230,.10);border-color:r
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
 .ycard{margin:12px 16px 0;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
-.yt-video{display:block;text-decoration:none;color:inherit;border-radius:10px;overflow:hidden;border:1px solid var(--line);background:var(--paper)}
+.yt-video{position:relative;display:block;text-decoration:none;color:inherit;border-radius:10px;overflow:hidden;border:1px solid var(--line);background:var(--paper)}
 .yt-video:active{filter:brightness(.96)}
 .yt-thumb-wrap{position:relative;width:100%;aspect-ratio:16/9;background:#111;overflow:hidden}
 .yt-thumb{display:block;width:100%;height:100%;object-fit:cover}
@@ -240,6 +240,11 @@ body[data-theme="dark"] .nc-item{background:rgba(143,176,230,.10);border-color:r
   background:rgba(220,38,38,.92);color:#fff;display:grid;place-items:center;box-shadow:0 6px 18px rgba(0,0,0,.35)}
 .yt-play svg{width:20px;height:20px;margin-left:2px}
 .yt-thumb-hit{position:absolute;inset:0;display:block;z-index:2;-webkit-tap-highlight-color:transparent}
+.yt-livebadge{position:absolute;left:10px;top:10px;z-index:4;display:inline-flex;align-items:center;gap:5px;
+  background:#e11d2e;color:#fff;font-size:11px;font-weight:800;letter-spacing:.04em;padding:4px 8px;border-radius:6px;
+  box-shadow:0 2px 8px rgba(0,0,0,.35);pointer-events:none}
+.yt-livebadge[hidden]{display:none}
+.yt-livebadge i{width:6px;height:6px;border-radius:50%;background:#fff;display:inline-block}
 .yt-frame{position:absolute;inset:0;width:100%;height:100%;border:0;display:block;background:#000}
 .yt-info{padding:10px 12px;display:block;text-decoration:none;color:inherit}
 .yt-title{font-size:13px;font-weight:600;line-height:1.45;color:var(--ink);
@@ -856,7 +861,7 @@ body[data-theme="dark"] .sheet-p.notice-body .nb-h{color:#8fb0e6}
 
       <div class="ycard">
         <div class="nc-head">
-          <span class="nc-title">삼호교회TV · 최신 영상</span>
+          <span class="nc-title" id="yt-card-title">삼호교회TV · 최신 영상</span>
           <a class="nc-more" href="https://www.youtube.com/@TV-gu9xm" target="_blank" rel="noopener" style="text-decoration:none">채널 가기 ›</a>
         </div>
         <div class="yt-video" id="yt-video">
@@ -867,6 +872,7 @@ body[data-theme="dark"] .sheet-p.notice-body .nb-h{color:#8fb0e6}
             </div>
             <a class="yt-thumb-hit" id="yt-thumb-link" href="https://www.youtube.com/watch?v=gJZ3ns4vdt0" target="_blank" rel="noopener" aria-label="삼호교회TV 최신 영상을 유튜브에서 보기"></a>
           </div>
+          <span class="yt-livebadge" id="yt-live-badge" hidden><i></i>LIVE</span>
           <a class="yt-info" id="yt-video-link" href="https://www.youtube.com/watch?v=gJZ3ns4vdt0" target="_blank" rel="noopener">
             <div class="yt-title" id="yt-video-title">† 2026 성탄축제(교육부) ㅣ 26.12.20. 삼호교회 성탄축제(교육부)</div>
             <div class="yt-meta" id="yt-video-meta">삼호교회TV · 눌러서 유튜브로 보기</div>
@@ -962,7 +968,7 @@ body[data-theme="dark"] .sheet-p.notice-body .nb-h{color:#8fb0e6}
         <p><b>삼호교회 2027 — 사복음서 1년 12독</b> 앱의 동작하는 시제품입니다. 화면과 흐름을 확인하기 위한 것이며 실제 서비스가 아닙니다.</p>
         <p>365일 = 한 달 1독씩 12독입니다. 하루 2~4장(대부분 3장)씩 달마다 마태복음 1장에서 요한복음 21장까지 89장을 읽고, 1년에 1,068장(3,779절 × 12)을 읽습니다.</p>
         <p>본문은 개역한글(대한성서공회, 1961) 사복음서 전문 3,779절입니다. 개역개정은 저작권이 있어 넣지 않았습니다.</p>
-        <p class="fine">도장과 설정은 이 기기 브라우저에만 저장됩니다. 로그인·서버 기능은 아직 없습니다. (버전 <span id="app-ver">2026.12.21.1230</span>)</p>
+        <p class="fine">도장과 설정은 이 기기 브라우저에만 저장됩니다. 로그인·서버 기능은 아직 없습니다. (버전 <span id="app-ver">2026.12.24.1100</span>)</p>
       </div>
     </div>
   </section>
@@ -3674,7 +3680,7 @@ const BIBLE = {"translation":"개역한글 (성경전서 개역한글판, 대한
   }
 
   /* ── 시작 ───────────────────────────────── */
-  var APP_VERSION = "2026.12.21.1230";
+  var APP_VERSION = "2026.12.24.1100";
 
   /* 삼호교회TV · 삼호성경퀴즈 최신 피드 상태.
      boot() 가 바로 아래에서 실행되고, 아래쪽 함수 선언은 호이스팅으로 불리지만
@@ -3686,6 +3692,8 @@ const BIBLE = {"translation":"개역한글 (성경전서 개역한글판, 대한
   var ytEmbedded = false;
   var ytCands = [];          /* [{id, title, link}] — 최신 순 */
   var ytCandIdx = -1;        /* 지금 걸려 있는 후보 위치 (-1 = 기본 영상) */
+  var ytIsLive = false;      /* 지금 카드에 걸린 영상이 라이브 방송인지 */
+  var ytTopId = "";          /* 지금 목록 1순위 영상 id — 1순위가 바뀌면(라이브 시작·종료, 새 영상) 그 영상으로 갈아 끼운다 */
   var ytGuardTimer = null, ytGuardStart = 0, ytListenTimer = null, ytListenBeats = 0;
   var ytFrameEl = null;      /* 지금 걸린 iframe */
   var ytLast = { state: null, time: 0, duration: 0, error: false, heard: false };
@@ -3894,7 +3902,7 @@ const BIBLE = {"translation":"개역한글 (성경전서 개역한글판, 대한
     /* 카드의 링크·제목도 지금 거는 영상과 맞춘다 */
     if (ytCandIdx >= 0 && ytCands[ytCandIdx]) ytApplyMeta(ytCands[ytCandIdx]);
     var meta = $("yt-video-meta");
-    if (meta) meta.textContent = "삼호교회TV · 자동 재생 · 소리는 플레이어에서 켜기";
+    if (meta) meta.textContent = ytIsLive ? "삼호교회TV · 🔴 라이브 방송 중 · 소리는 플레이어에서 켜기" : "삼호교회TV · 자동 재생 · 소리는 플레이어에서 켜기";
     /* 새 영상으로 갈아 끼웠으니 상태를 다시 세고 감시를 건다 */
     ytLast = { state: null, time: 0, duration: 0, error: false, heard: false };
     ytGuardStart = ytNow();
@@ -3955,6 +3963,19 @@ const BIBLE = {"translation":"개역한글 (성경전서 개역한글판, 대한
     pre.src = src;
   }
 
+  /* 라이브 방송을 걸고 있으면 카드에 LIVE 표시를 켠다 */
+  function ytMarkLive(on) {
+    ytIsLive = !!on;
+    var badge = $("yt-live-badge");
+    if (badge) badge.hidden = !on;
+    var head = $("yt-card-title");
+    if (head) head.textContent = on ? "삼호교회TV · 🔴 LIVE 방송 중" : "삼호교회TV · 최신 영상";
+    if (!ytEmbedded) {
+      var meta0 = $("yt-video-meta");
+      if (meta0) meta0.textContent = on ? "삼호교회TV · 지금 라이브 방송 중 · 눌러서 유튜브로 보기" : "삼호교회TV · 눌러서 유튜브로 보기";
+    }
+  }
+
   /* 카드의 링크·제목·썸네일을 이 영상으로 맞춘다 */
   function ytApplyMeta(c) {
     if (!c || !c.id) return;
@@ -3963,6 +3984,7 @@ const BIBLE = {"translation":"개역한글 (성경전서 개역한글판, 대한
     if (a) a.href = link;
     if (hit) hit.href = link;
     if (t && c.title) t.textContent = c.title;
+    ytMarkLive(!!c.live);
     ytLoadThumb(c.id, ytInFrame());
   }
 
@@ -4020,21 +4042,24 @@ const BIBLE = {"translation":"개역한글 (성경전서 개역한글판, 대한
       for (var k = 0; k < cands.length; k++) if (cands[k].id === it.id) { dup = true; break; }
       if (dup) continue;
       cands.push({ id: String(it.id), title: it.title || "",
-        link: it.link || ("https://www.youtube.com/watch?v=" + it.id) });
+        link: it.link || ("https://www.youtube.com/watch?v=" + it.id), live: !!it.live });
     }
     if (!cands.length) return false;
     ytCands = cands;
+    /* 1순위가 바뀌면(라이브 시작·종료, 새 영상) 지금 보던 영상이어도 1순위로 갈아 끼운다 */
+    var topChanged = (ytTopId !== cands[0].id);
+    ytTopId = cands[0].id;
     var cur = -1;
     for (var j = 0; j < ytCands.length; j++) if (ytCands[j].id === YT_VIDEO_ID) { cur = j; break; }
     if (ytEmbedded) {
-      if (cur >= 0) { ytCandIdx = cur; return true; }      /* 지금 걸린 영상이 이 목록에 있다 */
-      ytCandIdx = 0;                                       /* 새 영상이 올라왔으면 갈아 끼운다 */
+      if (cur >= 0 && !topChanged) { ytCandIdx = cur; return true; }  /* 지금 걸린 영상이 그대로 1순위 목록에 있다 */
+      ytCandIdx = 0;                                                  /* 1순위가 바뀌었거나 목록에 없으면 갈아 끼운다 */
       YT_VIDEO_ID = ytCands[0].id;
       ytApplyMeta(ytCands[0]);
       mountYoutubeEmbed(YT_VIDEO_ID, true);
       return true;
     }
-    if (ytCandIdx < 0 || cur !== ytCandIdx) {
+    if (ytCandIdx < 0 || cur !== ytCandIdx || topChanged) {
       ytCandIdx = 0;
       YT_VIDEO_ID = ytCands[0].id;
       ytApplyMeta(ytCands[0]);
@@ -4047,7 +4072,7 @@ const BIBLE = {"translation":"개역한글 (성경전서 개역한글판, 대한
   function ytApplyFeedTv(tv) {
     if (!tv || !tv.id) return false;
     var list = [{ id: tv.id, title: tv.title || "",
-      link: tv.link || ("https://www.youtube.com/watch?v=" + tv.id) }];
+      link: tv.link || ("https://www.youtube.com/watch?v=" + tv.id), live: !!tv.live }];
     var cands = tv.candidates || [];
     for (var i = 0; i < cands.length; i++) list.push(cands[i]);
     return ytApplyList(list);
