@@ -1,12 +1,18 @@
 {
-  "updated_at": "2026-12-23T23:38:01Z",
+  "updated_at": "2026-12-25T18:06:18Z",
   "tv": {
-    "id": "xB_ZI2nobpU",
-    "title": "†두려움의 사슬을 끊어버리라(출 14:10~31) ㅣ 안철웅 담임목사 ㅣ 26.12.23. 삼호교회 수요예배",
-    "link": "https://www.youtube.com/watch?v=xB_ZI2nobpU",
-    "published": "2026-12-23T23:07:01Z",
-    "thumbnail": "https://i.ytimg.com/vi/xB_ZI2nobpU/hqdefault.jpg",
+    "id": "u_fMVM_kED8",
+    "title": "† 2026 성탄축하예배(마 1:18~25) ㅣ 안철웅 담임목사 ㅣ 26.12.25. 삼호교회",
+    "link": "https://www.youtube.com/watch?v=u_fMVM_kED8",
+    "published": "2026-12-25T17:12:14Z",
+    "thumbnail": "https://i.ytimg.com/vi/u_fMVM_kED8/hqdefault.jpg",
+    "live": false,
     "candidates": [
+      {
+        "id": "u_fMVM_kED8",
+        "title": "† 2026 성탄축하예배(마 1:18~25) ㅣ 안철웅 담임목사 ㅣ 26.12.25. 삼호교회",
+        "link": "https://www.youtube.com/watch?v=u_fMVM_kED8"
+      },
       {
         "id": "xB_ZI2nobpU",
         "title": "†두려움의 사슬을 끊어버리라(출 14:10~31) ㅣ 안철웅 담임목사 ㅣ 26.12.23. 삼호교회 수요예배",
@@ -41,11 +47,6 @@
         "id": "vGt6tf_FZJA",
         "title": "†피곤한 사회에 필요한 기적(행 28:1~10) ㅣ안철웅 담임목사ㅣ 26.12.20. 삼호교회 주일2부예배",
         "link": "https://www.youtube.com/watch?v=vGt6tf_FZJA"
-      },
-      {
-        "id": "B_g2AWMQtk0",
-        "title": "† 에벤에셀: 미래를 준비하는 태도(삼상 7:3~14) ㅣ안철웅 목사ㅣ 26.12.18. 삼호교회 금요철야예배",
-        "link": "https://www.youtube.com/watch?v=B_g2AWMQtk0"
       }
     ]
   },
