@@ -1,32 +1,37 @@
 {
-  "updated_at": "2026-12-27T08:12:09Z",
+  "updated_at": "2026-12-27T19:12:27Z",
   "tv": {
-    "id": "ljzr_MkeIbs",
-    "title": "2027 특새(Human edge JESUS Edge)홍보영상",
-    "link": "https://www.youtube.com/watch?v=ljzr_MkeIbs",
-    "published": "2026-12-27T06:03:45Z",
-    "thumbnail": "https://i.ytimg.com/vi/ljzr_MkeIbs/hqdefault.jpg",
+    "id": "mJaXohAv6xo",
+    "title": "†우리의 소망, 예수그리스도! (행 28:11~31) ㅣ안철웅 담임목사ㅣ 26.12.27. 삼호교회 주일3부예배",
+    "link": "https://www.youtube.com/watch?v=mJaXohAv6xo",
+    "published": "2026-12-27T18:53:21Z",
+    "thumbnail": "https://i.ytimg.com/vi/mJaXohAv6xo/hqdefault.jpg",
     "live": false,
     "candidates": [
-      {
-        "id": "ljzr_MkeIbs",
-        "title": "2027 특새(Human edge JESUS Edge)홍보영상",
-        "link": "https://www.youtube.com/watch?v=ljzr_MkeIbs"
-      },
       {
         "id": "mJaXohAv6xo",
         "title": "†우리의 소망, 예수그리스도! (행 28:11~31) ㅣ안철웅 담임목사ㅣ 26.12.27. 삼호교회 주일3부예배",
         "link": "https://www.youtube.com/watch?v=mJaXohAv6xo"
       },
       {
-        "id": "u_fMVM_kED8",
-        "title": "† 2026 성탄축하예배(마 1:18~25) ㅣ 안철웅 담임목사 ㅣ 26.12.25. 삼호교회",
-        "link": "https://www.youtube.com/watch?v=u_fMVM_kED8"
-      },
-      {
         "id": "R0X25NIkQfU",
         "title": "†우리의 소망, 예수그리스도! (행 28:11~31) ㅣ안철웅 담임목사ㅣ 26.12.27. 삼호교회 주일2부예배",
         "link": "https://www.youtube.com/watch?v=R0X25NIkQfU"
+      },
+      {
+        "id": "ljzr_MkeIbs",
+        "title": "2027 특새(Human edge JESUS Edge)홍보영상",
+        "link": "https://www.youtube.com/watch?v=ljzr_MkeIbs"
+      },
+      {
+        "id": "hLW-SwRz_x0",
+        "title": "†새 일을 행하실 하나님을믿으라 (사 43:15~21) ㅣ안철웅 담임목사ㅣ 26.12.27. 삼호교회 주일저녁예배",
+        "link": "https://www.youtube.com/watch?v=hLW-SwRz_x0"
+      },
+      {
+        "id": "u_fMVM_kED8",
+        "title": "† 2026 성탄축하예배(마 1:18~25) ㅣ 안철웅 담임목사 ㅣ 26.12.25. 삼호교회",
+        "link": "https://www.youtube.com/watch?v=u_fMVM_kED8"
       },
       {
         "id": "xB_ZI2nobpU",
@@ -42,11 +47,6 @@
         "id": "d7ORway_9qA",
         "title": "† 은혜와 악인(욥 21:14~16) ㅣ 장은호 목사 ㅣ 26.12.22. 삼호교회 새벽예배",
         "link": "https://www.youtube.com/watch?v=d7ORway_9qA"
-      },
-      {
-        "id": "zCMf02gvsVY",
-        "title": "† 욥의 난제(욥 21:5~13) ㅣ 장은호 목사 ㅣ 26.12.21. 삼호교회 새벽예배",
-        "link": "https://www.youtube.com/watch?v=zCMf02gvsVY"
       }
     ]
   },
