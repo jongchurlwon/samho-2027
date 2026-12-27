@@ -1,17 +1,27 @@
 {
-  "updated_at": "2026-12-27T21:06:07Z",
+  "updated_at": "2026-12-27T23:06:11Z",
   "tv": {
-    "id": "TZ09UyoBna0",
-    "title": "†여호와께 명령을 받은 자 (출 6:14~30)ㅣ이승원 목사ㅣ26. 12. 28. 삼호교회 새벽예배",
-    "link": "https://www.youtube.com/watch?v=TZ09UyoBna0",
-    "published": "2026-12-27T20:45:41Z",
-    "thumbnail": "https://i.ytimg.com/vi/TZ09UyoBna0/hqdefault.jpg",
+    "id": "hLW-SwRz_x0",
+    "title": "†새 일을 행하실 하나님을믿으라 (사 43:15~21) ㅣ안철웅 담임목사ㅣ 26.12.27. 삼호교회 주일저녁예배",
+    "link": "https://www.youtube.com/watch?v=hLW-SwRz_x0",
+    "published": "2026-12-27T23:01:56Z",
+    "thumbnail": "https://i.ytimg.com/vi/hLW-SwRz_x0/hqdefault.jpg",
     "live": false,
     "candidates": [
+      {
+        "id": "hLW-SwRz_x0",
+        "title": "†새 일을 행하실 하나님을믿으라 (사 43:15~21) ㅣ안철웅 담임목사ㅣ 26.12.27. 삼호교회 주일저녁예배",
+        "link": "https://www.youtube.com/watch?v=hLW-SwRz_x0"
+      },
       {
         "id": "TZ09UyoBna0",
         "title": "†여호와께 명령을 받은 자 (출 6:14~30)ㅣ이승원 목사ㅣ26. 12. 28. 삼호교회 새벽예배",
         "link": "https://www.youtube.com/watch?v=TZ09UyoBna0"
+      },
+      {
+        "id": "ZV9UPmKW8Go",
+        "title": "†여호와께 명령을 받은 자 (출 6:14~30)ㅣ이승원 목사ㅣ26. 12. 28. 삼호교회 새벽예배",
+        "link": "https://www.youtube.com/watch?v=ZV9UPmKW8Go"
       },
       {
         "id": "mJaXohAv6xo",
@@ -29,11 +39,6 @@
         "link": "https://www.youtube.com/watch?v=ljzr_MkeIbs"
       },
       {
-        "id": "hLW-SwRz_x0",
-        "title": "†새 일을 행하실 하나님을믿으라 (사 43:15~21) ㅣ안철웅 담임목사ㅣ 26.12.27. 삼호교회 주일저녁예배",
-        "link": "https://www.youtube.com/watch?v=hLW-SwRz_x0"
-      },
-      {
         "id": "u_fMVM_kED8",
         "title": "† 2026 성탄축하예배(마 1:18~25) ㅣ 안철웅 담임목사 ㅣ 26.12.25. 삼호교회",
         "link": "https://www.youtube.com/watch?v=u_fMVM_kED8"
@@ -42,11 +47,6 @@
         "id": "xB_ZI2nobpU",
         "title": "†두려움의 사슬을 끊어버리라(출 14:10~31) ㅣ 안철웅 담임목사 ㅣ 26.12.23. 삼호교회 수요예배",
         "link": "https://www.youtube.com/watch?v=xB_ZI2nobpU"
-      },
-      {
-        "id": "sqlPF0Li09Y",
-        "title": "†악인과 하나님의 보응(욥 21:17~26) ㅣ 장은호 목사 ㅣ 26.12.23. 삼호교회 새벽예배",
-        "link": "https://www.youtube.com/watch?v=sqlPF0Li09Y"
       }
     ]
   },
