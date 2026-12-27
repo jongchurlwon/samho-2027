@@ -1,13 +1,18 @@
 {
-  "updated_at": "2026-12-27T19:12:27Z",
+  "updated_at": "2026-12-27T21:06:07Z",
   "tv": {
-    "id": "mJaXohAv6xo",
-    "title": "†우리의 소망, 예수그리스도! (행 28:11~31) ㅣ안철웅 담임목사ㅣ 26.12.27. 삼호교회 주일3부예배",
-    "link": "https://www.youtube.com/watch?v=mJaXohAv6xo",
-    "published": "2026-12-27T18:53:21Z",
-    "thumbnail": "https://i.ytimg.com/vi/mJaXohAv6xo/hqdefault.jpg",
+    "id": "TZ09UyoBna0",
+    "title": "†여호와께 명령을 받은 자 (출 6:14~30)ㅣ이승원 목사ㅣ26. 12. 28. 삼호교회 새벽예배",
+    "link": "https://www.youtube.com/watch?v=TZ09UyoBna0",
+    "published": "2026-12-27T20:45:41Z",
+    "thumbnail": "https://i.ytimg.com/vi/TZ09UyoBna0/hqdefault.jpg",
     "live": false,
     "candidates": [
+      {
+        "id": "TZ09UyoBna0",
+        "title": "†여호와께 명령을 받은 자 (출 6:14~30)ㅣ이승원 목사ㅣ26. 12. 28. 삼호교회 새벽예배",
+        "link": "https://www.youtube.com/watch?v=TZ09UyoBna0"
+      },
       {
         "id": "mJaXohAv6xo",
         "title": "†우리의 소망, 예수그리스도! (행 28:11~31) ㅣ안철웅 담임목사ㅣ 26.12.27. 삼호교회 주일3부예배",
@@ -42,11 +47,6 @@
         "id": "sqlPF0Li09Y",
         "title": "†악인과 하나님의 보응(욥 21:17~26) ㅣ 장은호 목사 ㅣ 26.12.23. 삼호교회 새벽예배",
         "link": "https://www.youtube.com/watch?v=sqlPF0Li09Y"
-      },
-      {
-        "id": "d7ORway_9qA",
-        "title": "† 은혜와 악인(욥 21:14~16) ㅣ 장은호 목사 ㅣ 26.12.22. 삼호교회 새벽예배",
-        "link": "https://www.youtube.com/watch?v=d7ORway_9qA"
       }
     ]
   },
