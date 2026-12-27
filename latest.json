@@ -1,17 +1,32 @@
 {
-  "updated_at": "2026-12-25T18:06:18Z",
+  "updated_at": "2026-12-27T08:12:09Z",
   "tv": {
-    "id": "u_fMVM_kED8",
-    "title": "† 2026 성탄축하예배(마 1:18~25) ㅣ 안철웅 담임목사 ㅣ 26.12.25. 삼호교회",
-    "link": "https://www.youtube.com/watch?v=u_fMVM_kED8",
-    "published": "2026-12-25T17:12:14Z",
-    "thumbnail": "https://i.ytimg.com/vi/u_fMVM_kED8/hqdefault.jpg",
+    "id": "ljzr_MkeIbs",
+    "title": "2027 특새(Human edge JESUS Edge)홍보영상",
+    "link": "https://www.youtube.com/watch?v=ljzr_MkeIbs",
+    "published": "2026-12-27T06:03:45Z",
+    "thumbnail": "https://i.ytimg.com/vi/ljzr_MkeIbs/hqdefault.jpg",
     "live": false,
     "candidates": [
+      {
+        "id": "ljzr_MkeIbs",
+        "title": "2027 특새(Human edge JESUS Edge)홍보영상",
+        "link": "https://www.youtube.com/watch?v=ljzr_MkeIbs"
+      },
+      {
+        "id": "mJaXohAv6xo",
+        "title": "†우리의 소망, 예수그리스도! (행 28:11~31) ㅣ안철웅 담임목사ㅣ 26.12.27. 삼호교회 주일3부예배",
+        "link": "https://www.youtube.com/watch?v=mJaXohAv6xo"
+      },
       {
         "id": "u_fMVM_kED8",
         "title": "† 2026 성탄축하예배(마 1:18~25) ㅣ 안철웅 담임목사 ㅣ 26.12.25. 삼호교회",
         "link": "https://www.youtube.com/watch?v=u_fMVM_kED8"
+      },
+      {
+        "id": "R0X25NIkQfU",
+        "title": "†우리의 소망, 예수그리스도! (행 28:11~31) ㅣ안철웅 담임목사ㅣ 26.12.27. 삼호교회 주일2부예배",
+        "link": "https://www.youtube.com/watch?v=R0X25NIkQfU"
       },
       {
         "id": "xB_ZI2nobpU",
@@ -32,21 +47,6 @@
         "id": "zCMf02gvsVY",
         "title": "† 욥의 난제(욥 21:5~13) ㅣ 장은호 목사 ㅣ 26.12.21. 삼호교회 새벽예배",
         "link": "https://www.youtube.com/watch?v=zCMf02gvsVY"
-      },
-      {
-        "id": "gJZ3ns4vdt0",
-        "title": "† 2026 성탄축제(교육부) ㅣ 26.12.20. 삼호교회 성탄축제(교육부)",
-        "link": "https://www.youtube.com/watch?v=gJZ3ns4vdt0"
-      },
-      {
-        "id": "NKXYLSfFiAw",
-        "title": "†피곤한 사회에 필요한 기적(행 28:1~10) ㅣ안철웅 담임목사ㅣ 26.12.20. 삼호교회 주일3부예배",
-        "link": "https://www.youtube.com/watch?v=NKXYLSfFiAw"
-      },
-      {
-        "id": "vGt6tf_FZJA",
-        "title": "†피곤한 사회에 필요한 기적(행 28:1~10) ㅣ안철웅 담임목사ㅣ 26.12.20. 삼호교회 주일2부예배",
-        "link": "https://www.youtube.com/watch?v=vGt6tf_FZJA"
       }
     ]
   },
