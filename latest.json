@@ -1,13 +1,18 @@
 {
-  "updated_at": "2026-12-28T11:05:37Z",
+  "updated_at": "2026-12-28T21:05:50Z",
   "tv": {
-    "id": "ZV9UPmKW8Go",
-    "title": "†여호와께 명령을 받은 자 (출 6:14~30)ㅣ이승원 목사ㅣ26. 12. 28. 삼호교회 새벽예배",
-    "link": "https://www.youtube.com/watch?v=ZV9UPmKW8Go",
-    "published": "2026-12-28T10:34:35Z",
-    "thumbnail": "https://i.ytimg.com/vi/ZV9UPmKW8Go/hqdefault.jpg",
+    "id": "LQCDL9Lm6aM",
+    "title": "†나를 여호와인 줄 알리라 (출 7:1~13)ㅣ이승원 목사ㅣ26. 12. 29. 삼호교회 새벽예배",
+    "link": "https://www.youtube.com/watch?v=LQCDL9Lm6aM",
+    "published": "2026-12-28T20:30:56Z",
+    "thumbnail": "https://i.ytimg.com/vi/LQCDL9Lm6aM/hqdefault.jpg",
     "live": false,
     "candidates": [
+      {
+        "id": "LQCDL9Lm6aM",
+        "title": "†나를 여호와인 줄 알리라 (출 7:1~13)ㅣ이승원 목사ㅣ26. 12. 29. 삼호교회 새벽예배",
+        "link": "https://www.youtube.com/watch?v=LQCDL9Lm6aM"
+      },
       {
         "id": "ZV9UPmKW8Go",
         "title": "†여호와께 명령을 받은 자 (출 6:14~30)ㅣ이승원 목사ㅣ26. 12. 28. 삼호교회 새벽예배",
@@ -42,11 +47,6 @@
         "id": "u_fMVM_kED8",
         "title": "† 2026 성탄축하예배(마 1:18~25) ㅣ 안철웅 담임목사 ㅣ 26.12.25. 삼호교회",
         "link": "https://www.youtube.com/watch?v=u_fMVM_kED8"
-      },
-      {
-        "id": "xB_ZI2nobpU",
-        "title": "†두려움의 사슬을 끊어버리라(출 14:10~31) ㅣ 안철웅 담임목사 ㅣ 26.12.23. 삼호교회 수요예배",
-        "link": "https://www.youtube.com/watch?v=xB_ZI2nobpU"
       }
     ]
   },
