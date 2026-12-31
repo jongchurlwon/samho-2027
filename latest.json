@@ -1,13 +1,18 @@
 {
-  "updated_at": "2026-12-30T21:06:13Z",
+  "updated_at": "2026-12-31T00:06:37Z",
   "tv": {
-    "id": "E4zmVl65X50",
-    "title": "† 우리 하나님과 같은 분이 없다 (출 8:1~15)ㅣ이승원 목사ㅣ26. 12. 31. 삼호교회 새벽예배",
-    "link": "https://www.youtube.com/watch?v=E4zmVl65X50",
-    "published": "2026-12-30T20:38:22Z",
-    "thumbnail": "https://i.ytimg.com/vi/E4zmVl65X50/hqdefault.jpg",
+    "id": "wqG35e56QKc",
+    "title": "†너무 불안할  때 (시 42:1~11) ㅣ안철웅 담임목사ㅣ 26.12.30. 삼호교회 수요예배",
+    "link": "https://www.youtube.com/watch?v=wqG35e56QKc",
+    "published": "2026-12-30T23:16:33Z",
+    "thumbnail": "https://i.ytimg.com/vi/wqG35e56QKc/hqdefault.jpg",
     "live": false,
     "candidates": [
+      {
+        "id": "wqG35e56QKc",
+        "title": "†너무 불안할  때 (시 42:1~11) ㅣ안철웅 담임목사ㅣ 26.12.30. 삼호교회 수요예배",
+        "link": "https://www.youtube.com/watch?v=wqG35e56QKc"
+      },
       {
         "id": "E4zmVl65X50",
         "title": "† 우리 하나님과 같은 분이 없다 (출 8:1~15)ㅣ이승원 목사ㅣ26. 12. 31. 삼호교회 새벽예배",
@@ -42,11 +47,6 @@
         "id": "R0X25NIkQfU",
         "title": "†우리의 소망, 예수그리스도! (행 28:11~31) ㅣ안철웅 담임목사ㅣ 26.12.27. 삼호교회 주일2부예배",
         "link": "https://www.youtube.com/watch?v=R0X25NIkQfU"
-      },
-      {
-        "id": "wqG35e56QKc",
-        "title": "†너무 불안할  때 (시 42:1~11) ㅣ안철웅 담임목사ㅣ 26.12.30. 삼호교회 수요예배",
-        "link": "https://www.youtube.com/watch?v=wqG35e56QKc"
       }
     ]
   },
