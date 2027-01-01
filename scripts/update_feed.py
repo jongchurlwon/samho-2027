@@ -171,6 +171,60 @@ def fetch_live_now():
     return None
 
 
+def fetch_tv_entries_from_tabs():
+    """RSS가 일시 503 등 오류를 낼 때 채널 /streams·/videos 탭에서 최신 항목을 읽는다."""
+    age_units = {
+        "초": 1 / 3600, "분": 1 / 60, "시간": 1, "일": 24,
+        "주": 24 * 7, "개월": 24 * 30, "년": 24 * 365,
+    }
+
+    def parse_age_hours(parts):
+        joined = " ".join(parts or [])
+        m = re.search(r"(\d+)\s*(초|분|시간|일|주|개월|년)\s*전", joined)
+        if not m:
+            return 10**9
+        return int(m.group(1)) * age_units[m.group(2)]
+
+    items = []
+    seen = set()
+    for tab_idx, tab in enumerate(("streams", "videos")):
+        url = "https://www.youtube.com/channel/%s/%s" % (TV_CHANNEL_ID, tab)
+        html = http_get(url, timeout=20, accept_language="ko-KR,ko;q=0.9").decode("utf-8", "replace")
+        data = extract_yt_initial_data(html)
+        if data is None:
+            continue
+        for pos, lv in enumerate(iter_named(data, "lockupViewModel")):
+            if not isinstance(lv, dict) or pos >= 12:
+                continue
+            vid = (lv.get("contentId") or "").strip()
+            if not vid or vid in seen:
+                continue
+            meta = (lv.get("metadata") or {}).get("lockupMetadataViewModel") or {}
+            title = ((meta.get("title") or {}).get("content") or "").strip()
+            rows = ((meta.get("metadata") or {}).get("contentMetadataViewModel") or {}).get("metadataRows") or []
+            parts = []
+            for r in rows:
+                for p in (r.get("metadataParts") or []):
+                    txt = ((p.get("text") or {}).get("content") or "").strip()
+                    if txt:
+                        parts.append(txt)
+            seen.add(vid)
+            items.append({
+                "idx": len(items),
+                "tab_idx": tab_idx,
+                "pos": pos,
+                "age": parse_age_hours(parts),
+                "id": vid,
+                "title": title,
+                "link": "https://www.youtube.com/watch?v=" + vid,
+                "published": None,
+            })
+    if not items:
+        raise RuntimeError("삼호교회TV 채널 탭(/streams·/videos)에서 영상을 찾지 못했습니다.")
+    items.sort(key=lambda x: (x["age"], x["tab_idx"], x["pos"]))
+    return items
+
+
 def fetch_tv_feed():
     # 라이브가 있으면 라이브가 1순위, 없으면 최신 영상순(발행 시각 내림차순).
     live = None
@@ -183,24 +237,28 @@ def fetch_tv_feed():
     except Exception as e:
         log("  · 라이브 확인 실패(최신 영상으로 계속): %s" % e)
 
-    raw = http_get(TV_RSS_URL, timeout=20, accept_language="ko-KR,ko;q=0.9")
-    root = ET.fromstring(raw)
-    entries = []
-    for idx, e in enumerate(root.findall("a:entry", NS)):
-        vid = e.findtext("yt:videoId", default="", namespaces=NS).strip()
-        title = e.findtext("a:title", default="", namespaces=NS).strip()
-        link = ""
-        for le in e.findall("a:link", NS):
-            if le.get("rel") == "alternate" and le.get("href"):
-                link = le.get("href")
-                break
-        if not link and vid:
-            link = "https://www.youtube.com/watch?v=" + vid
-        pub = parse_iso(e.findtext("a:published", default="", namespaces=NS))
-        entries.append({"idx": idx, "id": vid, "title": title, "link": link, "published": pub})
-    entries = [x for x in entries if x["id"]]
-    # 최신순: 발행 시각 내림차순 (같으면 RSS 순서)
-    entries.sort(key=lambda x: (-(x["published"].timestamp() if x["published"] else 0), x["idx"]))
+    try:
+        raw = http_get(TV_RSS_URL, timeout=20, accept_language="ko-KR,ko;q=0.9")
+        root = ET.fromstring(raw)
+        entries = []
+        for idx, e in enumerate(root.findall("a:entry", NS)):
+            vid = e.findtext("yt:videoId", default="", namespaces=NS).strip()
+            title = e.findtext("a:title", default="", namespaces=NS).strip()
+            link = ""
+            for le in e.findall("a:link", NS):
+                if le.get("rel") == "alternate" and le.get("href"):
+                    link = le.get("href")
+                    break
+            if not link and vid:
+                link = "https://www.youtube.com/watch?v=" + vid
+            pub = parse_iso(e.findtext("a:published", default="", namespaces=NS))
+            entries.append({"idx": idx, "id": vid, "title": title, "link": link, "published": pub})
+        entries = [x for x in entries if x["id"]]
+        # 최신순: 발행 시각 내림차순 (같으면 RSS 순서)
+        entries.sort(key=lambda x: (-(x["published"].timestamp() if x["published"] else 0), x["idx"]))
+    except Exception as rss_err:
+        log("  · RSS 조회 실패(%s) — 채널 탭으로 대체 조회" % rss_err)
+        entries = fetch_tv_entries_from_tabs()
 
     cands = []
     checked = 0
@@ -296,6 +354,58 @@ def post_text(p):
     return (ct.get("simpleText") or "").strip()
 
 
+def node_text(node):
+    """유튜브 텍스트 노드({runs:[{text}...]} 또는 {simpleText}) → 문자열."""
+    if not isinstance(node, dict):
+        return ""
+    runs = node.get("runs")
+    if runs:
+        return "".join((r or {}).get("text", "") for r in runs if isinstance(r, dict)).strip()
+    return (node.get("simpleText") or "").strip()
+
+
+def quiz_detail(p):
+    """backstagePostRenderer → 앱 자체 퀴즈 창에 쓸 상세 {question, choices, answer_index?, explanation?}.
+
+    삼호성경퀴즈 게시물의 backstageAttachment.quizRenderer(공개 HTML)에
+      - choices[i].text            → 보기 문장
+      - choices[i].isCorrect       → 정답 여부(정답이 정확히 하나일 때만 answer_index 저장)
+      - choices[i].explanation     → 해설 한 줄(정답/설명/성경 구절)
+    이 들어 있다. 퀴즈가 아니거나 보기가 없으면 None.
+    """
+    att = p.get("backstageAttachment") or {}
+    qr = att.get("quizRenderer")
+    if not isinstance(qr, dict):
+        return None
+    choices = []
+    correct = []
+    explanations = []
+    for c in (qr.get("choices") or []):
+        if not isinstance(c, dict):
+            continue
+        txt = node_text(c.get("text"))
+        if not txt:
+            continue
+        ex = node_text(c.get("explanation"))
+        if c.get("isCorrect") is True:
+            correct.append(len(choices))
+        if ex:
+            explanations.append((len(choices), ex))
+        choices.append(txt)
+    if not choices:
+        return None
+    detail = {"question": post_text(p), "choices": choices}
+    if len(correct) == 1:
+        detail["answer_index"] = correct[0]
+    if explanations:
+        # 보기마다 같은 해설이 붙으므로 정답 보기의 해설을 우선 쓴다
+        ex = ""
+        if len(correct) == 1:
+            ex = dict(explanations).get(correct[0], "")
+        detail["explanation"] = ex or explanations[0][1]
+    return detail
+
+
 def post_published_abs(post_id):
     """게시물 상세 페이지의 publishDate(절대 시각)를 읽는다."""
     url = "https://www.youtube.com/post/" + post_id
@@ -333,6 +443,7 @@ def fetch_quiz_feed():
             "text": post_text(p),
             "attachment": next(iter(att.keys()), ""),
             "published_rel": (p.get("publishedTimeText") or {}).get("runs", [{}])[0].get("text", ""),
+            "detail": quiz_detail(p),
         })
     if not posts:
         raise RuntimeError("삼호성경퀴즈 게시물을 찾지 못했습니다.")
@@ -360,6 +471,16 @@ def fetch_quiz_feed():
         "link": "https://www.youtube.com/post/" + best["id"],
         "published": utc_iso(best.get("published_dt")),
     }
+    # 앱 안 자체 퀴즈 창용 상세(보기·정답·해설) — 공개 quizRenderer에서 읽은 것만 담는다.
+    # 없으면(구버전 게시물·이미지 게시물) 예전 네 필드만 남아 앱이 '유튜브에서 보기'로 대체한다.
+    detail = best.get("detail")
+    if detail:
+        quiz["question"] = detail.get("question") or title
+        quiz["choices"] = detail["choices"]
+        if "answer_index" in detail:
+            quiz["answer_index"] = detail["answer_index"]
+        if detail.get("explanation"):
+            quiz["explanation"] = detail["explanation"]
     return quiz
 
 
