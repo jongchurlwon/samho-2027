@@ -1,13 +1,18 @@
 {
-  "updated_at": "2026-12-31T11:37:27Z",
+  "updated_at": "2027-01-01T08:05:29Z",
   "tv": {
-    "id": "E4zmVl65X50",
-    "title": "† 우리 하나님과 같은 분이 없다 (출 8:1~15)ㅣ이승원 목사ㅣ26. 12. 31. 삼호교회 새벽예배",
-    "link": "https://www.youtube.com/watch?v=E4zmVl65X50",
-    "published": "2026-12-31T10:11:52Z",
-    "thumbnail": "https://i.ytimg.com/vi/E4zmVl65X50/hqdefault.jpg",
+    "id": "qdtsK4nQ-FM",
+    "title": "† 예수님을 깊이 생각하라 (히 3:1) ㅣ안철웅 담임목사ㅣ 26.12.31. 삼호교회 송구영신예배",
+    "link": "https://www.youtube.com/watch?v=qdtsK4nQ-FM",
+    "published": "2027-01-01T04:31:35Z",
+    "thumbnail": "https://i.ytimg.com/vi/qdtsK4nQ-FM/hqdefault.jpg",
     "live": false,
     "candidates": [
+      {
+        "id": "qdtsK4nQ-FM",
+        "title": "† 예수님을 깊이 생각하라 (히 3:1) ㅣ안철웅 담임목사ㅣ 26.12.31. 삼호교회 송구영신예배",
+        "link": "https://www.youtube.com/watch?v=qdtsK4nQ-FM"
+      },
       {
         "id": "E4zmVl65X50",
         "title": "† 우리 하나님과 같은 분이 없다 (출 8:1~15)ㅣ이승원 목사ㅣ26. 12. 31. 삼호교회 새벽예배",
@@ -42,11 +47,6 @@
         "id": "mJaXohAv6xo",
         "title": "†우리의 소망, 예수그리스도! (행 28:11~31) ㅣ안철웅 담임목사ㅣ 26.12.27. 삼호교회 주일3부예배",
         "link": "https://www.youtube.com/watch?v=mJaXohAv6xo"
-      },
-      {
-        "id": "R0X25NIkQfU",
-        "title": "†우리의 소망, 예수그리스도! (행 28:11~31) ㅣ안철웅 담임목사ㅣ 26.12.27. 삼호교회 주일2부예배",
-        "link": "https://www.youtube.com/watch?v=R0X25NIkQfU"
       }
     ]
   },
